@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T07:09:37+09:00",
+  "updated_at": "2026-11-30T07:42:30+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,16 +12,6 @@
     ]
   },
   "inbox": [
-    {
-      "id": "github-pr-950",
-      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
-      "updated_at": "2026-11-24T18:25:55Z"
-    },
     {
       "id": "github-pr-963",
       "title": "PR #963 YOS TAXI: compact layout, confirmed consultation and private Notion source resolution",
@@ -111,6 +101,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/980",
       "updated_at": "2026-11-25T16:41:10Z"
+    },
+    {
+      "id": "github-pr-984",
+      "title": "PR #984 feat(home): six page widgets through existing shared installer",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/984",
+      "updated_at": "2026-11-29T22:41:53Z"
     },
     {
       "id": "github-issue-10",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T07:09:37+09:00",
+      "last_update": "2026-11-30T07:42:30+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T07:09:37+09:00",
+      "last_update": "2026-11-30T07:42:30+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T07:09:37+09:00",
+      "last_update": "2026-11-30T07:42:30+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "38e46b890c92a6eb44caa2ed97d87c448f81283def47803657aa7fab88f24dad"
+  "github_snapshot_hash": "bbce8bc460457fd5c2fde44be0c6654eb1fcf6aa302608c73913ed898ac7d965"
 }
