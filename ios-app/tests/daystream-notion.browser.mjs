@@ -94,11 +94,14 @@ try{
    const task=items.find(x=>x.t==='起床');return yFor(task.s+5)-yFor(task.s);
   });
   const clashStart=await page.evaluate(()=>items.find(x=>x.t==='起床').s);
+  assert.equal(await page.locator('#tl .card.settling').count(),0,'undo immediately restores interactive geometry');
+  assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('.card')?.innerText.includes('起床'),{x:clashGrip.x+clashGrip.width/2,y:clashGrip.y+clashGrip.height/2}),true,'wake handle receives the next drag');
   await page.mouse.move(clashGrip.x+clashGrip.width/2,clashGrip.y+clashGrip.height/2);
   await page.mouse.down();
   await page.mouse.move(clashGrip.x+clashGrip.width/2,clashGrip.y+clashGrip.height/2+clashDelta,{steps:10});
   await page.mouse.up();
   assert.equal(await page.locator('#moveDialog').isVisible(),false,'overlapping drop does not open placement advice');
+  assert.equal(await page.evaluate(()=>items.find(x=>x.t==='起床').s),clashStart+5,'immediate re-drag saves exactly the intended time');
   assert.equal(await page.evaluate(()=>placementAt(items.find(x=>x.t==='起床'),items.find(x=>x.t==='起床').s).overlaps.some(x=>x.t==='歯磨き')),true,'collision is retained without moving the other task');
   assert.equal(await page.locator('#tl .card.task').filter({hasText:'起床'}).locator('.layer-status').innerText(),'！');
   assert.equal(await startCard.evaluate(el=>el.classList.contains('parallel-card')),true,'overlapping tasks use parallel lanes');

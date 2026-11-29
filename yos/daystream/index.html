@@ -2216,7 +2216,7 @@ function commitDraggedTime(item,next,previousRect){
    const restored=item.source==='YOS Tasks'
     ?window.YOS_NOTION_LOCAL_RESTORE_MOVE?.(day,item.sourceRef,next,previousOverride)===true
     :yosHistoryUndo.length>0&&(yosHistoryRestore('undo'),true);
-   if(restored&&item.source==='YOS Tasks'){item.s=original;smoothRender(item.id);updateReview()}
+   if(restored&&item.source==='YOS Tasks'){item.s=original;render();updateReview()}
    else if(!restored)showMoveToast('戻せません');
   });
   note.textContent='';
@@ -2250,9 +2250,11 @@ function wireTaskGestures(el,item){
  const grip=el.querySelector('.task-drag-grip');
  let gesture=null,armTimer=0,editTimer=0,paintFrame=0,lastCandidate=null,lastPaintTime=null,scrollRemainder=0;
  const clearTimers=()=>{clearTimeout(armTimer);clearTimeout(editTimer)};
- const offset=()=>gesture.startOffset+gesture.y-gesture.startY+window.scrollY-gesture.scrollY;
+ const logicalOffset=()=>gesture.y-gesture.startY+window.scrollY-gesture.scrollY;
+ const offset=()=>gesture.startOffset+logicalOffset();
  const candidateStart=()=>{
-  const snapped=Math.round(minuteAtY(yFor(item.s)+offset())/5)*5;
+  // Interrupted visual settling is not a change to the stored time.
+  const snapped=Math.round(minuteAtY(yFor(item.s)+logicalOffset())/5)*5;
   return Math.max(0,Math.min(1440-item.d,snapped));
  };
  let previewBoxes=[],yielded=new Map(),placeholder=null,activeGeometry=null;

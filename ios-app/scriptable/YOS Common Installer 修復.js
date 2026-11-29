@@ -6,9 +6,11 @@
 // No Keychain reads/writes, telemetry, credential collection, or device commands.
 // This temporary Scriptable helper is not a second permanent installer.
 const OFFICIAL_NAME='YOS Common Installer';
-const PIN='510fa3f2f032eecc062df9d7d2033cf6057c6d04';
-const EXPECTED='1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4';
+const PIN='14f6ed6f87ee5197b82178210144b9ff40ca831f';
+const EXPECTED='c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863';
 const OLD_TRUSTED=new Set([
+ // Previous installed official release.
+ '1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4',
  // Exact official 69ca7064 body without its final LF (Scriptable editor export).
  'bed6310f82c4047f81a2314a2d93b5a4fbaf2b8e44c0994be97035c25db1a74a',
  '0f0af090deec3c9c523ee885d37f4d5394321bd009f8e04962deff91ea3fc0b0',
@@ -213,7 +215,7 @@ async function main(){
 const REMOTE_TEST_NAME='YOS Remote Hub Quick TEST';
 const REMOTE_TEST_ID='remote-hub-quick-test';
 const REMOTE_TEST_PATH="ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js";
-const REMOTE_TEST_HISTORY=Object.freeze({"917563c8307a6c1690af56229c34089bce24c276":"63fd950fc1077f8e114e5c5746adfdde56af604bb9bba711395d004a14a6ba9f","37d7c7f27593d9db2c5e9d73bf47dfe526814b04":"284a383393280652e30c4abb64f4839863c3ad41cb9ad22baa5d0760c798091d","bd7d6011179a670309c464f2e558b1ec814089c5":"dbf8f7c6dd0cdb0f41d3ae1ed256f3ff580d12b8366c2c179887d63355c2c758","0d263b2295cc19e9a2607a9511edc4963da38b44":"0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f"});
+const REMOTE_TEST_HISTORY=Object.freeze({"917563c8307a6c1690af56229c34089bce24c276":"63fd950fc1077f8e114e5c5746adfdde56af604bb9bba711395d004a14a6ba9f","37d7c7f27593d9db2c5e9d73bf47dfe526814b04":"284a383393280652e30c4abb64f4839863c3ad41cb9ad22baa5d0760c798091d","bd7d6011179a670309c464f2e558b1ec814089c5":"dbf8f7c6dd0cdb0f41d3ae1ed256f3ff580d12b8366c2c179887d63355c2c758","0d263b2295cc19e9a2607a9511edc4963da38b44":"0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f","14f6ed6f87ee5197b82178210144b9ff40ca831f":"2b7564b8b53a9f3d6a2a4205bf1b6ab0941ce4f7e8da29094c9bd750fa7b4468","650ab77ce86f32fe25c87839bbdca35cacd8366b":"6d53de8b0b72d2f0ed1d49c3ccc049e82e3e0fa5f6b2766c07f9ad90b443deb3"});
 async function recoverRemoteTest(){
  const locations=stores();
  if(locations.length!==2)throw Error('iCloudと本体の両方を確認できません。変更しません');
@@ -260,3 +262,4 @@ try{if(typeof args!=='undefined'&&args.queryParameters?.repair===REMOTE_TEST_ID)
 catch(error){await alert('共通インストーラー修復は未完了',
  String(error?.message||error).slice(0,350)+'\n既存コードやバックアップを削除しないでください。',false);}
 finally{Script.complete();}
+

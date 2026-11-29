@@ -16,22 +16,25 @@ const boundary='window.location.href="/__action?device="+encodeURIComponent(devi
 assert.equal(html.split(boundary).length,2);
 const browserHTML=html.replace(boundary,'(window.sent||(window.sent=[])).push({device,action,label,slot})').replace('<script>','<script>window.sent=[];');
 const origin='https://yos-remote.local/';
+const launchWidget=new Function(src.slice(0,end)+'\nreturn widgetLaunchHTML;')();
 for(const [name,engine] of Object.entries({chromium,webkit})){
  const browser=await engine.launch({headless:true});
  try{
   const context=await browser.newContext({viewport:{width:402,height:874},deviceScaleFactor:3,isMobile:true,hasTouch:true});
-  const page=await context.newPage(),errors=[];
+  const page=await context.newPage(),errors=[];let servedHTML=browserHTML;
   page.on('pageerror',e=>errors.push(String(e)));
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url());
-   if(url.href===origin)return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:browserHTML});
+   if(url.href===origin)return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:servedHTML});
    if(url.origin==='https://yos-remote.local'&&url.pathname==='/__action')return route.fulfill({status:204,body:''});
    return route.abort();
   });
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   assert.deepEqual(errors,[],'startup JavaScript errors');
   assert.equal(await page.locator('#tvGrid button').count(),12,'startup renders all keys');
-  assert.equal(await page.evaluate(()=>window.sent.length),0,'startup has no native side effect');
+  assert.equal(await page.evaluate(()=>window.sent.every(x=>x.device==='home'&&x.action==='powerRead')),true,'startup only reads device state');
+  await page.waitForFunction(()=>window.sent.some(x=>x.device==='home'&&x.action==='powerRead'));
+  await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'powerRead',powerStates:[]}));
   await page.locator('[data-home-kind="device"][data-home-id="tv"]').click();
   assert.equal(await page.evaluate(()=>window.sent.filter(x=>x.device==='home'&&x.action==='layoutLoad').length),1);
   await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'layoutLoad',record:{raw:null,value:null}}));
@@ -70,9 +73,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.locator('#tvAppScroll').scrollIntoViewIfNeeded();
   const appMetrics=await page.locator('#tvAppScroll').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,height:e.querySelector('button').getBoundingClientRect().height}));
   assert.ok(appMetrics.scroll<=appMetrics.width+1&&appMetrics.height>=44);
-  assert.equal(await page.locator('#tvAppScroll button:visible').count(),8);
-  await page.locator('#homeLauncherHandle').click();assert.equal(await page.locator('#tvAppScroll button:visible').count(),27);
-  await page.locator('#homeLauncherHandle').click();assert.equal(await page.locator('#tvAppScroll button:visible').count(),8);
+  assert.equal(await page.locator('#tvAppScroll button:visible').count(),27,'M3 scroll list shows all installed apps');
+  assert.equal(await page.locator('#homeLauncherHandle').isVisible(),false,'M3 removes the old launcher handle');
   await page.evaluate(()=>openPictureEditor());
   assert.ok((await page.locator('#pictureGroups').textContent()).includes('テレビで設定'));
   await page.evaluate(()=>window.sent.length=0);
@@ -132,6 +134,17 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'layoutRun',message:'fixture'}));
   assert.deepEqual(errors,[]);
   console.log(name+' actual cooked HTML / 12 keys / 4 panels / drag commit once / apps / error PASS');
+  for(const target of ['home','tv','light','ac','floor','settings']){
+   servedHTML=launchWidget(browserHTML,target);
+   await page.reload({waitUntil:'domcontentloaded'});
+   const state=await page.evaluate(()=>({view:homeView,panel:activePanel}));
+   assert.equal(state.view,target==='home'?'home':target==='settings'?'settings':'remote','widget destination '+target);
+   if(!['home','settings'].includes(target))assert.equal(state.panel,target);
+   assert.equal(await page.evaluate(()=>window.sent.some(x=>x.device==='home'&&['run','save','layoutRun','layoutSave','powerSet'].includes(x.action))),false,'opening widget must not mutate appliances or settings');
+   assert.deepEqual(errors,[],'widget launch '+target);
+  }
+  console.log(name+' all six widget destinations PASS');
   await context.close();
  }finally{await browser.close();}
 }
+

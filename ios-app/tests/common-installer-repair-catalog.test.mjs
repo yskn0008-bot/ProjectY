@@ -90,9 +90,9 @@ async function execute({script=legacy,place='cloud',duplicate=false,missing=fals
 }
 
 test('runtime and historical fixture are immutable official SHA-256 releases',()=>{
- assert.equal(sha(official),'1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4');
+ assert.equal(sha(official),'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863');
  assert.equal(sha(legacy),'069c2a556fbdc5eb72ef9dfda5f545e41bb252baa45b59637a4f5d9f6d1ce547');
- assert.match(runtime,/510fa3f2f032eecc062df9d7d2033cf6057c6d04/);
+ assert.match(runtime,/14f6ed6f87ee5197b82178210144b9ff40ca831f/);
 });
 
 test('unknown user-modified code fails closed, without network or local changes',async()=>{
@@ -181,9 +181,9 @@ test('one-time repair is packaged for existing Scriptable installer and never ru
  assert.ok(entry);
  assert.equal(entry.name,'YOS Common Installer 修復');
  assert.equal(entry.path,'ios-app/scriptable/YOS Common Installer 修復.js');
- assert.equal(entry.commit,'5de675a5efe55445f7b7728669370b17802f4863');
+ assert.equal(entry.commit,'e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0');
  assert.equal(sha(runtime),entry.sha256);
- assert.equal(sha(official),'1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4');
+ assert.equal(sha(official),'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863');
 });
 test('all existing installer catalog registrations remain present with unique identities',()=>{
  const catalog=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-catalog.json',import.meta.url),'utf8'));
@@ -211,7 +211,7 @@ test('actual historical Common Installer accepts new pinned helper through the e
   async loadString(){
    requests.push(this.url);
    if(this.url.endsWith('yos-common-installer-catalog.json'))return catalog;
-   if(this.url.includes('5de675a5efe55445f7b7728669370b17802f4863')&&this.url.includes('Common%20Installer%20'))return runtime;
+   if(this.url.includes('e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0')&&this.url.includes('Common%20Installer%20'))return runtime;
    this.response.statusCode=404;
    return 'unapproved resource';
   }
@@ -371,3 +371,4 @@ test('remote TEST recovery restores only a verified missing body and preserves i
   const blocked=await run(opts);assert.equal(blocked.cloud.writes.length,0);assert.equal(blocked.opened.length,0);
  }
 });
+

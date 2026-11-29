@@ -13,8 +13,8 @@
       "id": "journal",
       "name": "YOS JOURNAL",
       "path": "ios-app/scriptable/YOS JOURNAL.js",
-      "commit": "c85b9a346de2c364af04248be082e8f99d2d8eae",
-      "sha256": "0d9590eea650aceb083af13573eb284bc256a7e5fa66f726dc38f2b56a3f67eb"
+      "commit": "14d68e51132026d4acdd9b2c662e6557979ae351",
+      "sha256": "b4199afa5a94c3b24cda8f9d97e20c5cac9a5cf8d4ccdc92f0ecddc7d2ccea5b"
     },
     {
       "id": "daystream-preview",
@@ -111,8 +111,8 @@
       "id": "daystream-notion",
       "name": "YOS DAYSTREAM Notion",
       "path": "ios-app/scriptable/YOS DAYSTREAM Notion.js",
-      "commit": "0ec66b34cd87d7b302c1308245c4c66d574093be",
-      "sha256": "1a0da7ef4c974d602dcdf42158ff7547824ba5da74cbdb3b5e648a88427752b2"
+      "commit": "febc454b526edd75b2c919555f95068a617adfd7",
+      "sha256": "caaef7e15498e5189dc86aa71088aa8ec78577d847a56fca71ab45d5fa191474"
     },
     {
       "id": "ikemen-magazine",
@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "5de675a5efe55445f7b7728669370b17802f4863",
-      "sha256": "6f8402a88981aa50d278545381cc9e1ea42fea6bc99dd322b9afe1be61ba7fd8"
+      "commit": "e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0",
+      "sha256": "411220c185ebca9a1bec439bbcc94c0aa40c0b66d91e3ac3c1e7088d3de81012"
     },
     {
       "id": "bravia-picture-off-repair",
@@ -202,8 +202,8 @@
       "id": "remote-hub-quick-test",
       "name": "YOS Remote Hub Quick TEST",
       "path": "ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js",
-      "commit": "0d263b2295cc19e9a2607a9511edc4963da38b44",
-      "sha256": "0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f"
+      "commit": "650ab77ce86f32fe25c87839bbdca35cacd8366b",
+      "sha256": "6d53de8b0b72d2f0ed1d49c3ccc049e82e3e0fa5f6b2766c07f9ad90b443deb3"
     },
     {
       "id": "self",
@@ -232,8 +232,8 @@
       "id": "aion-output",
       "name": "YOS AION OUTPUT",
       "path": "ios-app/scriptable/YOS AION OUTPUT.js",
-      "commit": "c5bf94ee22d3a534b5231f9260021e95efb35000",
-      "sha256": "3369d8450453632cd6d84765d65a43b78633086052ab152f2b7d8cada7026094"
+      "commit": "013b4b3b2cc9b5756c1784b5039d11146ffe2224",
+      "sha256": "a93dc8154671df7602f3abf07a0f71a21eaebcd7a9d15894059b82c4d427110c"
     },
     {
       "id": "discovery-preflight-test",
@@ -241,6 +241,13 @@
       "path": "ios-app/scriptable/YOS DISCOVERY 実行検証 TEST.js",
       "commit": "f3cfd9f6a98450f0ac5a82f89380533f613cffd1",
       "sha256": "4c62bab714fa4e52e6e587bba91e9c1e445fed793a3620b4cdbcff8362623a7d"
+    },
+    {
+      "id": "operation-unified-test",
+      "name": "YOS 操作 診断 TEST",
+      "path": "ios-app/scriptable/YOS 操作 診断 TEST.js",
+      "commit": "a7f0426142ab769189519c82582b0763ddde205b",
+      "sha256": "1002105e1a506fbff746cb9977cc2ae5cd7752ee1c0eb48c5534c29ef2aa8f3b"
     }
   ]
 }

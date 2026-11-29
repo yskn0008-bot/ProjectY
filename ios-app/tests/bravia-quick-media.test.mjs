@@ -150,12 +150,14 @@ test('ACTUAL rendered Scriptable WebView script parses and starts the remote but
   assert.doesNotThrow(()=>new Function(runtime),'the rendered HTML must have valid JS');
   const nodes=new Map();
   class Node{
-    constructor(){this.children=[];this.textContent='';this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};}
+    constructor(){this.children=[];this.textContent='';this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.previousElementSibling={tagName:'H2',before(){}};}
     set innerHTML(s){this._html=s;this.children=[]}
     get innerHTML(){return this._html||''}
     appendChild(node){this.children.push(node);return node}
     addEventListener(type,handler){this.handlers=this.handlers||{};this.handlers[type]=handler}
     setAttribute(){}
+    getAttribute(){return 'test device'}
+    remove(){}
     removeAttribute(){}
     append(...nodes){this.children.push(...nodes)}
     replaceChildren(...nodes){this.children=[...nodes]}
@@ -163,7 +165,7 @@ test('ACTUAL rendered Scriptable WebView script parses and starts the remote but
     after(){}
     insertBefore(node){return node}
     querySelector(key){this.queries ||= new Map();if(!this.queries.has(key))this.queries.set(key,new Node());return this.queries.get(key)}
-    querySelectorAll(key){if(key==='.home-fixed-keys')return [this.querySelector('row0'),this.querySelector('row1')];if(key==='button'){if(!this.children.length)this.children=Array.from({length:4},()=>new Node());return this.children}return []}
+    querySelectorAll(key){if(key==='.homeDevice')return ['tv','light','ac','floor'].map(id=>{const n=new Node();n.dataset.homeId=id;return n});if(key==='.home-fixed-keys')return [this.querySelector('row0'),this.querySelector('row1')];if(key==='button'){if(!this.children.length)this.children=Array.from({length:4},()=>new Node());return this.children}return []}
   }
   const document={
     getElementById(id){if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id)},
@@ -239,4 +241,71 @@ test('HDMI3 asynchronous switching is read back before reporting success',async(
 test('quick UI partial update does not wipe audio selection after launching app',()=>{
  assert.match(source,/hasOwnProperty\.call\(result\.quick,"sound"\)/);
  assert.match(source,/hasOwnProperty\.call\(result\.quick,"apps"\)/);
+});
+
+
+
+test('six HOME widget pages use a single script, small widgets only open the page, no render-time device calls',()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ class Stack {
+  constructor(){this.children=[]}
+  addStack(){const item=new Stack();this.children.push(item);return item}
+  addText(text){const item={text};this.children.push(item);return item}
+  addSpacer(){}setPadding(){}centerAlignContent(){}
+ }
+ const Font={boldSystemFont:()=>1,systemFont:()=>1,mediumSystemFont:()=>1};
+ const Color=function(){};
+ const render=new Function('ListWidget','Color','Font',prefix+';return renderHomeWidget')(Stack,Color,Font);
+ function urls(w){return [...(w.url?[w.url]:[]),...(w.children||[]).flatMap(urls)]}
+ for(const [p,commands] of [['home',0],['tv',4],['light',4],['ac',4],['floor',2],['settings',0]]){
+  const w=render(p,'medium'),small=render(p,'small');
+  assert.match(w.url,/scriptName=YOS%20Remote%20Hub%20Quick%20TEST/);
+  assert.ok(w.url.endsWith('widgetPage='+p));
+  assert.equal(urls(w).filter(x=>x.includes('widgetAction=')).length,commands);
+  assert.equal(urls(small).filter(x=>x.includes('widgetAction=')).length,0);
+ }
+ assert.match(render('__proto__','medium').url,/widgetPage=home$/);
+ // Full script in widget context must finish before Keychain, WebView or any appliance API.
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ let shown=null,completed=0;
+ return new AsyncFunction('config','args','ListWidget','Color','Font','Script',source)({runsInWidget:true,widgetFamily:'medium'},{widgetParameter:'tv'},Stack,Color,Font,{setWidget:w=>shown=w,complete:()=>completed++}).then(()=>{
+  assert.ok(shown.url.endsWith('widgetPage=tv'));assert.equal(completed,1);
+ });
+});
+
+test('HOME widget direct launch is allowlisted and executes immediately after glass initialization',()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ const launch=new Function(prefix+';return widgetLaunchHTML')();
+ const sample='installGlassM3();';
+ for(const p of ['tv','light','ac','floor'])assert.equal(launch(sample,p),sample+"homeShow('remote',"+JSON.stringify(p)+");");
+ assert.equal(launch(sample,'settings'),sample+"homeShow('settings');");
+ for(const p of ['home','__proto__','bad;code',''])assert.equal(launch(sample,p),sample);
+ assert.throws(()=>launch(sample+sample,'tv'),/起動位置/);
+});
+
+test('HOME widget commands dispatch only visible tiles and floor uses verified state path',async()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {')),calls=[];
+ const dispatch=new Function('sonyAction','runExisting','CONFIG','m3Change',prefix+';return widgetCommand')(
+  async a=>calls.push(['tv',a]),async(n,a)=>calls.push([n,a]),
+  {light:{actionScript:'L'},ac:{actionScript:'A'}},async(p,a)=>{calls.push([p,a]);return 'ok'});
+ for(const a of ['home','back','volumeDown','volumeUp'])await dispatch('tv',a);
+ for(const a of ['on','off','all','night'])await dispatch('light',a);
+ for(const a of ['cool','dry','heat','stop'])await dispatch('ac',a);
+ for(const a of ['on','off'])await dispatch('floor',a);
+ assert.equal(calls.length,14);
+ assert.deepEqual(calls.slice(-2),[['floor','on'],['floor','off']]);
+ for(const [p,a] of [['tv','power'],['floor','toggle'],['home','run'],['settings','save'],['__proto__','on'],['light','']])await assert.rejects(dispatch(p,a),/未対応/);
+ assert.equal(calls.length,14);
+});
+
+test('HOME native state read uses real Scriptable milliseconds and invalidates timer on either outcome',async()=>{
+ const start=source.indexOf('async function m3ReadBounded('),end=source.indexOf('async function m3Snapshot(',start);
+ for(const hangs of [false,true]){
+  let expire,invalidations=0;
+  const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);assert.equal(repeat,false);expire=cb;return{invalidate(){invalidations++}}}};
+  const bounded=new Function('m3Read','Timer',source.slice(start,end)+';return m3ReadBounded')(async()=>hangs?new Promise(()=>{}):{state:'on'},Timer);
+  const p=bounded('floor');
+  if(hangs){expire();await assert.rejects(p,/時間切れ/)}else assert.equal((await p).state,'on');
+  assert.equal(invalidations,1);
+ }
 });

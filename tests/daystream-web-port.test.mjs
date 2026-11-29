@@ -27,7 +27,10 @@ test('Direct drop saves immediately, keeps explicit time edit and undo/redo',()=
  assert.doesNotMatch(html,/if\(next!==item.s\)openMoveDialog/);
  assert.match(html,/if\(!saved\)item.s=original/);
  assert.doesNotMatch(html,/const reactToNeighbors=\(\)=>/);
- assert.match(html,/Only the selected card may animate/);
+ assert.match(html,/Only the selected card and locally yielded neighbors animate after save/);
+ assert.match(html,/const logicalOffset=\(\)=>gesture\.y-gesture\.startY\+window\.scrollY-gesture\.scrollY/);
+ assert.match(html,/minuteAtY\(yFor\(item\.s\)\+logicalOffset\(\)\)/);
+ assert.match(html,/if\(restored&&item\.source==='YOS Tasks'\)\{item\.s=original;render\(\);updateReview\(\)\}/);
  assert.match(html,/\.card\.drag-neighbor/);
  assert.doesNotMatch(html,/flow-ghost/,'drag must leave no outline at its former position');
  assert.match(html,/item\.d<=15&&\[\.\.\.String\(item\.t\|\|''\)\]\.length<=9\)el\.classList\.add\('short-row'\)/);

@@ -36,24 +36,38 @@ python3 tools/factory-core/factory_store.py --store /path/to/OneEnterFactory res
 
 Secrets (`.env`, signing keys, certificates, provisioning profiles) and build caches are excluded from snapshots by default.
 
-## Provider fallback
+## Provider fallback and development stages
+
+The default `development` stage selects only local providers. External mirrors,
+GitHub QA and public hosts (including Vercel) are deferred instead of becoming
+automatic fallbacks. Use the existing local workspace and verified snapshots
+during implementation, verification and repair.
 
 ```bash
 python3 tools/factory-core/provider_router.py select source_store
 python3 tools/factory-core/provider_router.py select qa_runner
-python3 tools/factory-core/provider_router.py fail public_host github_pages "rate limit"
-python3 tools/factory-core/provider_router.py wait api_host vercel "rate limit"
-
-`wait` is the One Enter PARTIAL/external-wait path. It does **not** create `WAIT_USER`.
-If another enabled provider can satisfy the same role, the router returns
-`status=alternative_routed` and `action=execute_alternative` immediately.
-Only when no eligible alternative remains does it return `status=external_wait`
-so the current route can be parked and rechecked later. Human-only gates remain
-separate from provider waiting.
-
+python3 tools/factory-core/provider_router.py --stage release fail public_host github_pages "rate limit"
+python3 tools/factory-core/provider_router.py --stage release wait api_host vercel "rate limit"
+python3 tools/factory-core/provider_router.py --stage exception --exception-provider vercel --exception-reason "required live test" select api_host
 ```
 
-A provider failure returns the next eligible route instead of `stop` when another route exists.
+`release` is for the completed candidate's necessary integration, checks and
+distribution. A development exception needs a named provider and nonempty
+reason, and cannot select another external fallback or enable a disabled provider.
+These options select a route; they do not authorize public release or any other
+side effect. Keep existing approval, test, parity and distribution requirements.
+
+For development deferral, the router returns `status=deferred_until_release`,
+`ok=false` and CLI exit 3. Callers must preserve their candidate, continue
+independent work and revisit the deferred operation at release. This is not
+verification success, a provider outage or a human gate. Other non-success
+routes still return exit 2. An explicitly required check cannot be skipped.
+
+During release or an authorized exception, `wait` selects an eligible
+alternative or returns `external_wait` for the existing Issue #232 recovery
+path. It does not create `WAIT_USER`. Direct commands that do not use this
+router still require the existing AGENTS.md and job safety rules; this routing
+policy is not a network sandbox.
 
 ## YOS Loop Engine
 
@@ -135,10 +149,14 @@ Apple signing / App Store distribution, public DNS/hosting, credentials/2FA and 
 
 `YOS_Local_Fallback.js` is a self-contained Scriptable entry that does not fetch GitHub Pages or Vercel. On first run it creates local state files under `iCloud Drive/Scriptable/One Enter Factory/state/` and renders the YOS asset dashboard from those files. This is a fallback route, not a claim that the signed native YOS app has been installed.
 
-## Shared catalog and CI scope (shadow)
+## Shared catalog and conservative CI scope
 Use the existing Factory Core tool `catalog-scope.cjs` to plan an update against fixed base/candidate revisions and the latest integration HEAD. It preserves all unrelated entries, rejects target drift, validates the pinned source digest, and emits a read-only plan:
 ```bash
 node tools/factory-core/catalog-scope.cjs reconcile EXPECTED_HEAD BASE CANDIDATE_HEAD TARGET_ID
 node tools/factory-core/catalog-scope.cjs scope BASE HEAD
 ```
-The final integration owner must serialize the shared-catalog update and use an expected-head compare-and-swap on the integration branch; the read-only plan is not a lock or an automatic merge. Recalculate on HEAD drift and preserve other registrations. The three existing native workflows log scope in shadow mode only; no build is skipped. Missing, unknown, incomplete, renamed, shared or non-ancestor changes remain full. Enable any native reduction only after real parallel CI evidence, dependency and required-check verification; do not alter branch protection. Use existing Issue #232 and Notion progress, not another queue or database.
+The read-only plan is not a lock or an automatic merge. The existing integration owner may explicitly publish a catalog-only commit on a dedicated, already-existing integration branch:
+```bash
+node tools/factory-core/catalog-scope.cjs publish INTEGRATION_BRANCH EXPECTED_HEAD BASE CANDIDATE_HEAD TARGET_ID
+```
+The checkout must be at EXPECTED_HEAD, and the reviewed source must already be present there with the matching digest. The pin commit must be reachable from EXPECTED_HEAD (for a squash-integrated source, prepare a reviewed candidate pinned to the durable integration commit). The command builds a commit in an isolated index, then pushes only that branch using an exact expected-head lease. It never changes the working tree, writes main, creates a branch, or authorizes merge. On stale lease, fetch the new integration head, inspect/replan against it, and preserve other registrations. On uncertain push result, read the remote ref before retrying. Final publication still uses the existing reviewed PR and required CI. Rollback through a reviewed revert; no device data is touched. For same-repository pull requests to main, the BRAVIA and Capture workflows may replace only their redundant macOS builds with an explicit NOT_RUN scope receipt when the trusted base classifier confirms the exact checkout tree is an AION OUTPUT-only candidate. The primary iOS macOS build always runs, including the existing BRAVIA and Capture permission/entitlement checks. All app, browser, catalog and governance contracts remain. Existing job identifiers and branch protection are unchanged. Manual runs, missing/unknown input, shared or renamed files, non-ancestor base, classifier failure, and checkout mismatch require full builds. A NOT_RUN receipt is not evidence of a native build. The narrow classifier remains deliberately AION-only until additional target-specific evidence exists. Historical PR #964 (all three native builds succeeded) and #974 (BRAVIA shadow candidate confirmed) provide baseline evidence; the actual workflow shell is regression-tested with disposable Git trees. Measure real reduced-path runs separately before claiming time savings. Use existing Issue #232 and Notion progress, not another queue or database.
