@@ -702,7 +702,7 @@ function yosReviewIntervals(intervals){
  return total;
 }
 function yosDayReview(rows,history,day,from,until){
- const planned=rows.filter(x=>x&&!x.test&&Number.isFinite(x.s)&&Number.isFinite(x.d)&&x.d>0&&x.s>=0&&x.s+x.d<=1440);
+ const planned=rows.filter(x=>x&&!x.isTest&&Number.isFinite(x.s)&&Number.isFinite(x.d)&&x.d>0&&x.s>=0&&x.s+x.d<=1440);
  const occupied=yosReviewIntervals(planned.map(x=>[x.s,x.s+x.d]));
  if(!Array.isArray(history)||history.length>500||!Number.isFinite(from)||!Number.isFinite(until)||until<=from)return {occupied,actual:null,measured:0,unknown:null};
  const intervals=[],seen=new Set();let measured=0,unknown=0;
@@ -711,7 +711,7 @@ function yosDayReview(rows,history,day,from,until){
   const key=r.day+'|'+r.id;if(seen.has(key)){if(r.day===day)unknown++;continue}seen.add(key);
   const end=typeof r.at==='string'?Date.parse(r.at):NaN,start=typeof r.startedAt==='string'?Date.parse(r.startedAt):NaN;
   if(!Number.isFinite(start)||!Number.isFinite(end)||end<start||end-start>86400000){if(r.day===day)unknown++;continue}
-  if(start<until&&end>=from){const a=Math.max(start,from),b=Math.min(end,until);if(b>=a){measured++;if(b>a)intervals.push([a,b]);}}
+  if(start<until&&(end>from||end===start&&end>=from)){const a=Math.max(start,from),b=Math.min(end,until);if(b>=a){measured++;if(b>a)intervals.push([a,b]);}}
  }
  return {occupied,actual:measured?yosReviewIntervals(intervals)/60000:null,measured,unknown};
 }
@@ -1803,13 +1803,14 @@ function yosRefreshDayReview(){
  const current=web.dayType(selectedDay);select.disabled=current===null||!!window.YOS_WEB_DATA_ERROR;select.value=current||'';
  const status=document.getElementById('yosDayTypeStatus');status.textContent=select.disabled?'保存領域未確認・変更不可':'種類の指定のみ。既存の予定は自動変更しません。';
  const from=parseDay(selectedDay);from.setHours(0,0,0,0);const until=new Date(from);until.setDate(until.getDate()+1);
- const r=web.dayReview(items.filter(x=>!x.yosTest),selectedDay,+from,+until);
+ const r=web.dayReview(items.filter(x=>!x.isTest),selectedDay,+from,+until);
  const fmtMinutes=v=>Math.round(v)+'分';
- document.getElementById('yosActualReview').textContent='配置済み（重複除外）：'+fmtMinutes(r.occupied)+'／未配置：'+fmtMinutes(1440-r.occupied)+'（自由時間とは限りません）。実測区間：'+(r.actual===null?'未確認':fmtMinutes(r.actual)+'・'+r.measured+'件')+'。開始未記録等：'+(r.unknown===null?'未確認':r.unknown+'件')+'。実測区間は実働を保証しません。';
+ document.getElementById('yosActualReview').textContent='表示中の配置済み（重複除外）：'+fmtMinutes(r.occupied)+'／未配置：'+fmtMinutes(1440-r.occupied)+'（自由時間とは限りません）。実測区間：'+(r.actual===null?'未確認':fmtMinutes(r.actual)+'・'+r.measured+'件')+'。開始未記録等：'+(r.unknown===null?'未確認':r.unknown+'件')+'。実測区間は実働を保証しません。';
 }
 document.getElementById('yosDayType').onchange=()=>{
  const web=window.YOS_DAYSTREAM_WEB,select=document.getElementById('yosDayType');
- const before=yosHistorySnapshot(),ok=web.setDayType(selectedDay,select.value);
+ let before=null;try{before=yosHistorySnapshot()}catch{}
+ const ok=!!before&&web.setDayType(selectedDay,select.value);
  if(ok){yosHistoryRecord(before);yosRefreshDayReview()}else{yosRefreshDayReview();document.getElementById('yosDayTypeStatus').textContent='保存できませんでした。元の予定は変更しません。';}
 };
 function updateReview(){yosRefreshDayReview();yosRenderCompatibility();const done=items.filter(x=>x.done),pending=items.filter(x=>!x.done),movable=items.filter(x=>!x.f),completed=movable.filter(x=>x.done);const pct=movable.length?Math.round(completed.length/movable.length*100):0;const used=done.reduce((n,x)=>n+x.d,0);let summary=done.length?'完了記録は'+done.length+'件（予定時間の合計'+Math.round(used/60*10)/10+'時間・重複含む）。可動タスクの達成率は'+pct+'%。':'完了記録がまだありません。予定の配置だけでは実行できたか判断できません。';const overlaps=[];const sorted=[...items].sort((a,b)=>a.s-b.s);for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length&&sorted[j].s<sorted[i].s+sorted[i].d;j++)if(sorted[i].kind===sorted[j].kind&&sorted[i].kind!=='schedule')overlaps.push([sorted[i],sorted[j]]);const pair=overlaps[0];const tip=pair?'改善候補：「'+pair[0].t+'」と「'+pair[1].t+'」は時間が重なっています。同じ種類の作業としてまとめられるか確認すると、切り替えの手間を減らせる可能性があります。':'改善候補：タスクの統合を提案する根拠がまだ不足しています。完了状況と実際の所要時間を記録すると、翌日の改善案を具体化できます。';document.getElementById('reviewText').textContent=summary+' '+(pending.length?'未完了・未確認は'+pending.length+'件。予定の変更と完了は区別して評価します。':'全項目に完了記録があります。');document.getElementById('reviewTip').textContent=tip;updateOverview();renderLists();}document.getElementById('reviewBtn').onclick=updateReview;document.getElementById('startActualBtn').onclick=()=>{const x=items.find(x=>x.id===selectedId);if(!x||x.f||x.kind!=='task'||x.done)return;const ok=window.YOS_DAYSTREAM_WEB.markStarted({id:x.id,day:selectedDay});note.textContent=ok?'「'+x.t+'」の開始をこの端末で記録した':'開始を記録できませんでした';fi.textContent=note.textContent;};document.getElementById('doneBtn').onclick=()=>{const x=items.find(x=>x.id===selectedId);if(!x)return;if(x.f){note.textContent='固定予定は元カレンダーで管理してください';return}if(String(x.sourceRef||'').startsWith('notion:')){void yosCompleteSource(x);return}const prior=x.done;x.done=!x.done;const saved=persist();if(!saved)x.done=prior;document.getElementById('doneBtn').textContent=x.done?'未完了に戻す':'完了にする';if(saved&&x.kind==='task'){if(x.done)window.YOS_DAYSTREAM_WEB.logCompletion({id:x.id,title:x.t,sourceRef:x.sourceRef||'',at:new Date().toISOString(),day:selectedDay,plannedStart:x.s});else window.YOS_DAYSTREAM_WEB.undoCompletion({id:x.id,day:selectedDay});yosHistoryAfterCompletion()};note.textContent=x.t+(x.done?'を端末内で仮完了':'の端末内の完了を解除')+(saved?'（保存処理中）':'（保存処理失敗）');fi.textContent=note.textContent;smoothRender();updateReview()};

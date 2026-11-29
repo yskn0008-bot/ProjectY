@@ -220,6 +220,8 @@ test('DAYSTREAM daily review separates planned time, recorded intervals and unkn
  assert.deepEqual(JSON.parse(JSON.stringify(review(rows,records,day,from,until))),{occupied:105,actual:120,measured:3,unknown:1});
  assert.equal(JSON.stringify([rows,records]),original);
  assert.equal(review(rows,[],day,from,until).actual,null);
+ assert.equal(review([...rows,{s:0,d:30,isTest:true}],[],day,from,until).occupied,105);
+ assert.equal(review(rows,[r(7,'2026-11-29','2026-11-29T23:45:00+09:00','2026-11-30T00:00:00+09:00')],day,from,until).actual,null);
  assert.equal(review(rows,null,day,from,until).unknown,null);
  assert.equal(review(rows,[r(1,day,'2026-11-30T10:00:00+09:00','2026-11-30T09:00:00+09:00')],day,from,until).unknown,1);
  assert.equal(review(rows,[r(2,day,'2026-11-30T09:00:00+09:00','2026-11-30T09:00:00+09:00')],day,from,until).actual,0);
