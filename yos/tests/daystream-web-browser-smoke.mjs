@@ -84,6 +84,38 @@ try{
  assert.equal(redoneCompletion.actions,1,'redo restores original local completion log');
 
 
+ // Day type is optional, reversible, per date, and must not change existing rows.
+ const originalPlan=await page.evaluate(()=>JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1')));
+ const reviewDay=await page.evaluate(()=>selectedDay);
+ assert.equal(await page.locator('#yosDayType').inputValue(),'');
+ await page.locator('#yosDayType').selectOption('疲労日');
+ const typed=await page.evaluate(()=>JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1')));
+ assert.deepEqual(typed.days,originalPlan.days);
+ assert.equal(typed.dayTypes[reviewDay],'疲労日');
+ assert.match(await page.locator('#yosActualReview').textContent(),/実測区間：未確認/);
+ await page.locator('#yosUndoBtn').click();
+ assert.equal(await page.locator('#yosDayType').inputValue(),'');
+ await page.locator('#yosRedoBtn').click();
+ assert.equal(await page.locator('#yosDayType').inputValue(),'疲労日');
+ await page.reload({waitUntil:'domcontentloaded'});
+ assert.equal(await page.locator('#yosDayType').inputValue(),'疲労日');
+ assert.equal(await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1'));return p.dayTypes[selectedDay]}),'疲労日');
+ const reviewResult=await page.evaluate(()=>{
+  const web=window.YOS_DAYSTREAM_WEB,from=parseDay(selectedDay);from.setHours(0,0,0,0);const until=new Date(from);until.setDate(until.getDate()+1);
+  const day=selectedDay,prev=localStorage.getItem('YOS_DAYSTREAM_WEB_ACTIONS_V1');
+  try{
+   localStorage.setItem('YOS_DAYSTREAM_WEB_ACTIONS_V1',JSON.stringify([{id:9001,day,startedAt:new Date(+from+60*60000).toISOString(),at:new Date(+from+90*60000).toISOString()},{id:9002,day,startedAt:new Date(+from+75*60000).toISOString(),at:new Date(+from+120*60000).toISOString()}]));
+   return web.dayReview([{s:30,d:60},{s:60,d:60}],day,+from,+until);
+  }finally{if(prev===null)localStorage.removeItem('YOS_DAYSTREAM_WEB_ACTIONS_V1');else localStorage.setItem('YOS_DAYSTREAM_WEB_ACTIONS_V1',prev)}
+ });
+ assert.deepEqual(reviewResult,{occupied:90,actual:60,measured:2,unknown:0});
+ const failure=await page.evaluate(()=>{
+  const key='YOS_DAYSTREAM_WEB_PLAN_V1',old=localStorage.getItem(key),web=window.YOS_DAYSTREAM_WEB;
+  const original=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){if(k===key)throw Error('quota');return original.call(this,k,v)};
+  try{return {ok:web.setDayType(selectedDay,'休日'),same:localStorage.getItem(key)===old}}finally{Storage.prototype.setItem=original}
+ });
+ assert.deepEqual(failure,{ok:false,same:true});
  const status=await page.evaluate(()=>{
   const day=new Date(),iso=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
   const p={version:1,days:{[iso]:[{id:19001,t:'WEB PORT STORAGE SMOKE',s:480,d:30,kind:'task'}]},hiddenCalendar:{}};

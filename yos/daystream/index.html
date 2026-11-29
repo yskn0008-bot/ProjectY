@@ -813,11 +813,22 @@ function yosDayReview(rows,history,day,from,until){
   setDayType(day,type){
    if(window.YOS_WEB_DATA_ERROR||!/^\d{4}-\d{2}-\d{2}$/.test(day)||(type!==''&&!yosDayTypes.includes(type)))return false;
    try{
-    const p=JSON.parse(localStorage.getItem(KEY)||'{"version":1,"days":{},"hiddenCalendar":{}}');
+    const raw=localStorage.getItem(KEY),p=JSON.parse(raw||'{"version":1,"days":{},"hiddenCalendar":{}}');
     if(!valid(p))return false;
     const dayTypes={...p.dayTypes};
     if(type)dayTypes[day]=type;else delete dayTypes[day];
-    return web.write({...p,dayTypes});
+    const next={...p,dayTypes};
+    if(!valid(next)||localStorage.getItem(KEY)!==raw)return false;
+    if(web.write(next))return true;
+    // Existing write makes a backup first. Restore only our own attempted value,
+    // never a concurrent writer's value or a corrupted pre-existing plan.
+    const live=localStorage.getItem(KEY);
+    if(live===JSON.stringify(next)&&live!==raw){
+     try{if(raw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,raw);
+      if(localStorage.getItem(KEY)!==raw)throw Error('readback');
+     }catch{window.YOS_WEB_DATA_ERROR='日タイプ保存の復旧を確認できません。元のバックアップを保持し、編集を停止しました。';}
+    }else if(live!==raw)window.YOS_WEB_DATA_ERROR='別の保存内容を検出しました。既存バックアップを保持し、編集を停止しました。';
+    return false;
    }catch{return false}
   },
   write(p){
