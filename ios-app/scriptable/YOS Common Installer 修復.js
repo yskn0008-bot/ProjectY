@@ -215,7 +215,7 @@ async function main(){
 const REMOTE_TEST_NAME='YOS Remote Hub Quick TEST';
 const REMOTE_TEST_ID='remote-hub-quick-test';
 const REMOTE_TEST_PATH="ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js";
-const REMOTE_TEST_HISTORY=Object.freeze({"917563c8307a6c1690af56229c34089bce24c276":"63fd950fc1077f8e114e5c5746adfdde56af604bb9bba711395d004a14a6ba9f","37d7c7f27593d9db2c5e9d73bf47dfe526814b04":"284a383393280652e30c4abb64f4839863c3ad41cb9ad22baa5d0760c798091d","bd7d6011179a670309c464f2e558b1ec814089c5":"dbf8f7c6dd0cdb0f41d3ae1ed256f3ff580d12b8366c2c179887d63355c2c758","0d263b2295cc19e9a2607a9511edc4963da38b44":"0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f"});
+const REMOTE_TEST_HISTORY=Object.freeze({"917563c8307a6c1690af56229c34089bce24c276":"63fd950fc1077f8e114e5c5746adfdde56af604bb9bba711395d004a14a6ba9f","37d7c7f27593d9db2c5e9d73bf47dfe526814b04":"284a383393280652e30c4abb64f4839863c3ad41cb9ad22baa5d0760c798091d","bd7d6011179a670309c464f2e558b1ec814089c5":"dbf8f7c6dd0cdb0f41d3ae1ed256f3ff580d12b8366c2c179887d63355c2c758","0d263b2295cc19e9a2607a9511edc4963da38b44":"0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f","14f6ed6f87ee5197b82178210144b9ff40ca831f":"2b7564b8b53a9f3d6a2a4205bf1b6ab0941ce4f7e8da29094c9bd750fa7b4468"});
 async function recoverRemoteTest(){
  const locations=stores();
  if(locations.length!==2)throw Error('iCloudと本体の両方を確認できません。変更しません');
