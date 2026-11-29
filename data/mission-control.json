@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T07:43:47+09:00",
+  "updated_at": "2026-11-30T07:46:00+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,6 +12,16 @@
     ]
   },
   "inbox": [
+    {
+      "id": "github-pr-950",
+      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
+      "updated_at": "2026-11-24T18:25:55Z"
+    },
     {
       "id": "github-pr-963",
       "title": "PR #963 YOS TAXI: compact layout, confirmed consultation and private Notion source resolution",
@@ -103,16 +113,6 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-984",
-      "title": "PR #984 feat(home): six page widgets through existing shared installer",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/984",
-      "updated_at": "2026-11-29T22:43:23Z"
-    },
-    {
       "id": "github-issue-10",
       "title": "Issue #10 Mission Control v2：GitHubのIssue・PR・Commitを自動集約する",
       "type": "GitHub Issue",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-29T22:42:14Z"
+      "updated_at": "2026-11-29T22:45:25Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-481a7ec7a758",
-      "title": "Merge pull request #983 from yskn0008-bot/fix/yos-home-m3-unresponsive",
-      "completed_at": "2026-11-29T22:09:04Z",
-      "result": "GitHub mainへ反映（481a7ec）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/481a7ec7a7589a4e37d829da8e1de14d3592c294"
+      "id": "github-commit-0c2a6cb6ca52",
+      "title": "Merge pull request #984 from yskn0008-bot/feat/yos-home-six-widgets",
+      "completed_at": "2026-11-29T22:45:25Z",
+      "result": "GitHub mainへ反映（0c2a6cb）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/0c2a6cb6ca52ce19c304f64c49758d30d2270689"
     },
     {
-      "id": "github-commit-1d58ff0a2446",
-      "title": "test: allow read-only HOME startup across WebKit timing",
-      "completed_at": "2026-11-29T22:06:17Z",
-      "result": "GitHub mainへ反映（1d58ff0）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/1d58ff0a2446e9c4eb78ee59d41c6c6a5fced18d"
+      "id": "github-commit-8ef73f9db3ee",
+      "title": "test(installer): synchronize exact helper pin in existing recovery tests",
+      "completed_at": "2026-11-29T22:43:12Z",
+      "result": "GitHub mainへ反映（8ef73f9）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/8ef73f9db3eed41885886fdff3a4aad18ebf2739"
     },
     {
-      "id": "github-commit-13092af03ac4",
-      "title": "test: acknowledge initial HOME state read before remote navigation",
-      "completed_at": "2026-11-29T22:03:25Z",
-      "result": "GitHub mainへ反映（13092af）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/13092af03ac432a78f7fd94ea794862b31a1205f"
+      "id": "github-commit-1bfe1545a419",
+      "title": "test(home): exercise six widget page launches in existing browser smoke",
+      "completed_at": "2026-11-29T22:41:21Z",
+      "result": "GitHub mainへ反映（1bfe154）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/1bfe1545a4197f4c2a3fd0676f67bd31850c2b52"
     },
     {
-      "id": "github-commit-851c6b38fbaa",
-      "title": "chore: pin recovery helper with current HOME release",
-      "completed_at": "2026-11-29T22:02:18Z",
-      "result": "GitHub mainへ反映（851c6b3）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/851c6b38fbaaab7a110ae3a22b21c49becb0c218"
+      "id": "github-commit-ecf961a688b8",
+      "title": "test(home): cover all widget variants and strict action routing",
+      "completed_at": "2026-11-29T22:41:07Z",
+      "result": "GitHub mainへ反映（ecf961a）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ecf961a688b852351abc2714168582d939370d83"
     },
     {
-      "id": "github-commit-52c3d547b2ac",
-      "title": "fix: recognize repaired HOME pin in existing missing-body recovery",
-      "completed_at": "2026-11-29T22:01:54Z",
-      "result": "GitHub mainへ反映（52c3d54）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/52c3d547b2ac73bc0cb4783065316f1e10dd2ae9"
+      "id": "github-commit-89f2d0b7f248",
+      "title": "chore(installer): pin verified HOME widget and recovery sources",
+      "completed_at": "2026-11-29T22:40:44Z",
+      "result": "GitHub mainへ反映（89f2d0b）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/89f2d0b7f248d6d6c9918c240db0061315ad81df"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T07:43:47+09:00",
+      "last_update": "2026-11-30T07:46:00+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T07:43:47+09:00",
+      "last_update": "2026-11-30T07:46:00+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T07:43:47+09:00",
+      "last_update": "2026-11-30T07:46:00+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "74f0ddbdbf94c48e1ada3f8187bc6ccd0cf062c034655603e8010a1acbe9686f"
+  "github_snapshot_hash": "6af0202a9d938a155d12dc8b1eb43551a1e6c3e4897ba4c3d790c93800b9a9cf"
 }
