@@ -85,6 +85,7 @@ try{
 
 
  // Day type is optional, reversible, per date, and must not change existing rows.
+ await page.locator('[data-tab="analysis"]').click();
  const originalPlan=await page.evaluate(()=>JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1')));
  const reviewDay=await page.evaluate(()=>selectedDay);
  assert.equal(await page.locator('#yosDayType').inputValue(),'');
@@ -93,11 +94,16 @@ try{
  assert.deepEqual(typed.days,originalPlan.days);
  assert.equal(typed.dayTypes[reviewDay],'疲労日');
  assert.match(await page.locator('#yosActualReview').textContent(),/実測区間：未確認/);
+ await page.locator('[data-tab="timeline"]').click();
  await page.locator('#yosUndoBtn').click();
+ await page.locator('[data-tab="analysis"]').click();
  assert.equal(await page.locator('#yosDayType').inputValue(),'');
+ await page.locator('[data-tab="timeline"]').click();
  await page.locator('#yosRedoBtn').click();
+ await page.locator('[data-tab="analysis"]').click();
  assert.equal(await page.locator('#yosDayType').inputValue(),'疲労日');
  await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('[data-tab="analysis"]').click();
  assert.equal(await page.locator('#yosDayType').inputValue(),'疲労日');
  assert.equal(await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1'));return p.dayTypes[selectedDay]}),'疲労日');
  const reviewResult=await page.evaluate(()=>{
@@ -116,6 +122,7 @@ try{
   try{return {ok:web.setDayType(selectedDay,'休日'),same:localStorage.getItem(key)===old}}finally{Storage.prototype.setItem=original}
  });
  assert.deepEqual(failure,{ok:false,same:true});
+ await page.locator('[data-tab="timeline"]').click();
  const status=await page.evaluate(()=>{
   const day=new Date(),iso=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
   const p={version:1,days:{[iso]:[{id:19001,t:'WEB PORT STORAGE SMOKE',s:480,d:30,kind:'task'}]},hiddenCalendar:{}};
