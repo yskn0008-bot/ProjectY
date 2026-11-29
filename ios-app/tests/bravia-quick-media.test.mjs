@@ -150,12 +150,14 @@ test('ACTUAL rendered Scriptable WebView script parses and starts the remote but
   assert.doesNotThrow(()=>new Function(runtime),'the rendered HTML must have valid JS');
   const nodes=new Map();
   class Node{
-    constructor(){this.children=[];this.textContent='';this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};}
+    constructor(){this.children=[];this.textContent='';this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.previousElementSibling={tagName:'H2',before(){}};}
     set innerHTML(s){this._html=s;this.children=[]}
     get innerHTML(){return this._html||''}
     appendChild(node){this.children.push(node);return node}
     addEventListener(type,handler){this.handlers=this.handlers||{};this.handlers[type]=handler}
     setAttribute(){}
+    getAttribute(){return 'test device'}
+    remove(){}
     removeAttribute(){}
     append(...nodes){this.children.push(...nodes)}
     replaceChildren(...nodes){this.children=[...nodes]}
@@ -163,7 +165,7 @@ test('ACTUAL rendered Scriptable WebView script parses and starts the remote but
     after(){}
     insertBefore(node){return node}
     querySelector(key){this.queries ||= new Map();if(!this.queries.has(key))this.queries.set(key,new Node());return this.queries.get(key)}
-    querySelectorAll(key){if(key==='.home-fixed-keys')return [this.querySelector('row0'),this.querySelector('row1')];if(key==='button'){if(!this.children.length)this.children=Array.from({length:4},()=>new Node());return this.children}return []}
+    querySelectorAll(key){if(key==='.homeDevice')return ['tv','light','ac','floor'].map(id=>{const n=new Node();n.dataset.homeId=id;return n});if(key==='.home-fixed-keys')return [this.querySelector('row0'),this.querySelector('row1')];if(key==='button'){if(!this.children.length)this.children=Array.from({length:4},()=>new Node());return this.children}return []}
   }
   const document={
     getElementById(id){if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id)},
@@ -240,3 +242,4 @@ test('quick UI partial update does not wipe audio selection after launching app'
  assert.match(source,/hasOwnProperty\.call\(result\.quick,"sound"\)/);
  assert.match(source,/hasOwnProperty\.call\(result\.quick,"apps"\)/);
 });
+

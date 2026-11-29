@@ -31,7 +31,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   assert.deepEqual(errors,[],'startup JavaScript errors');
   assert.equal(await page.locator('#tvGrid button').count(),12,'startup renders all keys');
-  assert.equal(await page.evaluate(()=>window.sent.length),0,'startup has no native side effect');
+  assert.equal(await page.evaluate(()=>window.sent.every(x=>x.device==='home'&&x.action==='powerRead')),true,'startup only reads device state');
+  await page.waitForFunction(()=>window.sent.some(x=>x.device==='home'&&x.action==='powerRead'));
+  await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'powerRead',powerStates:[]}));
   await page.locator('[data-home-kind="device"][data-home-id="tv"]').click();
   assert.equal(await page.evaluate(()=>window.sent.filter(x=>x.device==='home'&&x.action==='layoutLoad').length),1);
   await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'layoutLoad',record:{raw:null,value:null}}));
@@ -70,9 +72,8 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.locator('#tvAppScroll').scrollIntoViewIfNeeded();
   const appMetrics=await page.locator('#tvAppScroll').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,height:e.querySelector('button').getBoundingClientRect().height}));
   assert.ok(appMetrics.scroll<=appMetrics.width+1&&appMetrics.height>=44);
-  assert.equal(await page.locator('#tvAppScroll button:visible').count(),8);
-  await page.locator('#homeLauncherHandle').click();assert.equal(await page.locator('#tvAppScroll button:visible').count(),27);
-  await page.locator('#homeLauncherHandle').click();assert.equal(await page.locator('#tvAppScroll button:visible').count(),8);
+  assert.equal(await page.locator('#tvAppScroll button:visible').count(),27,'M3 scroll list shows all installed apps');
+  assert.equal(await page.locator('#homeLauncherHandle').isVisible(),false,'M3 removes the old launcher handle');
   await page.evaluate(()=>openPictureEditor());
   assert.ok((await page.locator('#pictureGroups').textContent()).includes('テレビで設定'));
   await page.evaluate(()=>window.sent.length=0);
@@ -135,3 +136,4 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await context.close();
  }finally{await browser.close();}
 }
+
