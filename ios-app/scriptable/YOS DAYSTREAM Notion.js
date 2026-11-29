@@ -4,7 +4,7 @@
 // Existing DAYSTREAM UI with read-only Notion/iCloud inputs and a local plan.
 'use strict';
 const NOTION_KEY='YOS_NOTION_INTEGRATION_TOKEN';
-const UI_REF='4d3222a335d6ad8259eaac584ecf8a2cd8771f88';
+const UI_REF='ea94aaf7fe43460988aa91ee8941270fc856955f';
 // Stable, already-published HTTPS base for Scriptable's generated HTML.
 // Do not delete or migrate any existing DAYSTREAM localStorage keys.
 const UI_BASE_URL='https://yskn0008-bot.github.io/ProjectY/yos/daystream/';
