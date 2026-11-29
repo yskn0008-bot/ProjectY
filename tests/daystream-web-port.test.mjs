@@ -208,3 +208,31 @@ test('Standard overview fits sparse days and expands only for dense days without
   for(let i=0;i<rectangles.length;i++)for(let j=i+1;j<rectangles.length;j++){const a=rectangles[i],b=rectangles[j];assert.ok(a.bottom<=b.top+1e-7||b.bottom<=a.top+1e-7||a.right<=b.left||b.right<=a.left);}
  }
 });
+
+test('DAYSTREAM daily review separates planned time, recorded intervals and unknown durations',()=>{
+ const source=html.slice(html.indexOf('// DAYSTREAM_DAY_REVIEW_START'),html.indexOf('// DAYSTREAM_DAY_REVIEW_END'));
+ const {review,valid}=vm.runInNewContext(source+'\n;({review:yosDayReview,valid:yosDayTypeMapValid})',{});
+ const day='2026-11-30',from=Date.parse('2026-11-30T00:00:00+09:00'),until=from+86400000;
+ const r=(id,day,startedAt,at)=>({id,day,startedAt,at});
+ const rows=[{s:60,d:60},{s:90,d:60},{s:200,d:15}];
+ const records=[r(1,'2026-11-29','2026-11-29T23:45:00+09:00','2026-11-30T01:00:00+09:00'),r(2,day,'2026-11-30T00:30:00+09:00','2026-11-30T01:30:00+09:00'),r(3,day,null,'2026-11-30T12:00:00+09:00'),r(4,day,'2026-11-30T23:30:00+09:00','2026-12-01T00:30:00+09:00')];
+ const original=JSON.stringify([rows,records]);
+ assert.deepEqual(JSON.parse(JSON.stringify(review(rows,records,day,from,until))),{occupied:105,actual:120,measured:3,unknown:1});
+ assert.equal(JSON.stringify([rows,records]),original);
+ assert.equal(review(rows,[],day,from,until).actual,null);
+ assert.equal(review([...rows,{s:0,d:30,isTest:true}],[],day,from,until).occupied,105);
+ assert.equal(review(rows,[r(7,'2026-11-29','2026-11-29T23:45:00+09:00','2026-11-30T00:00:00+09:00')],day,from,until).actual,null);
+ assert.equal(review(rows,null,day,from,until).unknown,null);
+ assert.equal(review(rows,[r(1,day,'2026-11-30T10:00:00+09:00','2026-11-30T09:00:00+09:00')],day,from,until).unknown,1);
+ assert.equal(review(rows,[r(2,day,'2026-11-30T09:00:00+09:00','2026-11-30T09:00:00+09:00')],day,from,until).actual,0);
+ assert.equal(valid(undefined),true);
+ assert.equal(valid({[day]:'勤務日'}),true);
+ assert.equal(valid({[day]:'休日'}),true);
+ assert.equal(valid({[day]:'疲労日'}),true);
+ assert.equal(valid({[day]:'特別な日'}),true);
+ assert.equal(valid({[day]:'推測'}),false);
+ assert.equal(valid([]),false);
+ assert.match(html,/const next=\{\.\.\.current,version:1,days:/);
+ assert.match(html,/const updated=\{\.\.\.current,version:1,days,/);
+ assert.match(html,/予定時間の合計/);
+});

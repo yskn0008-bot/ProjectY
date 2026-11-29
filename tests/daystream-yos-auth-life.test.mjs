@@ -105,7 +105,8 @@ test('completion cancellation removes learning record; rejected storage does not
  assert.match(html,/else window\.YOS_DAYSTREAM_WEB\.undoCompletion\(\{id:target\.id,day:selectedDay\}\)/);
  assert.match(html,/if\(saved&&x\.kind==='task'\)/);
  assert.match(html,/const prior=x\.done;x\.done=!x\.done;const saved=persist\(\);if\(!saved\)x\.done=prior/);
- assert.match(html,/const next=\{version:1,days:\{\.\.\.savedDays,\[selectedDay\]:entries\},hiddenCalendar\}/);
+ assert.match(html,/const current=JSON.parse\(localStorage.getItem\(yosPlanKey\)\|\|yosHistoryEmptyPlan\)/);
+ assert.match(html,/const next=\{\.\.\.current,version:1,days:\{\.\.\.savedDays,\[selectedDay\]:entries\},hiddenCalendar\}/);
  assert.match(html,/if\(ok\)\{savedDays\[selectedDay\]=entries;/);
  assert.match(html,/if\(typeof starts\[key\]==='string'&&Number\.isFinite\(Date\.parse\(starts\[key\]\)\)\)return true/);
 });
