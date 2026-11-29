@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-29T20:08:27+09:00",
+  "updated_at": "2026-11-29T20:10:44+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,6 +12,16 @@
     ]
   },
   "inbox": [
+    {
+      "id": "github-pr-950",
+      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
+      "updated_at": "2026-11-24T18:25:55Z"
+    },
     {
       "id": "github-pr-963",
       "title": "PR #963 YOS TAXI: compact layout, confirmed consultation and private Notion source resolution",
@@ -41,16 +51,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
       "updated_at": "2026-11-25T16:42:29Z"
-    },
-    {
-      "id": "github-pr-982",
-      "title": "PR #982 AION OUTPUT: recover foreground callback and isolated device probe",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/982",
-      "updated_at": "2026-11-29T11:07:53Z"
     },
     {
       "id": "github-pr-832",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-27T02:40:48Z"
+      "updated_at": "2026-11-29T11:08:05Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-3ddb0b9c1e2d",
+      "title": "AION OUTPUT: recover foreground callback and isolated device probe (#982)",
+      "completed_at": "2026-11-29T11:09:54Z",
+      "result": "GitHub mainへ反映（3ddb0b9）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3ddb0b9c1e2d229cd991b1df6109ab1e0779f682"
+    },
+    {
       "id": "github-commit-55c7220049a2",
       "title": "Merge pull request #974 from yskn0008-bot/aion/local-handoff-probe-20261126",
       "completed_at": "2026-11-28T18:07:04Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3967bafb79237bd086a63ac1231906492ed94096"
     },
     {
-      "id": "github-commit-fd4049c99cdc",
-      "title": "YOS 操作｜UNIFIED v0.3 隔離診断・共通Installer登録 (#978)",
-      "completed_at": "2026-11-25T16:39:13Z",
-      "result": "GitHub mainへ反映（fd4049c）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/fd4049c99cdc2748042f4704a7e43ee9a774677a"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #982をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-29T20:08:27+09:00",
+      "last_update": "2026-11-29T20:10:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-29T20:08:27+09:00",
+      "last_update": "2026-11-29T20:10:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #982をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-29T20:08:27+09:00",
+      "last_update": "2026-11-29T20:10:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "ba1ae3f2da9b6f55d7fd63b0adaddec87e6f6a4834d86d7d5c2d2e7513dfd0f8"
+  "github_snapshot_hash": "7c3e008e46fa2d515e6c7f03309c3959563953cd861eee1f923089c744569119"
 }
