@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "1371e83ee84733cf121f8fc23798af4a6fad3f83",
-      "sha256": "28304f1e7d64c8c6342e73b479c7d68e70aabab00c0b571895cb440ea2f4b22d"
+      "commit": "52c3d547b2ac73bc0cb4783065316f1e10dd2ae9",
+      "sha256": "95238eb23ff3e6d9577904c1993db0802faae65cac60fdd98cc352862d52a825"
     },
     {
       "id": "bravia-picture-off-repair",
