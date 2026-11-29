@@ -29,6 +29,14 @@ const SLEEP_KNOWN_RECEIPT_HASHES=new Set([
  '5db5b1e0278e9ab0da3c25f2a74a0a5d8682962ad9ac2de3cfd29c8dc98ac47f',
  '7daf038a551ff9d01f2344a60509bcfd4640238b4f4942e4d0320bb204445357'
 ]);
+// The user's exported YOS HOME M3 body and its exact Scriptable file variant.
+// Only this known local edit with its original installer receipt may be repaired.
+const HOME_M3_ID='remote-hub-quick-test',HOME_M3_NAME='YOS Remote Hub Quick TEST';
+const HOME_M3_PATH='ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js';
+const HOME_M3_EXPORT_HASH='f56c95e29db731f8cb5a5a9785d1db16a1331258260647294544e158650d03be';
+const HOME_M3_FILE_HASH='06a2ebb814ede254c8da18a3fc86021120286247e9777c423db9169ed902c358';
+const HOME_M3_RECEIPT_HASH='0a8844f3d0092416fb5a0ecbafd9f9c7f45b47eae845ccfb370d72434f3b5b0f';
+const HOME_M3_RECEIPT_COMMIT='0d263b2295cc19e9a2607a9511edc4963da38b44';
 const REMOTE_NAME_MAP=[
  ['YOS Remote Hub','リモコン'],['YOS BRAVIA Remote','テレビリモコン'],
  ['YOS BRAVIA Widget','テレビウィジェット'],['YOS AC Remote','エアコンリモコン'],
@@ -174,6 +182,12 @@ function isVerifiedLegacySleep(entry,source,receipt,kind){
   if(!exact)return false;
   return receipt===null||(receiptMatches(receipt,entry,kind)&&SLEEP_KNOWN_RECEIPT_HASHES.has(receipt.sha256));
 }
+function isVerifiedHomeM3(entry,source,receipt,kind){
+  if(!entry||entry.id!==HOME_M3_ID||entry.name!==HOME_M3_NAME||entry.path!==HOME_M3_PATH||typeof source!=='string')return false;
+  if(!receiptMatches(receipt,entry,kind)||receipt.sha256!==HOME_M3_RECEIPT_HASH||receipt.commit!==HOME_M3_RECEIPT_COMMIT)return false;
+  const hash=digest(source);
+  return hash===HOME_M3_EXPORT_HASH||hash===HOME_M3_FILE_HASH||hasOnlyScriptableIconHeader(source,HOME_M3_FILE_HASH);
+}
 function receiptFor(entry,hash,kind){return {schema:1,name:entry.name,id:entry.id,path:entry.path,sha256:hash,storage:kind,commit:entry.commit}}
 function receiptMatches(receipt,entry,kind){
   return !!receipt&&receipt.schema===1&&receipt.name===entry.name&&receipt.id===entry.id&&receipt.path===entry.path&&receipt.storage===kind&&typeof receipt.sha256==='string'&&/^[0-9a-f]{64}$/.test(receipt.sha256);
@@ -291,11 +305,13 @@ async function install(entry){
   if(current!==null){
     const trustedPrior=isRemoteEntry(entry)&&previous===null&&REMOTE_PRIOR_HASHES.has(currentHash);
     const trustedSleepPrior=isVerifiedLegacySleep(entry,current,previous,chosen.kind);
-    if(!trustedPrior&&!trustedSleepPrior&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
-    if(!trustedPrior&&!trustedSleepPrior&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');
-    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':'更新の確認',
+    const trustedHomeM3=isVerifiedHomeM3(entry,current,previous,chosen.kind);
+    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
+    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');
+    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':'更新の確認',
       trustedPrior?'既知の旧版「リモコン」と完全一致しました。現在の本体をバックアップし、テレビ・照明・エアコンを保持した新しい画質機能付きリモコンに更新しますか？':
       trustedSleepPrior?'現在のYOS Sleep SceneはGitHub公開済みの初期版と完全一致します。管理記録が異なる場合も、元のコードをバックアップし、確認された配布版へ更新しますか？ 他のスクリプトは変更しません。':
+      trustedHomeM3?'本人提供のHOME M3本体と旧管理記録が完全一致しました。現在の本体と管理記録をバックアップしてから、画面操作修復版へ更新しますか？ 他のスクリプトは変更しません。':
       '「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');
     if(!approved)return;
   }else if(previous){
