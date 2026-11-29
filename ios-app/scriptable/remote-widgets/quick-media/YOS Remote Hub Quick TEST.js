@@ -11,6 +11,61 @@
 // Top safe-frame space is used for fixed Input/Home quick actions.
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
+
+/* YOS HOME: six parameterized widgets, no appliance access during rendering. */
+const widgetPages = {
+ home:['YOS HOME','生活と家電',[['テレビ','tv'],['照明','light'],['エアコン','ac'],['ランプ','floor']]],
+ tv:['テレビ','BRAVIA',[['ホーム','tv','home'],['戻る','tv','back'],['音量 −','tv','volumeDown'],['音量 ＋','tv','volumeUp']]],
+ light:['天井照明','実状態は未確認',[['点灯','light','on'],['消灯','light','off'],['全灯','light','all'],['常夜灯','light','night']]],
+ ac:['エアコン','ハブ記録と実動作は別',[['冷房','ac','cool'],['除湿','ac','dry'],['暖房','ac','heat'],['停止','ac','stop']]],
+ floor:['フロアランプ','操作時に状態を再確認',[['点灯','floor','on'],['消灯','floor','off']]],
+ settings:['シーン設定','保存内容を確認して編集',[['設定を開く','settings']]]
+};
+function widgetPageValid(page){return typeof page==='string'&&Object.prototype.hasOwnProperty.call(widgetPages,page)}
+function widgetURL(page,action){
+ return 'scriptable:///run?scriptName='+encodeURIComponent('YOS Remote Hub Quick TEST')+'&widgetPage='+encodeURIComponent(page)+(action?'&widgetAction='+encodeURIComponent(action):'');
+}
+function renderHomeWidget(raw,family){
+ const input=typeof raw==='string'?raw.trim().toLowerCase():'';
+ const page=widgetPageValid(input)?input:'home', [title,description,entries]=widgetPages[page];
+ const w=new ListWidget();w.backgroundColor=new Color('#101522');w.setPadding(12,14,10,14);w.url=widgetURL(page);
+ const head=w.addStack();head.centerAlignContent();head.url=widgetURL(page);
+ const t=head.addText(title);t.font=Font.boldSystemFont(17);t.textColor=new Color('#F4F5FC');head.addSpacer();
+ const d=head.addText('詳細 ›');d.font=Font.systemFont(11);d.textColor=new Color('#B4C8FF');
+ w.addSpacer(3);const sub=w.addText(description);sub.font=Font.systemFont(10);sub.textColor=new Color('#AEBBD1');w.addSpacer(7);
+ if(family==='small'||String(family).startsWith('accessory')){
+  const note=w.addText('タップして開く');note.font=Font.systemFont(12);note.textColor=new Color('#C4C7FF');
+ }else for(let i=0;i<entries.length;i+=2){
+  const row=w.addStack();row.spacing=7;
+  for(const [label,p,a] of entries.slice(i,i+2)){
+   const cell=row.addStack();cell.centerAlignContent();cell.backgroundColor=new Color('#26334B');cell.cornerRadius=11;
+   cell.setPadding(9,10,9,10);cell.url=widgetURL(p,a);const item=cell.addText(label);
+   item.font=Font.mediumSystemFont(13);item.textColor=new Color('#F4F5FC');
+  }
+  if(i+2<entries.length)w.addSpacer(7);
+ }
+ return w;
+}
+function widgetLaunchHTML(source,page){
+ if(!widgetPageValid(page)||page==='home')return source;
+ const anchor='installGlassM3();';
+ if(source.split(anchor).length!==2)throw Error('ページ起動位置を確認できません');
+ const js=page==='settings'?"homeShow('settings');":"homeShow('remote',"+JSON.stringify(page)+");";
+ return source.replace(anchor,()=>anchor+js);
+}
+async function widgetCommand(page,action){
+ // Derive the command allowlist from the visible widget tiles, never from arbitrary URL data.
+ if(!widgetPageValid(page)||!widgetPages[page][2].some(e=>e[1]===page&&e[2]===action&&typeof action==='string'&&action.length>0))throw Error('未対応のウィジェット操作');
+ if(page==='tv'){await sonyAction(action);return 'テレビに指示送信。実動作は未確認です'}
+ if(page==='light'){await runExisting(CONFIG.light.actionScript,action);return '照明に指示送信。実状態は未確認です'}
+ if(page==='ac'){await runExisting(CONFIG.ac.actionScript,action);return 'エアコンに指示送信。実動作は未確認です'}
+ if(page==='floor')return await m3Change('floor',action);
+ throw Error('未対応のウィジェット操作');
+}
+if(typeof config!=='undefined'&&config.runsInWidget){
+ Script.setWidget(renderHomeWidget(args.widgetParameter,config.widgetFamily));Script.complete();return;
+}
+
 const CONFIG = {
   tv: { remoteScript: "YOS BRAVIA Remote" },
   light: { remoteScript: "YOS Light Remote", actionScript: "YOS Light Widget" },
@@ -2026,9 +2081,14 @@ async function m3Read(id){
 }
 function m3Public(id,value){return {id,state:value.state,source:value.source,temperature:value.temperature??null,at:Date.now()}}
 async function m3ReadBounded(id){
- let timer;
- try{return await Promise.race([m3Read(id),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("状態取得の時間切れ")),6000)})])}
- finally{clearTimeout(timer)}
+ let cancel=()=>{};
+ try{return await Promise.race([m3Read(id),new Promise((_,reject)=>{
+  const expire=()=>reject(Error("状態取得の時間切れ"));
+  if(typeof Timer!=='undefined'&&typeof Timer.schedule==='function'){
+   const timer=Timer.schedule(6000,false,expire);cancel=()=>timer.invalidate();
+  }else{const timer=setTimeout(expire,6000);cancel=()=>clearTimeout(timer)}
+ })])}
+ finally{cancel()}
 }
 async function m3Snapshot(){const ids=["tv","light","ac","floor"];return await Promise.all(ids.map(async id=>{try{return m3Public(id,await m3ReadBounded(id))}catch(_){return m3Public(id,{state:"unknown",source:"応答なし"})}}))}
 async function m3Change(id,want,seen){
@@ -2136,5 +2196,12 @@ async function homeRemoteRead(device){
 
 const queue=[];let running=false,web=null
 async function processQueue(){if(running)return;running=true;while(queue.length){const item=queue.shift();let result;try{if(homeClosed)break;if(item.device==="home"){result=await homeNative(item)}else if(item.device==="homeFlick"){result=await homeFlickNative(item)}else if(item.device==="homeRead"){result=await homeRemoteRead(item.action)}else if(item.device==="system"&&item.action==="refreshMode")result={ok:true,mode:await inferMode()};else if(item.device==="system"&&item.action==="refreshAC")result={ok:true,ac:await readACSummary()};else if(item.device==="picture"){result={ok:true,picture:await pictureAction(item.action,item.slot)}}else if(item.device==="quick"){result={ok:true,quick:await quickAction(item.action,item.slot)}}else if(item.device==="tvApps"){result=await yosTVMediaAction(item.action,item.slot)}else if(item.device==="tvCursor"){await sonyAction(item.action,false);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="tvAdaptive"){const currentMode=await inferMode();let action=item.action;if(currentMode==="navigation"&&CROSS_NAV[item.slot])action=CROSS_NAV[item.slot];else if(currentMode==="hybrid"&&HYBRID_CURSOR_ROLES.has(item.slot))action=CROSS_NAV[item.slot];await sonyAction(action);result={ok:true,label:item.label,action,mode:await inferMode()}}else if(item.device==="tvOriginal"){await sonyAction(item.action,false);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="tv"){await sonyAction(item.action);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="light"){await runExisting(CONFIG.light.actionScript,item.action);result={ok:true,label:item.label}}else if(item.device==="ac"){await runExisting(CONFIG.ac.actionScript,item.action);result={ok:true,label:item.label,ac:await readACSummary()}}else if(item.device==="floor")result=await controlFloor(item.action,item.label);else throw new Error("不明なデバイスです")}catch(error){result={ok:false,message:error&&error.message?error.message:String(error),discoveryError:item.device==="picture"&&item.action==="discover",home:item.device==="home",kind:item.device==="home"?item.action:null}}if(item.device==="home")homeQueued=false;try{if(!homeClosed)await web.evaluateJavaScript("nativeResult("+JSON.stringify(result)+")")}catch(_){}}running=false}
+const widgetRequest=typeof args!=='undefined'&&args.queryParameters||{};
+const widgetPage=typeof widgetRequest.widgetPage==='string'?widgetRequest.widgetPage:'';
+const widgetAction=typeof widgetRequest.widgetAction==='string'?widgetRequest.widgetAction:'';
+if(widgetAction){
+ let message;try{message=await widgetCommand(widgetPage,widgetAction)}catch(error){message=String(error?.message||error)}
+ const alert=new Alert();alert.title='YOS HOME';alert.message=message;alert.addAction('閉じる');await alert.presentAlert();Script.complete();return;
+}
 web=new WebView();web.shouldAllowRequest=request=>{const url=String(request.url||"");if(!url.startsWith("https://yos-remote.local/__action?"))return true;let query;try{query=parseQuery(url)}catch(_){return false}if(homeClosed)return false;if(query.device==="homeStopHolds"){stopTVHold();stopLightHold();return false}if(homeQueued){if(query.device==="tvHoldStop")stopTVHold();if(query.device==="lightHoldStop")stopLightHold();return false}if(query.device==="home"){const n=Number(query.n);if(!Number.isSafeInteger(n)||n<=homeSeen)return false;homeSeen=n;homeQueued=true;stopTVHold();stopLightHold()}if(query.device==="tvHoldStart"){startTVHold(query.action);return false}if(query.device==="tvHoldHeartbeat"){renewTVHold(query.action);return false}if(query.device==="tvHoldStop"){stopTVHold();return false}if(query.device==="lightHoldStart"){startLightHold(query.action);return false}if(query.device==="lightHoldHeartbeat"){renewLightHold(query.action);return false}if(query.device==="lightHoldStop"){stopLightHold();return false}queue.push({device:query.device,action:query.action,label:query.label,slot:query.slot});processQueue();return false}
-await web.loadHTML(html,"https://yos-remote.local/");await web.present(true);homeClosed=true;queue.length=0;stopTVHold();stopLightHold();await Promise.allSettled([tvHoldPromise,lightHoldPromise]);Script.complete()
+await web.loadHTML(widgetLaunchHTML(html,widgetPage),"https://yos-remote.local/");await web.present(true);homeClosed=true;queue.length=0;stopTVHold();stopLightHold();await Promise.allSettled([tvHoldPromise,lightHoldPromise]);Script.complete()
