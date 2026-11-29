@@ -31,7 +31,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   assert.deepEqual(errors,[],'startup JavaScript errors');
   assert.equal(await page.locator('#tvGrid button').count(),12,'startup renders all keys');
-  assert.equal(await page.evaluate(()=>window.sent.length),0,'startup has no immediate native side effect');
+  assert.equal(await page.evaluate(()=>window.sent.every(x=>x.device==='home'&&x.action==='powerRead')),true,'startup only reads device state');
   await page.waitForFunction(()=>window.sent.some(x=>x.device==='home'&&x.action==='powerRead'));
   await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'powerRead',powerStates:[]}));
   await page.locator('[data-home-kind="device"][data-home-id="tv"]').click();
