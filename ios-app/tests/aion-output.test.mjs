@@ -96,3 +96,36 @@ async function handoffExercise(source){
  return passed;
 }
 test('AION local handoff and synthetic probe, isolated sessions and legacy compatibility',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await handoffExercise(source);console.log(passed.length+' handoff checks: '+passed.join(', '));});
+
+
+async function callbackExercise(source){
+ const fn=new Function(source.slice(0,source.indexOf("\nlet result;"))+";return aionCallback;")(),passed=[];
+ function check(v,n){if(!v)throw Error(n);passed.push(n)}
+ const target="shortcuts-production://x-callback-url/ic-success/"+["a".repeat(8),"b".repeat(4),"c".repeat(4),"d".repeat(4),"e".repeat(12)].join("-");
+ const q={mode:"aion_callback_v1","x-success":target,answer:"架空回答<&?"},probe={mode:"aion_callback_probe_v1","x-success":target};let calls=0,urls=[],event={confirmed:true,action:"text",text:"続き & # ? 日本語"};
+ class WV{async loadHTML(){calls++}async present(){calls++}async evaluateJavaScript(){calls++;return JSON.stringify(event)}}
+ const open=async u=>urls.push(u);
+ check(await fn({},true,WV,open)===null,"opt-in only");
+ for(const dest of ["https://example.com/callback","shortcuts://run-shortcut?name=test",target+"?foo=bar",target+"#fragment",target+"/extra"]){check((await fn({...q,"x-success":dest},true,WV,open)).reason==="callback_destination_unverified","destination rejected")}
+ check((await fn(q,false,WV,open)).status==="held"&&calls===0&&urls.length===0,"background denied");
+ check((await fn(probe,true,WV,open)).action==="probe_pass"&&calls===0&&urls[0]===target+"?status=ok&action=probe_pass","synthetic probe no UI");
+ check((await fn({...probe,answer:"must not accept data"},true,WV,open)).status==="held"&&calls===0,"probe rejects data");
+ check((await fn(q,true,WV,open)).followUp===event.text&&calls===3,"callback text roundtrip");
+ const returned=Object.fromEntries(urls.at(-1).split("?")[1].split("&").map(x=>x.split("=").map(decodeURIComponent)));
+ check(returned.followUp===event.text&&returned.status==="ok"&&returned.action==="follow_up","encoded fields intact");
+ check(!Object.hasOwn(returned,"answer")&&!urls.at(-1).includes(encodeURIComponent(q.answer)),"answer not returned");
+ event={confirmed:true,action:"save"};check((await fn(q,true,WV,open)).status==="held","save denied");
+ event=null;check((await fn(q,true,WV,open)).action==="finish","dismiss finish");
+ let before=calls;check((await fn({...q,answer:""},true,WV,open)).status==="held"&&calls===before,"empty held");
+ check((await fn({...q,answer:"長".repeat(2000)},true,WV,open)).status==="held"&&calls===before,"oversize held");
+ event={confirmed:true,action:"text",text:"a".repeat(4001)};check((await fn(q,true,WV,open)).status==="held","oversize followup held");
+ check((await fn(q,true,WV,async()=>{throw Error("open")})).reason==="callback_open_failed","callback failure");
+ const AF=Object.getPrototypeOf(async function(){}).constructor;let complete=0,out=0,opened=0;event={confirmed:true,action:"text",text:"test"};
+ async function run(args){await new AF("args","config","WebView","Script","Safari","FileManager","UUID",source)(args,{runsInApp:true},WV,{setShortcutOutput:()=>out++,complete:()=>complete++},{open:()=>opened++},{local:()=>{throw Error("unneeded storage")}},{})}
+ await run({queryParameters:probe});check(opened===1&&complete===1&&out===0,"whole probe path");
+ await run({queryParameters:q});check(opened===2&&complete===2&&out===0,"whole callback path");
+ await run({queryParameters:q,shortcutParameter:"ordinary response"});check(opened===2&&complete===3&&out===1,"shortcut input retains priority");
+ return passed;
+}
+test('AION explicit local callback and synthetic no-data probe',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await callbackExercise(source);console.log(passed.length+' callback checks: '+passed.join(', '));});
+
