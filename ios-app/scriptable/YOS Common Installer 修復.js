@@ -6,9 +6,11 @@
 // No Keychain reads/writes, telemetry, credential collection, or device commands.
 // This temporary Scriptable helper is not a second permanent installer.
 const OFFICIAL_NAME='YOS Common Installer';
-const PIN='510fa3f2f032eecc062df9d7d2033cf6057c6d04';
-const EXPECTED='1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4';
+const PIN='14f6ed6f87ee5197b82178210144b9ff40ca831f';
+const EXPECTED='c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863';
 const OLD_TRUSTED=new Set([
+ // Previous installed official release.
+ '1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4',
  // Exact official 69ca7064 body without its final LF (Scriptable editor export).
  'bed6310f82c4047f81a2314a2d93b5a4fbaf2b8e44c0994be97035c25db1a74a',
  '0f0af090deec3c9c523ee885d37f4d5394321bd009f8e04962deff91ea3fc0b0',
@@ -260,3 +262,4 @@ try{if(typeof args!=='undefined'&&args.queryParameters?.repair===REMOTE_TEST_ID)
 catch(error){await alert('共通インストーラー修復は未完了',
  String(error?.message||error).slice(0,350)+'\n既存コードやバックアップを削除しないでください。',false);}
 finally{Script.complete();}
+
