@@ -656,7 +656,7 @@ body.yos-daystream-web.flow-editing .top::before{display:none}
   <section class="tabbox" id="taskPanel"><h3>タスク・未配置</h3><p class="muted">専門タスクの期限と、実行する時間は別。配置しても元データの期限・完了は変わりません。</p>
  <div id="taskList"></div><section id="yosLearningHints" class="yos-learning-live" aria-label="期限が近いタスク" hidden><h3>期限が近いタスク <small>確認のみ</small></h3><p class="muted" id="yosLearningCoverage"></p><div id="yosLearningRows"></div></section><h3>各専門ページから集約</h3><p class="muted" id="yosTaskSourceStatus">Notion Tasks：確認中</p><button id="yosWebTaskRefresh" type="button">iPhoneでNotionタスクを開く</button>
  <label for="yosStartFrom">配置提案の開始時刻</label><input id="yosStartFrom" type="time" value="09:00" aria-label="配置提案の開始時刻">
- <button id="yosPlanAll" type="button">上位3件をまとめて配置提案</button><div id="yosPlanBox" aria-live="polite"></div><div id="yosSourceTasks"></div>
+ <label for="yosBatchUntil">仮配置の終了上限（まとめて提案する場合）</label><input id="yosBatchUntil" type="time" aria-label="仮配置の終了上限"><p id="yosBatchPolicyStatus" class="muted"></p><button id="yosPlanAll" type="button">まとめて配置提案</button><div id="yosPlanBox" aria-live="polite"></div><div id="yosSourceTasks"></div>
  <h3>繰り返し習慣</h3><p class="muted" id="yosHabitSourceStatus">習慣：確認中</p><div id="yosHabitTasks"></div></section>
   <section class="review" id="review"><h3>一日の振り返り</h3><p id="compatReview" class="muted">配置の相性は根拠がある場合だけ評価します。</p><p id="reviewText">端末内の完了記録を集計します。</p><p id="reviewTip"></p><label for="yosDayType">一日のタイプ</label> <select id="yosDayType" aria-label="一日のタイプ"><option value="">未設定</option><option>勤務日</option><option>休日</option><option>疲労日</option><option>特別な日</option></select><p id="yosDayTypeStatus" class="muted" role="status"></p><p id="yosActualReview" class="muted"></p><p class="muted">予定時間と実績時間は別です。認証済みNotionタスクは原本の完了を確認し、端末だけのタスクは端末内に記録します。</p><button id="reviewBtn">再集計</button></section>
   <section class="tabbox" id="recordsPanel"><h3>記録</h3><p>このタイムライン内で完了にした項目のみを表示します。</p><div id="recordsList"></div></section>
@@ -1251,7 +1251,13 @@ async function yosCompleteSource(row){
  }catch{note.textContent='完了の結果を確認できません。Notionを再取得してください'}finally{yosSourceWrites.delete(source.id)}
 }
 // YOS_UNIFIED_BATCH_START
-function yosBatchPlan(tasks,occupied,start,day){
+function yosBatchPolicy(type,end){
+ if(type===null||!['','勤務日','休日','疲労日','特別な日'].includes(type))return {ok:false,reason:'日タイプの保存状態を確認できません。'};
+ if(type==='疲労日')return {ok:false,reason:'疲労日はまとめての仮配置を休止します。既存予定は維持し、必要な項目は個別に選べます。'};
+ if(!Number.isInteger(end)||end<1||end>1440)return {ok:false,reason:'準備・移動・休息も考慮した仮配置の終了上限を指定してください。'};
+ return {ok:true,end,maxItems:type==='休日'||type==='特別な日'?1:3};
+}
+function yosBatchPlan(tasks,occupied,start,day,options={end:1440,maxItems:3}){
  if(!Number.isInteger(start)||start<0||start>1439||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day))return [];
  const dayCount=x=>Math.round(Date.UTC(...x.split('-').map(Number).map((n,i)=>i===1?n-1:n))-Date.UTC(...day.split('-').map(Number).map((n,i)=>i===1?n-1:n)))/86400000;
  const score=x=>{
@@ -1261,42 +1267,59 @@ function yosBatchPlan(tasks,occupied,start,day){
  };
  const active=tasks.filter(x=>x&&x.id&&x.title&&x.timing!=='fixed'&&!x.clarityWindow&&!['完了','待ち','保留'].includes(x.status)&&(!x.due||dayCount(x.due)>=-7));
  active.sort((a,b)=>score(a)-score(b)||String(a.due||'9999').localeCompare(String(b.due||'9999'))||a.title.localeCompare(b.title,'ja'));
- const slots=Math.ceil((1440-start)/15);
+ const end=options.end,maxItems=options.maxItems;
+ if(!Number.isInteger(end)||end>1440||end<=start||!Number.isInteger(maxItems)||maxItems<1||maxItems>3)return [];
+ const slots=Math.floor((end-start)/15);
  let free=0;
- for(let i=0;i<slots;i++){const m=start+i*15;if(m>=1440)break;if(!occupied.some(x=>Number.isFinite(x.s)&&Number.isFinite(x.d)&&m<x.s+x.d&&x.s<m+15))free+=15}
+ for(let i=0;i<slots;i++){const m=start+i*15;if(m+15>end)break;if(!occupied.some(x=>Number.isFinite(x.s)&&Number.isFinite(x.d)&&m<x.s+x.d&&x.s<m+15))free+=15}
  // At least 30% of free time is not allocated by the automatic batch proposal.
  const maxCommit=Math.floor(free*.7);
  const working=occupied.map(x=>({s:x.s,d:x.d,f:x.f})),result=[];
  let used=0;
  for(const task of active){
-  if(result.length===3||used+45>maxCommit)break;
-  const at=yosFindSlot(working,start,30);if(at===null)break;
+  if(result.length===maxItems||used+45>maxCommit)break;
+  const at=yosFindSlot(working,start,30);if(at===null||at+30>end)break;
   result.push({task,at,d:30});working.push({s:at,d:30});used+=45;
  }
  return result;
 }
 // YOS_UNIFIED_BATCH_END
+function yosReadBatchPolicy(day){
+ const raw=document.getElementById('yosBatchUntil').value;
+ const end=/^([01]\d|2[0-3]):[0-5]\d$/.test(raw)?Number(raw.slice(0,2))*60+Number(raw.slice(3)):null;
+ return yosBatchPolicy(window.YOS_DAYSTREAM_WEB.dayType(day),end);
+}
+function yosRefreshBatchPolicy(){
+ const type=window.YOS_DAYSTREAM_WEB.dayType(selectedDay);
+ document.getElementById('yosBatchPolicyStatus').textContent=type===null?'日タイプの保存状態未確認':type==='疲労日'?'疲労日：既存の予定を維持し、まとめての仮配置は休止します。':type==='休日'||type==='特別な日'?'本人が希望した場合に1件だけ仮配置します。余白を維持します。':'終了上限を指定して仮配置を提案します。未配置時間を自由時間とは断定しません。';
+}
 function yosProposeBatch(){
  planBox.textContent='';
+ const policy=yosReadBatchPolicy(selectedDay);
+ if(!policy.ok){planBox.textContent=policy.reason;return;}
  const value=document.getElementById('yosStartFrom').value.split(':').map(Number);
  if(value.length!==2||value.some(x=>!Number.isInteger(x))||value[0]<0||value[0]>23||value[1]<0||value[1]>59){planBox.textContent='開始時刻を確認してください';return}
  const day=selectedDay,from=value[0]*60+value[1],candidates=sourceTasks.filter(x=>!yosIsPlanned('notion:'+x.id));
- const proposals=yosBatchPlan(candidates,items,from,day);
+ if(policy.end<=from){planBox.textContent='終了上限は開始時刻より後にしてください。';return;}
+ const proposals=yosBatchPlan(candidates,items,from,day,policy);
  if(!proposals.length){planBox.textContent='提案できる候補がありません。時間・未配置タスク・取得状態を確認してください。';return}
- const title=document.createElement('p');title.textContent='期限と優先度を参考にした仮配置（上位'+proposals.length+'件）。所要時間は各30分の仮設定、空き時間の30%以上を保留します。';planBox.append(title);
+ const title=document.createElement('p');title.textContent='期限と優先度を参考にした仮配置（上位'+proposals.length+'件）。所要時間は各30分の仮設定、指定上限内の未配置枠を30%以上残す目安です。移動・準備・休息を含む実際の自由時間は別途確認してください。';planBox.append(title);
  for(const v of proposals){const p=document.createElement('p');p.textContent=v.task.area+'：'+v.task.title+'　'+fmt(v.at)+'–'+fmt(v.at+v.d)+(v.task.due?' · 期限 '+v.task.due:'');planBox.append(p)}
  const button=document.createElement('button');button.textContent='まとめてこの配置を採用';button.onclick=()=>{
   if(selectedDay!==day){planBox.textContent='表示日が変わりました。再提案してください';return}
-  const proposed=yosBatchPlan(sourceTasks.filter(x=>!yosIsPlanned('notion:'+x.id)),items,from,day);
+  const currentPolicy=yosReadBatchPolicy(day);
+  if(!currentPolicy.ok||currentPolicy.end!==policy.end||currentPolicy.maxItems!==policy.maxItems){planBox.textContent='日タイプまたは終了上限が変わりました。再提案してください';return}
+  const proposed=yosBatchPlan(sourceTasks.filter(x=>!yosIsPlanned('notion:'+x.id)),items,from,day,currentPolicy);
   if(JSON.stringify(proposed.map(x=>[x.task.id,x.at,x.d]))!==JSON.stringify(proposals.map(x=>[x.task.id,x.at,x.d]))){planBox.textContent='予定が変わりました。再提案してください';return}
   const occupied=[...items];
   for(const p of proposals){
    if(yosIsPlanned('notion:'+p.task.id)||yosFindSlot(occupied,p.at,p.d)!==p.at){planBox.textContent='空き枠が変わりました。再提案してください';return}
    occupied.push({s:p.at,d:p.d});
   }
+  const priorItems=items.slice();
   let nextId=Math.max(300000000,...items.map(x=>Number(x.id)||0));
   for(const p of proposals){const t=p.task;items.push({id:++nextId,t:t.title,s:p.at,d:p.d,kind:'task',source:'Notion Tasks',sourceRef:'notion:'+t.id,area:t.area,due:t.due||'',done:false})}
-  const saved=persist();planBox.textContent=saved?'提案枠を端末内にまとめて保存しました。元の期限や状態は変更していません。':'保存準備に失敗しました';
+  const saved=persist();if(!saved)items=priorItems;planBox.textContent=saved?'提案枠を端末内にまとめて保存しました。元の期限や状態は変更していません。':'保存に失敗しました。仮配置は取り消しました。';
   smoothRender();updateReview();yosRenderSources();
  };
  planBox.append(button);
@@ -1327,6 +1350,7 @@ function yosPropose(item,kind){
 function yosDefaultStart(){
  const n=new Date(),from=selectedDay===localISO(n)?Math.min(23*60,Math.ceil((n.getHours()*60+n.getMinutes()+15)/15)*15):9*60;
  document.getElementById('yosStartFrom').value=fmt(from);
+ document.getElementById('yosBatchUntil').value='';
 }
 
 let searchText='';
@@ -1811,6 +1835,7 @@ function yosRenderCompatibility(){
 }
 function yosRefreshDayReview(){
  const web=window.YOS_DAYSTREAM_WEB,select=document.getElementById('yosDayType');
+ yosRefreshBatchPolicy();
  const current=web.dayType(selectedDay);select.disabled=current===null||!!window.YOS_WEB_DATA_ERROR;select.value=current||'';
  const status=document.getElementById('yosDayTypeStatus');status.textContent=select.disabled?'保存領域未確認・変更不可':'種類の指定のみ。既存の予定は自動変更しません。';
  const from=parseDay(selectedDay);from.setHours(0,0,0,0);const until=new Date(from);until.setDate(until.getDate()+1);
