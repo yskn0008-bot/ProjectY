@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T07:06:59+09:00",
+  "updated_at": "2026-11-30T07:09:37+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,6 +12,16 @@
     ]
   },
   "inbox": [
+    {
+      "id": "github-pr-950",
+      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
+      "updated_at": "2026-11-24T18:25:55Z"
+    },
     {
       "id": "github-pr-963",
       "title": "PR #963 YOS TAXI: compact layout, confirmed consultation and private Notion source resolution",
@@ -41,16 +51,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
       "updated_at": "2026-11-25T16:42:29Z"
-    },
-    {
-      "id": "github-pr-983",
-      "title": "PR #983 fix: restore YOS HOME taps and guarded M3 update",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/983",
-      "updated_at": "2026-11-29T22:06:26Z"
     },
     {
       "id": "github-pr-832",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-29T22:03:54Z"
+      "updated_at": "2026-11-29T22:06:50Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-3ddb0b9c1e2d",
-      "title": "AION OUTPUT: recover foreground callback and isolated device probe (#982)",
-      "completed_at": "2026-11-29T11:09:54Z",
-      "result": "GitHub mainへ反映（3ddb0b9）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3ddb0b9c1e2d229cd991b1df6109ab1e0779f682"
+      "id": "github-commit-481a7ec7a758",
+      "title": "Merge pull request #983 from yskn0008-bot/fix/yos-home-m3-unresponsive",
+      "completed_at": "2026-11-29T22:09:04Z",
+      "result": "GitHub mainへ反映（481a7ec）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/481a7ec7a7589a4e37d829da8e1de14d3592c294"
     },
     {
-      "id": "github-commit-55c7220049a2",
-      "title": "Merge pull request #974 from yskn0008-bot/aion/local-handoff-probe-20261126",
-      "completed_at": "2026-11-28T18:07:04Z",
-      "result": "GitHub mainへ反映（55c7220）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/55c7220049a2f1f642195e7edb4fcd9dd6cfb57f"
+      "id": "github-commit-1d58ff0a2446",
+      "title": "test: allow read-only HOME startup across WebKit timing",
+      "completed_at": "2026-11-29T22:06:17Z",
+      "result": "GitHub mainへ反映（1d58ff0）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/1d58ff0a2446e9c4eb78ee59d41c6c6a5fced18d"
     },
     {
-      "id": "github-commit-4b3f64931155",
-      "title": "Merge pull request #968 from yskn0008-bot/journal/on-device-reader-20261125",
-      "completed_at": "2026-11-26T05:32:47Z",
-      "result": "GitHub mainへ反映（4b3f649）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/4b3f649311551898d69548e3857289f204a9122c"
+      "id": "github-commit-13092af03ac4",
+      "title": "test: acknowledge initial HOME state read before remote navigation",
+      "completed_at": "2026-11-29T22:03:25Z",
+      "result": "GitHub mainへ反映（13092af）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/13092af03ac432a78f7fd94ea794862b31a1205f"
     },
     {
-      "id": "github-commit-beb3d044fb08",
-      "title": "fix(journal): preserve newly registered operation diagnostic in shared catalog",
-      "completed_at": "2026-11-26T05:31:17Z",
-      "result": "GitHub mainへ反映（beb3d04）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/beb3d044fb0839b2d416d711c64d310ae193cbf3"
+      "id": "github-commit-851c6b38fbaa",
+      "title": "chore: pin recovery helper with current HOME release",
+      "completed_at": "2026-11-29T22:02:18Z",
+      "result": "GitHub mainへ反映（851c6b3）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/851c6b38fbaaab7a110ae3a22b21c49becb0c218"
     },
     {
-      "id": "github-commit-3967bafb7923",
-      "title": "Retain primary native build and reduce redundant native CI (#977)",
-      "completed_at": "2026-11-25T16:39:16Z",
-      "result": "GitHub mainへ反映（3967baf）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3967bafb79237bd086a63ac1231906492ed94096"
+      "id": "github-commit-52c3d547b2ac",
+      "title": "fix: recognize repaired HOME pin in existing missing-body recovery",
+      "completed_at": "2026-11-29T22:01:54Z",
+      "result": "GitHub mainへ反映（52c3d54）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/52c3d547b2ac73bc0cb4783065316f1e10dd2ae9"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #983をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T07:06:59+09:00",
+      "last_update": "2026-11-30T07:09:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T07:06:59+09:00",
+      "last_update": "2026-11-30T07:09:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #983をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T07:06:59+09:00",
+      "last_update": "2026-11-30T07:09:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "7cd3aecf425bc25ce5760c1e43a2932b8f1bcbfd98a276fec581f1d7823caa67"
+  "github_snapshot_hash": "38e46b890c92a6eb44caa2ed97d87c448f81283def47803657aa7fab88f24dad"
 }
