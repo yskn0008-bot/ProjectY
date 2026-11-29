@@ -19,7 +19,7 @@ function htmlUI(html){
 async function run({ready=true,denied=true}={}){
  const events=[],alerts=[],files=new Map();let close;
  const closed=new Promise(resolve=>{close=resolve});let n=0;
- const fm={libraryDirectory:()=>'/local',joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p),readString:p=>files.get(p),writeString:(p,v)=>files.set(p,v),remove:p=>files.delete(p),move:(a,b)=>{files.set(b,files.get(a));files.delete(a)},copy:(a,b)=>files.set(b,files.get(a))};
+ const fm={listContents:()=>[...files.keys()].map(p=>p.split('/').at(-1)),libraryDirectory:()=>'/local',joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p),readString:p=>files.get(p),writeString:(p,v)=>files.set(p,v),remove:p=>files.delete(p),move:(a,b)=>{files.set(b,files.get(a));files.delete(a)},copy:(a,b)=>files.set(b,files.get(a))};
  class WebView{
   async loadHTML(html,base){events.push('load');assert.equal(base,'https://yos-taxi.invalid/');assert.match(html,/YOS TAXI を起動中/);assert.match(html,/<\/head><body>/);const {window,get}=htmlUI(html);assert.equal(window.yosReady,true);assert.match(get('screen').innerHTML,/給与見込み/);assert.doesNotMatch(get('screen').innerHTML,/営業状態/);assert.match(get('nav').innerHTML,/分析/);this.window=window;}
   async evaluateJavaScript(js,callback){assert.equal(callback,false);if(js.startsWith('Boolean(')){events.push('ready');return ready}if(js.startsWith('window.yosSnapshot')){events.push('snapshot');assert.match(js,/未同期/);return null}if(js.startsWith('JSON.stringify(window.yosTake')){events.push('poll');return JSON.stringify(this.window.yosTake())}throw Error('unexpected eval')}
@@ -27,7 +27,7 @@ async function run({ready=true,denied=true}={}){
  }
  class Request{constructor(){events.push('request');this.response={statusCode:403}}async loadJSON(){return {}}}
  class Alert{addAction(){}async presentAlert(){alerts.push(this.title)}}
- const ctx={WebView,Request,Alert,FileManager:{local:()=>fm},Keychain:{contains:()=>!denied,get:()=> 'test-only'},Timer:{schedule:(s,repeat,fn)=>{queueMicrotask(()=>{n++;if(n>=3)close();fn()})}},Script:{complete:()=>events.push('complete')}};
+ const ctx={config:{runsInWidget:false},args:{queryParameters:{}},WebView,Request,Alert,FileManager:{local:()=>fm},Keychain:{contains:()=>!denied,get:()=> 'test-only'},Timer:{schedule:(s,repeat,fn)=>{queueMicrotask(()=>{n++;if(n>=3)close();fn()})}},Script:{complete:()=>events.push('complete')}};
  await new vm.Script('(async()=>{\n'+src+'\n})()').runInNewContext(ctx,{timeout:5000});
  return {events,alerts,files};
 }
@@ -143,4 +143,21 @@ test('consultation preview requires an explicit current confirmation, with bound
  click({act:'taxiCopy'});assert.equal(window.yosTake().actions.length,0);
  click({act:'researchConsult'});get('taxiQuestion').value='質問';click({act:'taxiPrepare'});get('sheet').close();click({act:'taxiCopy'});assert.equal(window.yosTake().actions.length,0);
  click({act:'researchConsult'});get('taxiQuestion').value='質問';click({act:'taxiPrepare'});click({act:'syncInfo'});click({act:'taxiCopy'});assert.equal(window.yosTake().actions.length,0);
+});
+
+test('validated snapshot rejects impossible dates and malformed channels',()=>{
+ const check=vm.runInNewContext(src.match(/function validSnapshot[^\n]*/)[0]+';validSnapshot');
+ const snap=(day,channel)=>({month:'2026-11',at:'2026-11-30T00:00:00Z',rows:[{day,kind:'乗車',channel}]});
+ assert.equal(check(snap('2026-11-28','GO'),'2026-11'),true);
+ assert.equal(check(snap('2026-11-31','GO'),'2026-11'),false);
+ assert.equal(check(snap('2026-11-28',9),'2026-11'),false);
+});
+test('live pace updates without changing stored records or calling the network',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiLivePace'),html.indexOf('function updateTaxiLivePace'))+';taxiLivePace');
+ const now=Date.parse('2026-11-30T20:00:00+09:00'),start=now-3600000,f={start,dutyV1:{departure:new Date(start).toISOString()}};
+ assert.equal(fn(f,5000,40000,now).left,660);
+ assert.equal(fn(f,5000,40000,now+60000).left,659);
+ assert.equal(fn(f,5000,40000,now).rate,5000);
+ assert.equal(fn({...f,dutyV1:{...f.dutyV1,return:'yes',endStatus:'unconfirmed'}},5000,40000,now).rate,null);
 });

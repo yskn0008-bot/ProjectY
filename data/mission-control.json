@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-25T16:29:39+09:00",
+  "updated_at": "2026-11-30T08:27:28+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -23,14 +23,34 @@
       "updated_at": "2026-11-24T18:25:55Z"
     },
     {
-      "id": "github-pr-962",
-      "title": "PR #962 AION OUTPUT v4: research-led compact reading and decision UI",
+      "id": "github-pr-963",
+      "title": "PR #963 YOS TAXI: compact layout, confirmed consultation and private Notion source resolution",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/962",
-      "updated_at": "2026-11-25T07:29:12Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/963",
+      "updated_at": "2026-11-25T07:57:57Z"
+    },
+    {
+      "id": "github-pr-976",
+      "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/976",
+      "updated_at": "2026-11-25T16:40:29Z"
+    },
+    {
+      "id": "github-pr-981",
+      "title": "PR #981 Restore AION OUTPUT v4.1 and its verified installer pin",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
+      "updated_at": "2026-11-25T16:42:29Z"
     },
     {
       "id": "github-pr-832",
@@ -41,56 +61,6 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/832",
       "updated_at": "2026-11-25T07:25:34Z"
-    },
-    {
-      "id": "github-pr-930",
-      "title": "PR #930 YOS ファイル調査｜Siri対応・iCloud Drive読み取り専用棚卸し",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/930",
-      "updated_at": "2026-11-23T21:43:21Z"
-    },
-    {
-      "id": "github-pr-931",
-      "title": "PR #931 fix(installer): issue #900 safe one-time inline recovery via existing Shortcut Factory",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/931",
-      "updated_at": "2026-11-24T01:04:30Z"
-    },
-    {
-      "id": "github-pr-943",
-      "title": "PR #943 TAXI: private Notion sales import without sign-in",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/943",
-      "updated_at": "2026-11-24T11:14:24Z"
-    },
-    {
-      "id": "github-pr-947",
-      "title": "PR #947 BRAVIA｜追加画質調査ボタンの応答・タイムアウト修正",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/947",
-      "updated_at": "2026-11-24T14:18:08Z"
-    },
-    {
-      "id": "github-pr-951",
-      "title": "PR #951 Private daily hint native Shortcut candidate",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/951",
-      "updated_at": "2026-11-24T16:21:23Z"
     },
     {
       "id": "github-pr-953",
@@ -113,6 +83,36 @@
       "updated_at": "2026-11-25T07:05:58Z"
     },
     {
+      "id": "github-pr-973",
+      "title": "PR #973 feat(home): approved Glass M layout for existing remote TEST",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/973",
+      "updated_at": "2026-11-25T16:32:41Z"
+    },
+    {
+      "id": "github-pr-979",
+      "title": "PR #979 YOS AI: limit automatic Vercel deployments to final-stage branches",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/979",
+      "updated_at": "2026-11-25T15:51:09Z"
+    },
+    {
+      "id": "github-pr-980",
+      "title": "PR #980 TEST ONLY — native CI scope probe — DO NOT MERGE",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/980",
+      "updated_at": "2026-11-25T16:41:10Z"
+    },
+    {
       "id": "github-issue-10",
       "title": "Issue #10 Mission Control v2：GitHubのIssue・PR・Commitを自動集約する",
       "type": "GitHub Issue",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-25T07:29:08Z"
+      "updated_at": "2026-11-29T23:26:56Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-aece8b7688c3",
-      "title": "Merge pull request #948 from yskn0008-bot/design/daystream-dark-focus-20261124",
-      "completed_at": "2026-11-25T07:28:56Z",
-      "result": "GitHub mainへ反映（aece8b7）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/aece8b7688c303762ab7a6593bac00673d474d6a"
+      "id": "github-commit-a9dbe5f8d45b",
+      "title": "Merge pull request #971 from yskn0008-bot/design/daystream-fluid-parallel-20261126",
+      "completed_at": "2026-11-29T23:26:52Z",
+      "result": "GitHub mainへ反映（a9dbe5f）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a9dbe5f8d45b971e27cb67ab8af2f295315134e3"
     },
     {
-      "id": "github-commit-be7a709fb5c6",
-      "title": "Merge current main into DAYSTREAM #948, preserve AION and all other installer targets",
-      "completed_at": "2026-11-25T07:15:49Z",
-      "result": "GitHub mainへ反映（be7a709）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/be7a709fb5c6dd953931820101e16356b32110d7"
+      "id": "github-commit-f0731ba5d31f",
+      "title": "test(daystream): assert newly pinned exact UI revision",
+      "completed_at": "2026-11-29T23:23:19Z",
+      "result": "GitHub mainへ反映（f0731ba）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f0731ba5d31fe27b1a7c24a38aade2f3671d0de9"
     },
     {
-      "id": "github-commit-e02ac40c3aa9",
-      "title": "Merge pull request #959 from yskn0008-bot/journal/reading-capacity-and-day-guard-20261125",
-      "completed_at": "2026-11-25T07:06:47Z",
-      "result": "GitHub mainへ反映（e02ac40）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/e02ac40c3aa9a23c98bab67951cfc83277aa8a32"
+      "id": "github-commit-8ca6b1411e8f",
+      "title": "chore(daystream): update only existing installer target",
+      "completed_at": "2026-11-29T23:22:01Z",
+      "result": "GitHub mainへ反映（8ca6b14）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/8ca6b1411e8f0d2b8586ac0b2be67478d54b8235"
     },
     {
-      "id": "github-commit-d209e89ac0f7",
-      "title": "Merge pull request #960 from yskn0008-bot/aion/output-confirm-cream-20261125",
-      "completed_at": "2026-11-25T07:01:58Z",
-      "result": "GitHub mainへ反映（d209e89）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/d209e89ac0f75e11986396956821659310b51daa"
+      "id": "github-commit-b0b26495c163",
+      "title": "fix(daystream): pin verified candidate UI source",
+      "completed_at": "2026-11-29T23:21:40Z",
+      "result": "GitHub mainへ反映（b0b2649）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/b0b26495c1637a7166ef6b65663daf81fa4486c8"
     },
     {
-      "id": "github-commit-a12fc427b0e3",
-      "title": "Pin approved AION OUTPUT revision without changing other targets",
-      "completed_at": "2026-11-25T03:53:04Z",
-      "result": "GitHub mainへ反映（a12fc42）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a12fc427b0e3d36af390b4f89173a097b3b2dc5f"
+      "id": "github-commit-a5caddc1f878",
+      "title": "fix(daystream): restore immediate undo drag geometry on current main",
+      "completed_at": "2026-11-29T23:21:27Z",
+      "result": "GitHub mainへ反映（a5caddc）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a5caddc1f878a831649d041dd84a086a6a196fe2"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #962をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-25T16:29:39+09:00",
+      "last_update": "2026-11-30T08:27:28+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 77件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-25T16:29:39+09:00",
+      "last_update": "2026-11-30T08:27:28+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #962をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-25T16:29:39+09:00",
+      "last_update": "2026-11-30T08:27:28+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "07904f6fbbe7b95e0eb447705917104519ddb308cc5240d7bca9bad95d45b81b"
+  "github_snapshot_hash": "afaddf60e2c1eea7381c29ef7a40b8129e1700886010cadb13ace76906fcf4bd"
 }
