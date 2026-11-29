@@ -239,7 +239,46 @@ async function diagnosticEntry(input,runsInApp,WebView,fm,clock,nonce){
  return handoffEntry(input,runsInApp,WebView,fm,clock,nonce);
 }
 
+
+// Explicit local Shortcuts URL transport, leaving #974's normal entry unchanged.
+// A callback URL is never accepted from a model answer or a normal shortcut parameter.
+async function aionCallback(query,runsInApp,WebView,open){
+ if(!query||!["aion_callback_v1","aion_callback_probe_v1"].includes(query.mode))return null;
+ const held=reason=>({status:"held",action:"standard",reason});
+ // Return only to the system-generated local success endpoint; no external URL or run-shortcut route.
+ const target=query["x-success"];
+ const allowed=/^shortcuts(?:-production)?:\/\/x-callback-url\/ic-success\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ if(!runsInApp||typeof target!=="string"||!allowed.test(target))return held("callback_destination_unverified");
+ let result=held("invalid_callback_input");
+ try{
+  if(query.mode==="aion_callback_probe_v1"){
+   if(query.answer===undefined)result={status:"ok",action:"probe_pass"};
+  }else if(typeof query.answer==="string"&&query.answer.trim()&&encodeURIComponent(query.answer).length<=16000){
+   const packet={answer:query.answer,canSave:false};
+   const v=await main(packet,WebView);
+   if(v?.status==="ok"&&v.action==="follow_up"&&v.inputKind==="text"&&typeof v.followUp==="string"&&v.followUp.trim()&&v.followUp.length<=4000&&encodeURIComponent(v.followUp).length<=12000)
+    result={status:"ok",action:"follow_up",inputKind:"text",followUp:v.followUp};
+   else if(v?.status==="ok"&&v.action==="finish")result={status:"ok",action:"finish"};
+   else result=held("native_fallback");
+  }
+ }catch(_){result=held("callback_input_or_display_failed")}
+ try{
+  // Shortcuts Open X-Callback URL exposes the returned query fields as a dictionary.
+  const qs=Object.keys(result).map(k=>encodeURIComponent(k)+"="+encodeURIComponent(result[k])).join("&");
+  await open(target+"?"+qs);
+ }catch(_){return held("callback_open_failed")}
+ return result;
+}
+
 let result;
-try{result=await diagnosticEntry(args.shortcutParameter,typeof config!=="undefined"&&config.runsInApp===true,WebView,()=>FileManager.local())}catch(_){result={status:"held",action:"standard",reason:"runtime_failed"}}
-Script.setShortcutOutput(JSON.stringify(result));
+let callbackMode=false;
+try{
+ const runsInApp=typeof config!=="undefined"&&config.runsInApp===true;
+ const input=args.shortcutParameter;
+ if((input===undefined||input===null||input==="")&&["aion_callback_v1","aion_callback_probe_v1"].includes(args.queryParameters?.mode)){
+  callbackMode=true;
+  result=await aionCallback(args.queryParameters,runsInApp,WebView,url=>Safari.open(url));
+ }else result=await diagnosticEntry(input,runsInApp,WebView,()=>FileManager.local());
+}catch(_){result={status:"held",action:"standard",reason:"runtime_failed"}}
+if(!callbackMode)Script.setShortcutOutput(JSON.stringify(result));
 Script.complete();
