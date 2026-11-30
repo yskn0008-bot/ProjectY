@@ -153,39 +153,42 @@ function text(parent,label,size=12,bold=false,color='#202020',lines=1){
 }
 
 function line(parent){const x=parent.addStack();x.size=new Size(0,1);x.backgroundColor=new Color('#DADADA')}
-function story(parent,entry,index,compact){
+function story(parent,entry,index,compact,xl=false){
  const row=parent.addStack();row.layoutHorizontally();row.centerAlignContent();row.url=entry.url||NOTION_READER;
- const photo=row.addStack();photo.size=new Size(compact?49:80,compact?40:46);
+ const photo=row.addStack();photo.size=new Size(xl?104:compact?49:80,xl?78:compact?40:46);
  photo.backgroundColor=new Color('#EEEEEE');photo.layoutHorizontally();photo.centerAlignContent();photo.addSpacer();
- text(photo,entry.category,compact?8:9,false,'#858585');photo.addSpacer();
- row.addSpacer(10);
+ text(photo,entry.category,xl?11:compact?8:9,false,'#858585');photo.addSpacer();
+ row.addSpacer(xl?14:10);
  const col=row.addStack();col.layoutVertically();col.addSpacer();
- text(col,entry.date+'  |  '+entry.category,compact?9:10,false,'#777777');col.addSpacer(2);
- text(col,entry.title,compact?11:13,true,'#202020',2);col.addSpacer();
+ text(col,entry.date+'  |  '+entry.category,xl?12:compact?9:10,false,'#777777');col.addSpacer(2);
+ text(col,entry.title,xl?17:compact?11:13,true,'#202020',xl?3:2);col.addSpacer();
 }
 function draw(issue,family,error){
- const w=new ListWidget();w.backgroundColor=new Color('#FFFFFF');w.setPadding(13,14,12,14);w.url=NOTION_READER;
+ const xl=family==='extraLargePortrait';
+ const w=new ListWidget();w.backgroundColor=new Color('#FFFFFF');w.setPadding(xl?18:13,xl?18:14,xl?18:12,xl?18:14);w.url=NOTION_READER;
  w.refreshAfterDate=new Date(Date.now()+30*60000);
- text(w,'YOS JOURNAL',family==='small'?15:18,true,'#202020');w.addSpacer(6);
+ text(w,'YOS JOURNAL',xl?25:family==='small'?15:18,true,'#202020');w.addSpacer(xl?12:6);
  if(!issue){text(w,'記事の取得は未確認',12,true,'#555555',2);w.addSpacer();text(w,'JOURNALを開く ↗',10,false,'#555555');return w}
  const count=family==='small'?1:family==='medium'?2:5,entries=issue.articles.slice(0,count);
  if(family==='small'){text(w,entries[0].date+' | '+entries[0].category,9,false,'#777777');w.addSpacer(4);text(w,entries[0].title,13,true,'#202020',4);w.addSpacer();text(w,'JOURNALを開く ↗',10,false,'#555555');return w}
  line(w);w.addSpacer(5);
- const h=w.addStack();h.centerAlignContent();text(h,entries.length+'記事の見出し',10,false,'#333333');h.addSpacer();
- text(h,issue.skipped.length?'一部取得保留':'非公開データ取得済み',9,false,'#777777');
+ const h=w.addStack();h.centerAlignContent();text(h,entries.length+'記事の見出し',xl?13:10,false,'#333333');h.addSpacer();
+ text(h,issue.skipped.length?'一部取得保留':'非公開データ取得済み',xl?11:9,false,'#777777');
  w.addSpacer(4);
- entries.forEach((a,i)=>{story(w,a,i,family==='medium');w.addSpacer(3);line(w);if(i<entries.length-1)w.addSpacer(3)});
+ entries.forEach((a,i)=>{story(w,a,i,family==='medium',xl);w.addSpacer(xl?6:3);line(w);if(i<entries.length-1)w.addSpacer(xl?6:3)});
  w.addSpacer();
- const foot=w.addStack();foot.addSpacer();text(foot,'JOURNALを開く ↗',10,false,'#333333');return w;
+ const foot=w.addStack();foot.addSpacer();text(foot,'JOURNALを開く ↗',xl?13:10,false,'#333333');return w;
 }
 async function main(){
   let issue=null,error='';
   try{issue=await reviewedEdition()}catch(e){error=String(e?.message||'READ_FAILED')}
-  const family=['small','medium','large'].includes(config.widgetFamily)?config.widgetFamily:'medium';
+  const family=['small','medium','large','extraLargePortrait'].includes(config.widgetFamily)?config.widgetFamily:(config.runsInWidget?'medium':(typeof ListWidget.prototype?.presentExtraLargePortrait==='function'?'extraLargePortrait':'large'));
   const widget=draw(issue,family,error);
   if(config.runsInWidget){Script.setWidget(widget);Script.complete();return}
   if(family==='small')await widget.presentSmall();
-  else if(family==='large')await widget.presentLarge();
+  else if(family==='extraLargePortrait'){
+    try{if(typeof widget.presentExtraLargePortrait!=='function')throw Error('preview unavailable');await widget.presentExtraLargePortrait()}catch(_){await draw(issue,'large',error).presentLarge()}
+  }else if(family==='large')await widget.presentLarge();
   else await widget.presentMedium();
   Script.complete();
 }
