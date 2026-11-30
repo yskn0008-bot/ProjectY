@@ -342,7 +342,7 @@ function commitTaxi(next){
 function commitOldField(next){
  if(!same(next.dutyV1,field.dutyV1)||!same(next.widgetSlots,field.widgetSlots))throw Error('古い表示・保存拒否');
  if(field.dutyV1&&next.start!==field.start)throw Error('乗務開始は出庫のみ');
- commitTaxi({...field,...next,...(next.localSales!==field.localSales?{localSalesUpdatedAt:next.localSales===null?null:Date.now()}: {})});
+ commitTaxi({...field,...next,localSalesUpdatedAt:next.localSales!==field.localSales?(next.localSales===null?null:Date.now()):field.localSalesUpdatedAt});
 }
 function commandTaxi(a,value,at=Date.now()){
  if(!same(readTaxiField(today),storedField))throw Error('別の起動で状態変更・再起動してください');
