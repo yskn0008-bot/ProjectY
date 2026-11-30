@@ -292,3 +292,50 @@ test('research refreshes three JST calendar months with partial and retained cac
 
 
 test('AION learning reader validates newest bounded evidence and does not expose extra commands',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('function validateAionLearning('),src.indexOf('\nasync function collectResearch()'))+';({validateAionLearning,parseAionLearningBlocks})');const now=Date.parse('2026-01-10T00:00:00Z'),v={schema:'yos_taxi_aion_learning_v1',revision:1,reviewedOn:'2026-01-10',validThrough:'2026-01-24',from:'2026-01-01',through:'2026-01-09',rides:10,gaps:8,long30:3,status:'hypothesis',basis:'synthetic',advice:'test',effect:'unmeasured'},b=x=>({type:'code',code:{rich_text:[{plain_text:JSON.stringify(x)}]}}),p=x=>k.parseAionLearningBlocks({results:x},now);assert.equal(p([b(v)]).revision,1);assert.equal(p([b({...v,through:'2026-01-11'}),b(v)]),null);assert.equal(p([b({...v,validThrough:'2026-02-01'})]),null);assert.equal(p([b({...v,long30:9})]),null);assert.equal(p([b({...v,reviewedOn:'2026-01-11'})]),null);assert.equal(p([b({...v,status:'execute'})]),null);assert.equal(Object.hasOwn(p([b({...v,command:'unsafe'})]),'command'),false);assert.equal(p([]),null);assert.equal(p([b({...v,revision:2}),b(v)]).revision,2)});
+
+
+test('confirmed Nov 30 widget target stays separate from monthly shortfall',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const begin=html.indexOf('const taxiHolidays='),end=html.indexOf('let calendarMonth=',begin);
+ assert.ok(begin>=0&&end>begin);
+ const allocate=vm.runInNewContext(html.slice(begin,end)+';taxiMonthlyTargets');
+ const day='2026-11-30',rows=[{day:'2026-11-28',amount:119750}];
+ const plan={days:{[day]:{off:false,target:null}}};
+ const a=allocate('2026-11',day,plan,rows,null);
+ assert.equal(a.remaining,880250);
+ assert.equal(a.targets[day],28000,'day target must not be monthly shortfall');
+ assert.equal(a.shortfall,852250,'monthly shortfall remains separately visible');
+ assert.equal(allocate('2026-11',day,{days:{[day]:{off:false,target:32000}}},rows,null).targets[day],32000,'explicit calendar target wins');
+ assert.equal(allocate('2026-11',day,plan,rows,35000).targets[day],35000,'user entry wins');
+ assert.equal(allocate('2026-11',day,{days:{[day]:{off:true,target:null}}},rows,null).targets[day],0,'off day is not overwritten');
+});
+
+test('control widget handles Nov 30 18:00 to Dec 1 06:00 and predeparture reference',()=>{
+ const start=src.indexOf(' function controlPace('),end=src.indexOf(' function parseControlSales(',start);
+ assert.ok(start>=0&&end>start);
+ const pace=vm.runInNewContext(src.slice(start,end)+';controlPace');
+ const now=Date.parse('2026-11-30T18:25:00+09:00');
+ const p=pace({mode:'営業前'},'2026-11-30',null,28000,now);
+ assert.equal(p.pending,true);
+ assert.equal(p.end,Date.parse('2026-12-01T06:00:00+09:00'));
+ assert.equal(p.left,695*60000);
+ assert.equal(p.remaining,28000);
+ assert.equal(p.rate,2418);
+ assert.equal(p.sales,null,'unrecorded sales remain unknown');
+ assert.equal(p.plannedBreak,null,'rest must not be guessed');
+ const duty={mode:'空車',dutyV1:{attendance:'2026-11-30T18:00:00+09:00',departure:'2026-11-30T19:00:00+09:00'}};
+ const after=Date.parse('2026-11-30T20:00:00+09:00');
+ assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1800);
+ assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2000);
+ assert.equal(pace({mode:'営業前'},'2026-11-29',null,28000,now).left,null,'no invented plan on other dates');
+ assert.equal(pace({mode:'終了',dutyV1:{return:'2026-11-30T23:00:00+09:00'}},'2026-11-30',10000,28000,now).state,'営業終了');
+});
+
+test('control widget keeps native eight operations and separates month data in UI',()=>{
+ const kit=src.slice(src.indexOf('function taxiKit('),src.indexOf('function validField('));
+ assert.match(kit,/const actions=\["attendance","departure","return","leave","break","research","photo","management"\]/);
+ assert.match(kit,/icons=\["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"\]/);
+ assert.match(kit,/月間不足 .*日商とは別/);
+ assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
+ assert.match(kit,/休憩未設定・時給は控除前/);
+});
