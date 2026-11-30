@@ -27,27 +27,52 @@
   const tomorrowEvents=relevant.filter(e=>e.startDate>=tomorrow);
   const nextEvent=relevant.find(e=>e.startDate>=now)||null;
   const shortEvent=e=>(e?(e.isAllDay?'終日':hhmm(e.startDate))+' '+clean(e.title||'名称未確認',25):'予定なし');
-  let focus='確認待ち',sub='連携状況を確認',rows=[];
+  let focus='確認待ち',sub='連携状況を確認',rows=[],departureModel=null;
+function morningTiming(x){
+ const valid=v=>typeof v==="number"&&Number.isFinite(v);
+ if(!valid(x.now))return {status:"unconfirmed"};
+ if(x.activeDuty===true)return {status:"working"};
+ if(x.event===null)return {status:"no_event"};
+ if(!x.event||x.event.allDay||!valid(x.event.start)||x.event.start<=x.now)return {status:"unconfirmed"};
+ if(![x.travel,x.buffer,x.prep].every(v=>valid(v)&&v>=0&&v<=1440))return {status:"unconfirmed"};
+ const arrival=x.event.start-x.buffer*60000,departure=arrival-x.travel*60000,prepare=departure-x.prep*60000;
+ const remaining=Math.ceil((departure-x.now)/1000),free=Math.max(0,Math.floor((prepare-x.now)/1000));
+ return {status:x.now>departure?"late":x.now>=departure?"depart":x.now>=prepare?"prepare":"free",arrival,departure,prepare,remaining,free};
+}
+
+function departureWidgetModel(adapted,daystream,maps,now,timing=morningTiming){
+ const num=x=>typeof x==="number"&&Number.isFinite(x);
+ const fresh=x=>x?.verified===true&&num(x.asOf)&&num(x.validUntil)&&x.asOf<=now&&now<x.validUntil;
+ const unknown=reason=>({status:"unconfirmed",reason});
+ const p=adapted?.snapshot?.plan,r=adapted?.route;
+ if(!num(now)||!fresh(p)||p.complete!==true)return unknown("morning_unconfirmed");
+ if(p.activeDuty===true)return {status:"working"};
+ if(p.activeDuty!==false||adapted.reason!=="ok"||!r)return unknown("route_unconfirmed");
+ if(!fresh(daystream)||daystream.source!=="DAYSTREAM"||daystream.confirmedNext!==true||daystream.allDay!==false||daystream.start!==p.event?.start||daystream.start!==r.start||daystream.title!==p.event?.title||daystream.title!==r.title||typeof daystream.destination!=="string"||!daystream.destination.trim()||typeof daystream.eventId!=="string"||!daystream.eventId.trim())return unknown("schedule_unconfirmed");
+ if(!fresh(maps)||maps.source!=="Apple Maps"||maps.eventId!==daystream.eventId||maps.destination!==daystream.destination||!num(maps.travelMinutes)||maps.travelMinutes!==p.travel||maps.travelMinutes<0||maps.travelMinutes>1440)return unknown("maps_unconfirmed");
+ if(p.event.allDay!==false||!num(p.buffer)||!num(p.prep))return unknown("plan_unconfirmed");
+ const result=timing({now,activeDuty:false,event:p.event,travel:p.travel,buffer:p.buffer,prep:p.prep});
+ if(result.status==="unconfirmed"||result.departure!==r.departure||result.arrival!==r.arrival)return unknown("calculation_mismatch");
+ return {...result,destination:daystream.destination,eventId:daystream.eventId,eventStart:daystream.start,travel:p.travel,buffer:p.buffer,asOf:maps.asOf,validUntil:Math.min(p.validUntil,daystream.validUntil,maps.validUntil)};
+}
   if(FEATURE==='HOME'){
     focus=events===null?'予定を確認':'今日の見通し';
     sub=events===null?'カレンダー未取得':nextEvent?'次：'+shortEvent(nextEvent):'今後の予定なし';
     rows=[['今日の予定',events===null?'未取得':String(todayEvents.length)+'件'],['リマインダー',reminders===null?'未取得':String(reminders.length)+'件'],['YOS Tasks','未接続（推測しない）']];
   }else if(FEATURE==='MORNING'){
     let input=null;
-    try{const v=args.widgetParameter||args.shortcutParameter;if(typeof v==='string'&&v.length<8192)input=JSON.parse(v);else if(v&&typeof v==='object')input=v}catch(e){}
+    try{const v=config.runsInWidget?args.widgetParameter:args.shortcutParameter||args.widgetParameter;if(typeof v==='string'&&v.length<8192)input=JSON.parse(v);else if(v&&typeof v==='object')input=v}catch(e){}
     const p=input&&input.schema==='YOS_MORNING_VIEW_V1'?input:null;
-    let departure=null,arrival=null,free=null,detail='既存Morning入力待ち';
-    if(p&&p.activeDuty===true){focus='勤務中';detail='出発計算は停止'}
-    else if(p&&p.event&&valid(p.event.start)&&[p.travel,p.buffer,p.prep].every(n=>valid(n)&&n>=0&&n<=1440)&&!p.event.allDay){
-      arrival=p.event.start-p.buffer*60000;
-      departure=arrival-p.travel*60000;
-      free=departure-p.prep*60000;
-      const remaining=Math.ceil((departure-now.getTime())/60000);
-      focus=remaining>0?String(remaining)+'分':remaining===0?'出発時刻':'出発予定を超過';
-      detail='出発 '+hhmm(new Date(departure));
-    }else if(p&&p.event===null){focus='予定なし';detail='次の出発予定未取得'}
-    sub=detail;
-    rows=[['到着予定',arrival===null?'未取得':hhmm(new Date(arrival))],['移動・余裕',p&&valid(p.travel)&&valid(p.buffer)?p.travel+'分 / '+p.buffer+'分':'未取得'],['準備開始',free===null?'未取得':hhmm(new Date(free))]];
+    const e=p?.departureEvidence;
+    departureModel=departureWidgetModel(e?.adapted,e?.daystream,e?.maps,now.getTime());
+    if(departureModel.status==='working'){focus='勤務中';sub='出発計算は停止'}
+    else if(Number.isFinite(departureModel.departure)){
+      const m=departureModel,delta=m.departure-now.getTime();
+      const clock=t=>{const d=new Date(t);return (fmtDate(d)===fmtDate(now)?'':fmtDate(d)+' ')+hhmm(d)};
+      focus=delta<0?'出発時刻超過':delta===0?'出発時刻':Math.ceil(delta/60000)+'分';
+      sub='出発 '+clock(m.departure)+' / 到着 '+clock(m.eventStart);
+      rows=[['目的地・移動',m.destination+' / '+m.travel+'分'],['経路期限',clock(m.validUntil)],['準備開始・余裕',clock(m.prepare)+' / '+m.buffer+'分']];
+    }else{focus='残り分数未確認';sub='予定・経路の取得待ち';rows=[['目的地・移動','未確認'],['経路期限','未確認'],['準備開始・余裕','未確認']]}
   }else if(FEATURE==='DAYSTREAM'){
     focus=events===null?'予定未確認':todayEvents.length+'件の予定';
     sub=events===null?'カレンダー未取得':nextEvent?'次：'+shortEvent(nextEvent):'次の予定なし';
@@ -70,8 +95,13 @@
   const label=card.addText(FEATURE==='MORNING'?'出発まで':FEATURE==='NIGHT'?'夜のまとめ':FEATURE==='DAYSTREAM'?'今日の流れ':'暮らしの見通し');
   label.font=Font.mediumSystemFont(11);label.textColor=new Color('#546b80');
   card.addSpacer(4);
-  const prominent=card.addText(clean(focus,30));prominent.font=Font.boldSystemFont(FAMILY==='small'?24:25);
-  prominent.textColor=new Color('#273e55');prominent.lineLimit=1;prominent.minimumScaleFactor=.7;
+  const m=departureModel,hasTimer=m&&Number.isFinite(m.departure)&&Number.isFinite(m.validUntil)&&now.getTime()<m.validUntil;
+  const prominent=hasTimer?card.addDate(new Date(m.departure)):card.addText(clean(focus,30));
+  if(hasTimer)prominent.applyTimerStyle();
+  prominent.font=Font.boldSystemFont(FAMILY==='small'?24:25);
+  const delta=hasTimer?m.departure-now.getTime():Infinity;
+  prominent.textColor=new Color(delta<=300000?'#B42318':delta<=900000?'#B45309':'#273e55');prominent.lineLimit=1;prominent.minimumScaleFactor=.7;
+  if(hasTimer){label.text='出発まで / 超過後は経過';w.refreshAfterDate=new Date(Math.max(now.getTime()+1000,Math.min(m.validUntil,m.departure>now.getTime()?m.departure:Infinity,now.getTime()+300000)));}
   card.addSpacer(4);
   const subtitle=card.addText(clean(sub,65));subtitle.font=Font.systemFont(FAMILY==='small'?10:12);
   subtitle.lineLimit=FAMILY==='small'?2:1;subtitle.textColor=new Color('#52677a');
@@ -87,7 +117,7 @@
     }
   }
   w.addSpacer();
-  const footer=w.addText('実データのみ / '+fmtDate(now)+'　タップで確認');
+  const footer=w.addText(hasTimer?'経路期限 '+fmtDate(new Date(m.validUntil))+' '+hhmm(new Date(m.validUntil))+' / 超過後は再取得':'予定・経路未確認 / '+fmtDate(now));
   footer.font=Font.systemFont(9);footer.textColor=new Color('#64748b');footer.lineLimit=1;footer.minimumScaleFactor=.8;
   Script.setWidget(w);
   if(!config.runsInWidget){if(FAMILY==='small')await w.presentSmall();else if(FAMILY==='medium')await w.presentMedium();else await w.presentLarge()}
