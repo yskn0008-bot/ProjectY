@@ -1,7 +1,7 @@
 name: Shortcut Factory v3
 
 # Branch-only signing staging. Do not merge this workflow into main.
-# Reuse the exact previously tested public Factory 75-action artifact.
+# Reuse the fixed public 78-action artifact. UnifiedRunScriptIntent acceptance candidate only.
 on:
   pull_request:
     branches: [main]
@@ -22,36 +22,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Retrieve immutable existing public Factory candidate
+      - name: Retrieve immutable existing public Factory 78-action candidate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh api /repos/yskn0008-bot/ProjectY/actions/artifacts/14929976907/zip > /tmp/journal75.zip
-          printf '%s  %s\n' cc46241e62ec9f27a63f3e5fe8ae0224d01bc09f7ad39be58a75986c622160e6 /tmp/journal75.zip | sha256sum -c -
-          unzip -tq /tmp/journal75.zip
-          unzip -p /tmp/journal75.zip YOS-JOURNAL-RESEARCH-unsigned.shortcut > /tmp/journal75.shortcut
-          printf '%s  %s\n' d73a18eda42abc60b44429e7bd996a93f18a0867d1d71d65336308305b12658b /tmp/journal75.shortcut | sha256sum -c -
+          gh api /repos/yskn0008-bot/ProjectY/actions/artifacts/15350859297/zip > /tmp/journal78.zip
+          printf '%s  %s\n' d3e196b13d12d140e19692d4fd3b713dc737f3217f7ada3d64c78a6bd7fa96a8 /tmp/journal78.zip | sha256sum -c -
+          unzip -tq /tmp/journal78.zip
+          unzip -p /tmp/journal78.zip YOS-JOURNAL-RESEARCH-unsigned.shortcut > /tmp/journal78.shortcut
+          printf '%s  %s\n' f7fc8c5707c6dc15e5fd2b19672815cfb4e5dd873c9d13a4459cc997843f8cd2 /tmp/journal78.shortcut | sha256sum -c -
 
-      - name: Apply previously verified receipt-only patch
+      - name: Migrate exactly three actions against actual Run Script specimen
         run: |
           set -euo pipefail
           mkdir -p tools/shortcut-factory/artifacts
-          python3 - <<'PY'
-          import sys, plistlib, hashlib
-          from pathlib import Path
-          sys.path.insert(0,'tools/shortcut-factory')
-          from journal_receipt_75_patch import patch,validate
-          src=Path('/tmp/journal75.shortcut')
-          js=Path('tools/shortcut-factory/journal_receipt_75.js').read_text(encoding='utf-8')
-          assert hashlib.sha256(js.encode()).hexdigest()=='6da72bc88c3a9d3eeb5bb525ececeb35e7c638f72aaf869c89748aa4672fc503'
-          root=plistlib.loads(src.read_bytes())
-          out=patch(root,js);validate(root,out)
-          b=plistlib.dumps(out,fmt=plistlib.FMT_XML,sort_keys=False)
-          assert hashlib.sha256(b).hexdigest()=='f7fc8c5707c6dc15e5fd2b19672815cfb4e5dd873c9d13a4459cc997843f8cd2'
-          Path('tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut').write_bytes(b)
-          print('Fixed 78-action candidate matches previously validated public input; 73 original actions unchanged.')
-          PY
+          printf '%s  %s\n' 6560c1208b46dbd471471bd0ff245782d0b603caedf03077d8628c441d55852c tools/shortcut-factory/journal_unified_migration.py | sha256sum -c -
+          python3 tools/shortcut-factory/journal_unified_migration.py /tmp/journal78.shortcut tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut
+          printf '%s  %s\n' b2df92af5cf83c4c46df1bc8744bb43d44dd53b245b363c5e4085d9a61c7def0 tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut | sha256sum -c -
           python3 tools/shortcut-factory/validate_secret_free.py tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut
 
       - name: Sign candidate through existing HubSign adapter
@@ -74,7 +62,7 @@ jobs:
       - name: Upload PR-only iPhone acceptance candidate
         uses: actions/upload-artifact@v4
         with:
-          name: yos-journal-research-shortcut-candidate
+          name: yos-journal-unified-run-script-candidate
           path: |
             tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-signed.shortcut
             tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut
