@@ -211,7 +211,7 @@ function taxiKit(taxiDuty){
  function controlPace(f,day,sales,goal,now=Date.now()){
   const d=f?.dutyV1,dep=d?.departure?Date.parse(d.departure):NaN,att=d?.attendance?Date.parse(d.attendance):NaN;
   const approved=day==="2026-11-30",shiftStart=approved?Date.parse(day+"T18:00:00+09:00"):NaN;
-  const planned=Date.parse(day+(approved?"T06:00:00+09:00":"T05:00:00+09:00"))+86400000;
+  const planned=Date.parse(day+(approved?"T06:00:00+09:00":"T05:00:00+09:00"))+86400000-30*60000;
   const active=Number.isFinite(dep)&&dep<=now&&!d?.return&&!d?.leave,pending=approved&&!active&&!d?.return&&!d?.leave;
   const end=active?Math.min(planned,dep+43200000,Number.isFinite(att)&&att<=dep?att+43200000:Infinity):pending?planned:null;
   const base=active?now:pending?Math.max(now,shiftStart):NaN;
