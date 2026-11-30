@@ -130,6 +130,23 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
   await page.mouse.move(p.x+p.width*.25,p.y+p.height*.5);await page.mouse.down();await page.mouse.move(p.x+p.width*.75,p.y+p.height*.5,{steps:8});await page.mouse.up();
   assert.equal(await page.evaluate(()=>window.sent.filter(x=>x.device==='tv'&&x.action==='volumeUp').length),1);
   await page.evaluate(()=>window.sent.length=0);
+
+  // Real pointer hold: renew the native lease, stop once, never fire the saved flick on release.
+  for(const [fraction,action] of [[.2,'rewind'],[.8,'fastForward']]){
+   await page.evaluate(()=>window.sent.length=0);
+   await pad.scrollIntoViewIfNeeded();const box=await pad.boundingBox();
+   await page.mouse.move(box.x+box.width*fraction,box.y+box.height*.5);await page.mouse.down();
+   await page.waitForTimeout(1300);
+   const held=await page.evaluate(()=>window.sent.filter(x=>x.device.startsWith('tvHold')));
+   assert.equal(held.filter(x=>x.device==='tvHoldStart'&&x.action===action).length,1);
+   assert.ok(held.filter(x=>x.device==='tvHoldHeartbeat'&&x.action===action).length>=3,'keep lease alive beyond 720ms');
+   await page.mouse.up();await page.waitForTimeout(250);
+   const released=await page.evaluate(()=>window.sent.filter(x=>x.device.startsWith('tvHold')||x.device==='tv'||x.device==='homeFlick'));
+   assert.equal(released.filter(x=>x.device==='tvHoldStop').length,1);
+   assert.equal(released.at(-1).device,'tvHoldStop');
+   assert.equal(released.some(x=>x.device==='tv'||x.device==='homeFlick'),false,'no extra flick at release');
+  }
+  await page.evaluate(()=>window.sent.length=0);
   await upper0.click();assert.equal(await page.evaluate(()=>window.sent.filter(x=>x.device==='home'&&x.action==='layoutRun').length),1);
   await page.evaluate(()=>nativeResult({ok:true,home:true,kind:'layoutRun',message:'fixture'}));
   assert.deepEqual(errors,[]);
