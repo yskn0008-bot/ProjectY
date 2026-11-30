@@ -13,7 +13,9 @@ try{
  const connectionTop=await page.locator('.native-tools summary').boundingBox();
  const header=await page.locator('.top').boundingBox();
  assert.ok(header && header.y<=12 && dateTop && dateTop.y<=36,'brand and date start at the top on a normal mobile viewport');
- assert.equal(await page.locator('.top').evaluate(el=>getComputedStyle(el,'::before').content),'"DAYSTREAM"','approved brand above date');
+ assert.equal(await page.locator('.top').evaluate(el=>getComputedStyle(el,'::before').display),'none','redundant brand hidden');
+ assert.equal(await page.locator('#yosChicOverview').isVisible(),true);
+ assert.equal(await page.locator('#yosCompatPanel').getAttribute('open'),null);
  assert.ok(connectionTop && dateTop.y+dateTop.height<=connectionTop.y,'connection controls are below the date');
 
  await page.locator('.native-tools summary').click();
@@ -432,8 +434,8 @@ try{
 
   // Slender short tasks, progressively thicker longer tasks; text-overflow
   // protection is always allowed to increase the height if needed.
-  for(const [id,height,band] of [[2110,26,'xs'],[2101,28,'sm'],[2108,30,'md'],[2111,32,'lg'],[2112,34,'xl']]){
-   assert.ok(byId.get(id).thickness>=height&&byId.get(id).thickness<=54,'compact bar or necessary wrapping: '+id);
+  for(const [id,height,band] of [[2110,60,'xs'],[2101,62,'sm'],[2108,64,'md'],[2111,66,'lg'],[2112,68,'xl']]){
+   assert.ok(byId.get(id).thickness>=height&&byId.get(id).thickness<=180,'touch-sized bar or necessary wrapping: '+id);
    assert.equal(byId.get(id).band,band,'duration class matches stored duration: '+id);
   }
   assert.ok(byId.get(2105).thickness>byId.get(2110).thickness,
@@ -453,7 +455,7 @@ try{
   }
   assert.equal(byId.get(2108).color,byId.get(2110).color,'advice preserves the task category');
   assert.equal(byId.get(2102).color,byId.get(2110).color,'conflicts preserve the task category');
-  assert.equal(byId.get(2110).radius,'7px','compact task keeps a quiet rounded edge');
+  assert.equal(byId.get(2110).radius,'8px','compact task keeps a quiet rounded edge');
 
   const distinct=await p.locator('#tl [data-id="2100"], #tl [data-id="2102"], #tl [data-id="2110"]').evaluateAll(nodes=>nodes.map(el=>({
    id:Number(el.dataset.id),background:getComputedStyle(el).backgroundColor,
@@ -488,7 +490,7 @@ try{
   // iPhone has a fixed bottom navigation bar: position the grip in the visible center,
   // not merely inside the viewport while still covered by the dock.
   await p.evaluate(()=>document.querySelector('#tl [data-id="2102"]').scrollIntoView({block:'center',behavior:'instant'}));
-  const r=await grip.boundingBox();assert.ok(r&&r.width>=36,'draggable grip is reachable');
+  const r=await grip.boundingBox();assert.ok(r&&r.width>=44&&r.height>=44,'draggable grip is reachable');
   await p.evaluate(()=>{const el=document.querySelector('#tl [data-id="2102"]');window.__yosDragTrace=[];for(const name of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend'])el.addEventListener(name,e=>window.__yosDragTrace.push({event:name,y:e.clientY,pointerType:e.pointerType,button:e.button,target:e.target.className}),true)});
   await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();
   await p.mouse.move(r.x+r.width/2,r.y+r.height/2+130,{steps:12});await p.mouse.up();
