@@ -38,7 +38,8 @@ test("DISCOVERY release passes the actual installer source-format gate",async()=
  const extract=name=>{const at=installer.indexOf("function "+name+"(");assert.ok(at>=0);return installer.slice(at,installer.indexOf("\n}",at)+2)};
  const prefix=installer.slice(start,end)+"return name;\n}";
  const reserved=installer.match(/^const RESERVED_NAMES=.*;$/m)?.[0];assert.ok(reserved,"reserved-name declaration missing");
- const gate=new Function("raw","const ROOT='https://example.invalid/';const SELF='YOS Common Installer';"+reserved+"const isRemoteEntry=()=>false;const verifiedSource=async()=>raw;const localizedCode=(e,r)=>r;const stores=()=>[];"+extract("digest")+"\n"+extract("scriptName")+"\n"+prefix+"\nreturn install;");
+ const todayName=installer.match(/^const TODAY_MIGRATION_NAME=.*;$/m)?.[0];assert.ok(todayName,"Morning scoped guard declaration missing");
+ const gate=new Function("raw",todayName+"\n"+extract("assertTodayStores")+"\n"+"const ROOT='https://example.invalid/';const SELF='YOS Common Installer';"+reserved+"const isRemoteEntry=()=>false;const verifiedSource=async()=>raw;const localizedCode=(e,r)=>r;const stores=()=>[];"+extract("digest")+"\n"+extract("scriptName")+"\n"+prefix+"\nreturn install;");
  assert.equal(await gate(src)(entry),entry.name);
  const header="// Variables used by Scriptable.\n// icon-color: blue; icon-glyph: microscope;\n";
  assert.ok(src.startsWith(header));
