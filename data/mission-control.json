@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T23:08:23+09:00",
+  "updated_at": "2026-11-30T23:22:42+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -23,14 +23,14 @@
       "updated_at": "2026-11-30T08:27:14Z"
     },
     {
-      "id": "github-pr-1024",
-      "title": "PR #1024 YOS JOURNAL Widget｜iOS 27 特大縦型対応",
+      "id": "github-pr-981",
+      "title": "PR #981 Restore AION OUTPUT v4.1 and its verified installer pin",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1024",
-      "updated_at": "2026-11-30T14:07:47Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
+      "updated_at": "2026-11-25T16:42:29Z"
     },
     {
       "id": "github-pr-1001",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-9e8b4643fd8f",
+      "title": "YOS JOURNAL Widget: extra large portrait layout",
+      "completed_at": "2026-11-30T14:21:38Z",
+      "result": "GitHub mainへ反映（9e8b464）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9e8b4643fd8f5eb265f7f24d9d3a93feceeda047"
+    },
+    {
       "id": "github-commit-89b4ae6ffea7",
       "title": "Merge pull request #1025 from yskn0008-bot/fix/yos-money-direct-ui-launch",
       "completed_at": "2026-11-30T14:04:52Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3b0ffebe961491c3b2c7c7f1c010095ace156a56"
     },
     {
-      "id": "github-commit-91a584151cda",
-      "title": "Merge current main, preserving JOURNAL and all 37 existing catalog entries",
-      "completed_at": "2026-11-30T13:31:12Z",
-      "result": "GitHub mainへ反映（91a5841）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/91a584151cda4b6390f93d18ec7a4d222964bcac"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1024をレビューして公開判断する",
+      "next_action": "PR #1014をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T23:08:23+09:00",
+      "last_update": "2026-11-30T23:22:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 90件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T23:08:23+09:00",
+      "last_update": "2026-11-30T23:22:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1024をレビューして公開判断する",
+      "next_action": "PR #1014をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T23:08:23+09:00",
+      "last_update": "2026-11-30T23:22:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "7a19026c6c3bd9e7ea0f34c88c53135619e6073f73907fb71923be37f675bdc8"
+  "github_snapshot_hash": "f701d65dd9112f7e3736ca58f683436f9f0b0e5f4720d8c9c069cae83c189e9e"
 }
