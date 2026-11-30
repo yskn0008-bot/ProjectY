@@ -1,3 +1,5 @@
+// Variables used by Scriptable.
+// icon-color: light-blue; icon-glyph: sun;
 // YOS_SCRIPT_NAME: YOS Today Note
 // Morning structured input is opt-in; legacy text stays on its existing path.
 function morningEnvelope(args){

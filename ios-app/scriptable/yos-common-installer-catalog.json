@@ -253,8 +253,8 @@
       "id": "morning-today-note",
       "name": "YOS Today Note",
       "path": "ios-app/scriptable/YOS Today Note.js",
-      "commit": "8ba60a186ea98a5bd9d79cee54a905fa28ab7f5c",
-      "sha256": "dd335dfe7713bb731f999aa92f0b29709e5475d6d95a40203a901c969a94b916"
+      "commit": "be82d8b41e0b8799b425e8bce3f229dc2c68e624",
+      "sha256": "87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b"
     }
   ]
 }
