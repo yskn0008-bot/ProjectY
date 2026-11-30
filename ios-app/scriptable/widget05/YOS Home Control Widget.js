@@ -4,7 +4,24 @@
 // YOS WIDGET 05: additive small/medium/large widgets; DESIGN 04 warm Home palette.
 // All commands use the existing guarded YOS Remote Hub Quick TEST entrypoint.
 // Widget rendering never accesses or changes appliances.
-const HUB='YOS Remote Hub Quick TEST';
+// The user-facing script may have been renamed on iPhone; detect only two known names.
+function chooseExistingHub(){
+  const names=['ホームコントロール','YOS Remote Hub Quick TEST'];
+  if(typeof FileManager!=='undefined'){
+    const stores=[];
+    try{stores.push(FileManager.local())}catch(_){}
+    try{stores.push(FileManager.iCloud())}catch(_){}
+    for(const name of names){
+      for(const fm of stores){
+        try{
+          if(fm.fileExists(fm.joinPath(fm.documentsDirectory(),name+'.js')))return name;
+        }catch(_){}
+      }
+    }
+  }
+  return 'YOS Remote Hub Quick TEST';
+}
+const HUB=chooseExistingHub();
 const base='scriptable:///run/'+encodeURIComponent(HUB);
 const allowed={
   home:[''],
