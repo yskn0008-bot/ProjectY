@@ -62,8 +62,8 @@
       "id": "tapo-h110-core",
       "name": "YOS Tapo H110 Core",
       "path": "ios-app/scriptable/remote-widgets/YOS Tapo H110 Core.js",
-      "commit": "e20ce2e659a371f5ade5298ec436eb14e9b3dcaa",
-      "sha256": "6de2d6a2a0679bb71b2115ed0dbb9e42a58e45cb1c0ba9727b92ef5603f48614"
+      "commit": "827a87ff19b6e424a24250a5a437b85a15c3c0c3",
+      "sha256": "22e7a59286f91a2847d4b2332c54d159ea08a9292b17a778a931fed46fb18c7d"
     },
     {
       "id": "sleep-scene",
@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "a88be1a64805ad6642efd72462b208cf2eddf238",
-      "sha256": "405374243d1ab6611a6e60c016515b1bcc651c9a9668e97a600429d1bf3777eb"
+      "commit": "33b2de7942e0126788da9cd4211d855226df3a1c",
+      "sha256": "188e33374dd50c7b151ec83d84bbce48dfc7b488c6e67d768fed9f6428d62c87"
     },
     {
       "id": "bravia-picture-off-repair",
@@ -202,8 +202,8 @@
       "id": "remote-hub-quick-test",
       "name": "YOS Remote Hub Quick TEST",
       "path": "ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js",
-      "commit": "3860a390c367781a0a717090438fd710d1a30486",
-      "sha256": "78356b48b86b2b9d4794e5ccaeb1785e78a2344629b096d38da191b3e3448efe"
+      "commit": "f71fd948afa449a59ccdd69828a30522197c211d",
+      "sha256": "5a6b1ec450133c553974803c95877d93aeefcb424a0c40d752ab9e1250ac5a51"
     },
     {
       "id": "self",

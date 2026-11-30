@@ -99,8 +99,35 @@ async function clientForHost(host){
   return new KlapV2(name,c.user,c.pass,crypto);
 }
 
+// Explicit, read-only floor diagnostic. Do not change the legacy H110 transport.
+async function probeForHost(host,report=()=>{}){
+  let stage="IP確認", http=0;
+  const mark=(s)=>{stage=s;http=0;try{report(s)}catch(_){}};
+  const fail=()=>{const e=new Error("ランプ接続失敗："+stage+(http?" (HTTP "+http+")":""));e.floorProbe=true;throw e};
+  try{
+    const name=String(host||"").trim(), parts=name.split(".").map(Number);
+    if(!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(name)||parts.some(x=>x>255)||!(parts[0]===10||parts[0]===172&&parts[1]>=16&&parts[1]<=31||parts[0]===192&&parts[1]===168))throw Error("IP");
+    mark("保存済み認証情報確認");const c=getCredentials();
+    mark("暗号処理初期化");const crypto=new WebCryptoBox();await crypto.init();
+    const client=new KlapV2(name,c.user,c.pass,crypto);
+    const post=client.post.bind(client);
+    client.post=async function(path,bytes,cookie,query){
+      const label={handshake1:"KLAP認証開始",handshake2:"KLAP認証完了",request:"KLAP状態取得"}[path];
+      mark(label||"KLAP通信");
+      let result;try{result=await post(path,bytes,cookie,query)}catch(e){if(Number.isInteger(e?.status)&&e.status>=100&&e.status<=599)http=e.status;throw e}
+      mark({handshake1:"KLAP認証応答照合",handshake2:"暗号セッション準備",request:"状態応答復号"}[path]||"KLAP応答");return result;
+    };
+    mark("KLAP認証準備");
+    const raw=await client.query({method:"get_device_info",params:null},false);
+    mark("状態応答検証");const data=raw&&raw.result||raw;if(!data||typeof data.device_on!=="boolean")throw Error("state");
+    // Keep existing query semantics for subsequent commands; no diagnostic closure retained.
+    delete client.post;
+    return {client,raw};
+  }catch(_){fail()}
+}
+
 async function fireFriendly(remotePredicate,keyCandidates){
   const remote=findRemote(remotePredicate);if(!remote)throw new Error('対象リモコンが見つかりません。Setupを再実行してください。');const key=findKey(remote,keyCandidates);if(!key)throw new Error('対象ボタンが見つかりません。');const c=await client();await c.fire(remote.device_id,key.name);return{remote,key};
 }
 
-module.exports={K,getCredentials,getMap,findRemote,findKey,client,clientForHost,fireFriendly};
+module.exports={K,getCredentials,getMap,findRemote,findKey,client,clientForHost,probeForHost,fireFriendly};

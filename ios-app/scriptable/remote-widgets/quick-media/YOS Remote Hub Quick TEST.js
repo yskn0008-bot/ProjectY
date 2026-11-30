@@ -83,7 +83,7 @@ function homeXLPanelJS(){
  function request(device,action,label=''){
   if(locked||pending)return;
   pending={device,action};busy(true);$('message').textContent='処理中…';
-  timer=setTimeout(()=>{locked=true;busy(true);$('message').textContent='応答未確認。自動再送しません。画面を閉じて確認してください。'},25000);
+  timer=setTimeout(()=>{locked=true;busy(true);$('message').textContent='応答未確認。自動再送しません。画面を閉じて確認してください。'},device==='floor'?50000:25000);
   window.location.href='/__action?device='+encodeURIComponent(device)+'&action='+encodeURIComponent(action)+'&label='+encodeURIComponent(label)+'&slot=&n='+ ++seq;
  }
  window.nativeResult=function(result){
@@ -1922,31 +1922,46 @@ function floorData(raw){
   if(!r||typeof r!=="object"||typeof r.device_on!=="boolean")throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
   return {ready:true,on:!!r.device_on,brightness:Number(r.brightness)||1,brightnessKnown:typeof r.brightness==='number'&&Number.isInteger(r.brightness)&&r.brightness>=1&&r.brightness<=100,hue:Number(r.hue)||0,colorTemp:Number(r.color_temp)||0,model:String(r.model||"")}
 }
-async function floorDeadline(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(6000,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(label))})})])}finally{if(timer)timer.invalidate()}}
+async function floorDeadline(p,label,ms=6000){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(ms,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(typeof label==="function"?label():label))})})])}finally{if(timer)timer.invalidate()}}
 async function floorReadConnection(){
  const host=validateFloorHost(floorHost()),epoch=floorEpoch;const reused=!!floorClient&&floorConnectedHost===host;
  const read=async()=>{const client=await floorTransport();const data=floorData(await client.query({method:"get_device_info",params:null}));if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");return {client,data}};
  try{return await read()}catch(e){if(epoch!==floorEpoch||floorHost()!==host)throw e;floorClient=null;floorConnectedHost="";if(!reused)throw e;return await read()}
 }
-async function readFloor(){
+async function readFloor(ms=6000){
  if(!floorHost())return{ready:false};
- return (await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ")).data
+ return (await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ",ms)).data
 }
 async function configureFloor(){
-  const alert=new Alert();alert.title="フロアランプ接続";alert.message="Tapoアプリのフロアランプ → 設定 → デバイス情報で確認できる自宅LANのIPアドレスを入力。既存のTapo認証情報を使います。";alert.addTextField("例: 192.168.1.20",floorHost());alert.addAction("接続テストして保存");alert.addCancelAction("キャンセル")
-  if(await alert.presentAlert()<0)return{ok:true,floor:floorHost()?await readFloor():{ready:false}}
-  const newHost=validateFloorHost(alert.textFieldValue(0).trim())
-  const oldHost=floorHost();Keychain.set(FLOOR_HOST_KEY,newHost);floorClient=null;floorConnectedHost=""
-  try{return{ok:true,floor:await readFloor()}}catch(error){
-    if(oldHost)Keychain.set(FLOOR_HOST_KEY,oldHost);else Keychain.remove(FLOOR_HOST_KEY)
-    floorClient=null;floorConnectedHost=""
-    throw error
+  const alert=new Alert();alert.title="フロアランプ接続";alert.message="保存済みTapo認証を使い、読み取りだけで接続を確認します。認証処理には最大28秒かかります。";alert.addTextField("例: 192.168.1.20",floorHost());alert.addAction("接続テストして保存");alert.addCancelAction("キャンセル")
+  if(await alert.presentAlert()<0)return{ok:true,floor:{ready:false}};
+  let stage="IP確認";
+  try{
+    const newHost=validateFloorHost(alert.textFieldValue(0).trim());
+    const oldHost=floorHost(),epoch=++floorEpoch;floorClient=null;floorConnectedHost="";
+    stage="共通モジュール確認";
+    let tapo=null;
+    for(const name of ["YOS Tapo H110 Core","リモコン/内部/Tapo共通"]){try{const m=importModule(name);if(typeof m?.probeForHost==="function"){tapo=m;break}}catch(_){}}
+    if(!tapo)throw Error("Tapo共通モジュールを最新版に更新してください");
+    const stages=new Set(["IP確認","保存済み認証情報確認","暗号処理初期化","KLAP認証開始","KLAP認証完了","KLAP状態取得","KLAP認証応答照合","暗号セッション準備","状態応答復号","KLAP応答","KLAP通信","KLAP認証準備","状態応答検証"]);
+    const result=await floorDeadline(tapo.probeForHost(newHost,s=>{if(stages.has(s))stage=s}),()=>"ランプ接続の時間切れ："+stage,28000);
+    stage="状態応答検証";const data=floorData(result.raw);
+    if(homeClosed||epoch!==floorEpoch||floorHost()!==oldHost||typeof result.client?.query!=="function")throw Error("ランプ接続が変化しました");
+    stage="接続設定保存";Keychain.set(FLOOR_HOST_KEY,newHost);floorClient=result.client;floorConnectedHost=newHost;
+    return{ok:true,floor:data,message:"ランプ接続成功"};
+  }catch(error){
+    floorEpoch++;floorClient=null;floorConnectedHost="";
+    const m=String(error?.message||"");
+    const safe=/^(?:ランプ接続失敗：|ランプ接続の時間切れ：)(?:IP確認|保存済み認証情報確認|暗号処理初期化|KLAP認証開始|KLAP認証完了|KLAP状態取得|KLAP認証応答照合|暗号セッション準備|状態応答復号|KLAP応答|KLAP通信|KLAP認証準備|状態応答検証)(?: \(HTTP [1-5][0-9]{2}\))?$/.test(m);
+    const msg=safe?m:stage==="共通モジュール確認"?"Tapo共通モジュールを最新版に更新してください":"ランプ接続失敗："+stage;
+    if(!homeClosed){const result=new Alert();result.title="フロアランプ接続失敗";result.message=msg+"\n既存のIP・認証情報は変更していません。";result.addAction("閉じる");await result.presentAlert()}
+    return{ok:false,floor:{ready:false},message:msg};
   }
 }
 async function controlFloor(action,value){
   if(action==="configure")return configureFloor()
-  if(action==="refresh")return{ok:true,floor:await readFloor()}
-  const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ");
+  if(action==="refresh")return{ok:true,floor:await readFloor(28000)}
+  const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ",28000);
   if((action==="on"&&data.on)||(action==="off"&&!data.on))return {ok:true,floor:data};
   if(homeClosed)throw Error("画面終了");
   const numeric=Number(value)
@@ -1957,8 +1972,8 @@ async function controlFloor(action,value){
   else if(action==="temp")params={device_on:true,color_temp:Math.max(2500,Math.min(6500,Math.round(numeric)||2700))}
   else if(action==="color")params={device_on:true,hue:Math.max(0,Math.min(359,Math.round(numeric)||0)),saturation:100,color_temp:0}
   else throw new Error("未対応のランプ操作："+action)
-  await floorDeadline(client.query({method:"set_device_info",params},false),"ランプ送信結果未確認・自動再送なし");
-  const after=await readFloor();
+  await floorDeadline(client.query({method:"set_device_info",params},false),"ランプ送信結果未確認・自動再送なし",10000);
+  const after=await readFloor(10000);
   if((action==="on"||action==="off")&&after.on!==(action==="on"))throw Error("ランプ状態未確認・自動再送なし");
   return{ok:true,floor:after}
 }

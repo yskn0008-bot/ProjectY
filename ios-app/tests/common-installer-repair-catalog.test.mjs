@@ -183,7 +183,7 @@ test('one-time repair is packaged for existing Scriptable installer and never ru
  assert.ok(entry);
  assert.equal(entry.name,'YOS Common Installer 修復');
  assert.equal(entry.path,'ios-app/scriptable/YOS Common Installer 修復.js');
- assert.equal(entry.commit,'a88be1a64805ad6642efd72462b208cf2eddf238');
+ assert.equal(entry.commit,'33b2de7942e0126788da9cd4211d855226df3a1c');
  assert.equal(sha(runtime),entry.sha256);
  assert.equal(sha(official),'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9');
 });
@@ -213,7 +213,7 @@ test('actual historical Common Installer accepts new pinned helper through the e
   async loadString(){
    requests.push(this.url);
    if(this.url.endsWith('yos-common-installer-catalog.json'))return catalog;
-   if(this.url.includes('a88be1a64805ad6642efd72462b208cf2eddf238')&&this.url.includes('Common%20Installer%20'))return runtime;
+   if(this.url.includes('33b2de7942e0126788da9cd4211d855226df3a1c')&&this.url.includes('Common%20Installer%20'))return runtime;
    this.response.statusCode=404;
    return 'unapproved resource';
   }
