@@ -24,7 +24,7 @@ test('YOS Tasks refresh reuses existing backend and is opt-in and read-only',()=
  assert.doesNotMatch(html,/<script src="\.\/yos-tasks-auth\.js"><\/script>/);
  assert.match(html,/id="yosTimelineSync"/);
  assert.doesNotMatch(html,/readOnly:true,save:snapshot/);
- assert.match(html,/<a id="yosTimelineSync" href="scriptable:\/\/\/run\?scriptName=YOS%20DAYSTREAM%20Notion"/);
+ assert.match(html,/<a id="yosTimelineSync" aria-label="Notion同期" href="scriptable:\/\/\/run\?scriptName=YOS%20DAYSTREAM%20Notion"/);
  assert.doesNotMatch(html,/id="yosTimelineGoogle"|Googleで続ける/);
  assert.match(worker,/'\.\/yos\/daystream\/yos-tasks-auth\.js'/);
 });
