@@ -118,3 +118,16 @@ test('JOURNAL compact unsafe source remains rejected',async()=>{
  const a=await render('YOS JOURNAL Widget.js','large',{blocks:b});
  assert.ok(a.nodes.some(x=>x.text==='記事の取得は未確認'));
 });
+
+test('JOURNAL portrait extra large displays five expanded rows and private links',async()=>{
+ const a=await render('YOS JOURNAL Widget.js','extraLargePortrait',{blocks:[...compactFixture(),...fixture('2026.11.26')]});
+ assert.equal(a.complete,1);assert.equal(a.req,1);
+ assert.equal(a.nodes.filter(x=>/^(?:新規)?記事 \d$/.test(x.text||'')).length,5);
+ assert.equal(a.nodes.filter(x=>x.size?.width===104&&x.size?.height===78).length,5);
+ assert.equal(a.nodes.find(x=>x.text==='YOS JOURNAL').font.bold,25);
+ assert.ok(a.nodes.some(x=>x.url?.endsWith('#12345678123412341234123456789ab1')));
+});
+test('JOURNAL portrait extra large fails closed without token',async()=>{
+ const a=await render('YOS JOURNAL Widget.js','extraLargePortrait',{key:false});
+ assert.equal(a.req,0);assert.ok(a.nodes.some(x=>x.text==='記事の取得は未確認'));
+});
