@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:27:46+09:00",
+  "updated_at": "2026-11-30T09:29:53+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -53,6 +53,16 @@
       "updated_at": "2026-11-25T07:25:34Z"
     },
     {
+      "id": "github-pr-951",
+      "title": "PR #951 Private daily hint native Shortcut candidate",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/951",
+      "updated_at": "2026-11-24T16:21:23Z"
+    },
+    {
       "id": "github-pr-953",
       "title": "PR #953 YOS DISCOVERY｜自動研究コア・非公開保存契約・Factory実行検証候補",
       "type": "GitHub PR",
@@ -103,16 +113,6 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-986",
-      "title": "PR #986 DAYSTREAM｜日タイプ別・終了上限付き仮配置",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/986",
-      "updated_at": "2026-11-30T00:27:16Z"
-    },
-    {
       "id": "github-issue-10",
       "title": "Issue #10 Mission Control v2：GitHubのIssue・PR・Commitを自動集約する",
       "type": "GitHub Issue",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:27:17Z"
+      "updated_at": "2026-11-30T00:29:16Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,20 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-7c9383932b4d",
+      "title": "Merge PR #986: DAYSTREAM bounded day-type planning",
+      "completed_at": "2026-11-30T00:29:16Z",
+      "result": "GitHub mainへ反映（7c93839）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/7c9383932b4d13d08c6ea985d35435c69dde50a3"
+    },
+    {
+      "id": "github-commit-4d26da41da7e",
+      "title": "Merge current main while preserving concurrent TAXI installer update",
+      "completed_at": "2026-11-30T00:26:01Z",
+      "result": "GitHub mainへ反映（4d26da4）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/4d26da41da7e0cd9070fb2bb66991ddeaa605390"
+    },
+    {
       "id": "github-commit-4d2f11e0dee3",
       "title": "YOS TAXI: weighted goals, latest duty undo and large monthly widget (#988)",
       "completed_at": "2026-11-30T00:24:06Z",
@@ -229,25 +243,11 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5ddd5fdc65fb1cb0c9a109f4bd59d0fb4cc87910"
     },
     {
-      "id": "github-commit-a44a9485cf59",
-      "title": "Merge pull request #985 from yskn0008-bot/feat/daystream-actual-review-day-types-20261130",
-      "completed_at": "2026-11-29T23:38:40Z",
-      "result": "GitHub mainへ反映（a44a948）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a44a9485cf59be496f4f46bf9fbabdfea4e53dc2"
-    },
-    {
-      "id": "github-commit-8482ac4e6106",
-      "title": "YOS TAXI: complete duty widgets, private source and live pace (#963)",
-      "completed_at": "2026-11-29T23:35:53Z",
-      "result": "GitHub mainへ反映（8482ac4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/8482ac4e6106f6ca412768b2defc59ec43540612"
-    },
-    {
-      "id": "github-commit-0cbaa4fe23dd",
-      "title": "test(daystream): verify saved metadata remains intact during task changes",
-      "completed_at": "2026-11-29T23:35:16Z",
-      "result": "GitHub mainへ反映（0cbaa4f）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/0cbaa4fe23ddce185366353f7a6fccb9541b4466"
+      "id": "github-commit-8be5ce8aaf44",
+      "title": "chore(daystream): pin bounded planning release candidate",
+      "completed_at": "2026-11-29T23:56:06Z",
+      "result": "GitHub mainへ反映（8be5ce8）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/8be5ce8aaf4425c2b9080b21d89de88ee9eaeff7"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:27:46+09:00",
+      "last_update": "2026-11-30T09:29:53+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 81件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:27:46+09:00",
+      "last_update": "2026-11-30T09:29:53+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:27:46+09:00",
+      "last_update": "2026-11-30T09:29:53+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "842102b9d2f0244cb1e2be7b9b9d1f7bcbdb3b89f1d38c1810f6a01063ec034a"
+  "github_snapshot_hash": "5496cb139930d758f9ea3ac6c495dc90149719abca55d6296765f58ac66437a4"
 }
