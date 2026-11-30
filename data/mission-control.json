@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T14:14:54+09:00",
+  "updated_at": "2026-11-30T14:16:07+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,16 +12,6 @@
     ]
   },
   "inbox": [
-    {
-      "id": "github-pr-1003",
-      "title": "PR #1003 YOS TAXI｜営業コントロール・前月今月来月の特大6ページ",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1003",
-      "updated_at": "2026-11-30T05:14:08Z"
-    },
     {
       "id": "github-pr-976",
       "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
@@ -83,6 +73,16 @@
       "updated_at": "2026-11-25T07:25:34Z"
     },
     {
+      "id": "github-pr-961",
+      "title": "PR #961 AION notification bridge: privacy-safe legacy migration and verified receipts",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/961",
+      "updated_at": "2026-11-25T07:05:58Z"
+    },
+    {
       "id": "github-pr-973",
       "title": "PR #973 feat(home): approved Glass M layout for existing remote TEST",
       "type": "GitHub PR",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T05:12:44Z"
+      "updated_at": "2026-11-30T05:14:31Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-a0485fbbe37b",
+      "title": "YOS TAXI: control widget and rolling three-month calendar (#1003)",
+      "completed_at": "2026-11-30T05:15:29Z",
+      "result": "GitHub mainへ反映（a0485fb）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a0485fbbe37ba9dd5e6ec6d75fdf5e63d908e17a"
+    },
+    {
       "id": "github-commit-f1d87bed290d",
       "title": "YOS TAXI: full widgets and twelve-month calendar (#1000)",
       "completed_at": "2026-11-30T05:06:19Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/12a27bd7564a106081795ded9bd8ad84aa90853c"
     },
     {
-      "id": "github-commit-fe65d6add044",
-      "title": "test(home): verify separate native tap controls and large icon rendering",
-      "completed_at": "2026-11-30T04:39:54Z",
-      "result": "GitHub mainへ反映（fe65d6a）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/fe65d6add04490269cd31e7b8cfead2dedeabc2b"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1003をレビューして公開判断する",
+      "next_action": "PR #999をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T14:14:54+09:00",
+      "last_update": "2026-11-30T14:16:07+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 85件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T14:14:54+09:00",
+      "last_update": "2026-11-30T14:16:07+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1003をレビューして公開判断する",
+      "next_action": "PR #999をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T14:14:54+09:00",
+      "last_update": "2026-11-30T14:16:07+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "e72e395abefc1fe38dacc1d9f379aa4b73f6979b544b2d5ea70f2fdba9ab5eb0"
+  "github_snapshot_hash": "0e85398e467fd55254c41a74ce2ad0306e3f23be7d133ba85c7b409c3c205971"
 }
