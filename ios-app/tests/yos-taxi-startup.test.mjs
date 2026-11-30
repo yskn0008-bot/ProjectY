@@ -190,7 +190,7 @@ test('large widget summary remains stable between updates and keeps unrecorded d
 
 test('weighted monthly targets reconcile the exact remaining budget, holidays and days off',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
- const fn=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('function targetAllocation()'))+';({taxiGoalWeight,taxiMonthlyTargets})');
+ const fn=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('let calendarMonth='))+';({taxiGoalWeight,taxiMonthlyTargets})');
  const p={target:50000,days:{'2026-12-02':{off:true,target:null},'2026-12-04':{off:false,target:60000}}};
  const a=fn.taxiMonthlyTargets('2026-12','2026-12-01',p,[],null);
  assert.equal(Object.values(a.targets).reduce((s,v)=>s+(v??0),0),1000000);
