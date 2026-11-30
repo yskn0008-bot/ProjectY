@@ -61,7 +61,7 @@
   g.colors=COLORS.map(v=>new Color(v));g.locations=[0,.55,1];w.backgroundGradient=g;
   w.setPadding(12,12,12,12);
   // Self-launch is reliable once installed; parent action routing requires System verification.
-  w.url='scriptable:///run?scriptName='+encodeURIComponent(SCRIPT_NAME);
+  w.url='scriptable:///run?scriptName='+encodeURIComponent('YOS DAYSTREAM Notion');
   const title=w.addText(FEATURE==='HOME'?'YOS HOME':FEATURE==='MORNING'?'MORNING':FEATURE==='DAYSTREAM'?'DAYSTREAM':'NIGHT');
   title.font=Font.semiboldSystemFont(FAMILY==='small'?12:14);title.textColor=new Color('#35475d');
   w.addSpacer(FAMILY==='small'?7:10);
