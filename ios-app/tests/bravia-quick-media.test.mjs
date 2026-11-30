@@ -309,3 +309,37 @@ test('HOME native state read uses real Scriptable milliseconds and invalidates t
   assert.equal(invalidations,1);
  }
 });
+
+test('floor uses existing alternate module, retries only stale reads and verifies one explicit power write',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
+ let clients=0,reads=0,writes=0,actual=false,failRead=false,ignoreWrite=false,invalid=false;
+ const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
+ const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);assert.equal(repeat,false);return{invalidate(){}}}};
+ async function query(q){
+  if(q.method==='get_device_info'){reads++;if(failRead){failRead=false;throw Error('stale')};return {result:{device_on:invalid?'false':actual}}}
+  assert.equal(q.method,'set_device_info');writes++;if(!ignoreWrite)actual=q.params.device_on;return {};
+ }
+ const importModule=name=>{
+  if(name==='YOS Tapo H110 Core')return {};
+  assert.equal(name,'リモコン/内部/Tapo共通');
+  return {clientForHost:async host=>{assert.equal(host,'192.168.1.8');clients++;return {query}}};
+ };
+ const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed',part+';return {readFloor,controlFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false);
+ assert.equal((await api.readFloor()).on,false);assert.equal(clients,1);
+ failRead=true;assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);
+ await api.controlFloor('off');assert.equal(writes,0);
+ assert.equal((await api.controlFloor('on')).floor.on,true);assert.equal(writes,1);
+ ignoreWrite=true;await assert.rejects(api.controlFloor('off'),/自動再送なし/);assert.equal(writes,2);
+ invalid=true;await assert.rejects(api.controlFloor('off'),/状態を取得/);assert.equal(writes,2);assert.ok(reads>5);
+});
+test('floor timeout invalidates a late connection and never writes an appliance',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
+ let expire,resolveClient,clients=0,writes=0,invalidations=0;
+ const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);expire=cb;return{invalidate(){invalidations++}}}};
+ const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
+ const client={query:async q=>{if(q.method==='set_device_info')writes++;return {result:{device_on:false}}}};
+ const importModule=()=>({clientForHost:async()=>{clients++;return clients===1?new Promise(r=>resolveClient=r):client}});
+ const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed',part+';return {readFloor,controlFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false);
+ const pending=api.controlFloor('on');expire();await assert.rejects(pending,/時間切れ/);resolveClient(client);await Promise.resolve();await Promise.resolve();
+ assert.equal(writes,0);assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);assert.equal(invalidations,2);
+});
