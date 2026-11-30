@@ -196,9 +196,11 @@ test('Standard overview fits sparse days and expands only for dense days without
  const helpers=vm.runInNewContext(source+'\n;({yosOverviewAxis,yosOverviewCard,yosBackdropRows,yosCardGap})',{window:{innerWidth:390}});
  const {yosOverviewAxis:axisFor,yosOverviewCard:cardFor,yosBackdropRows:backdrops,yosCardGap:gap}=helpers;
  for(const width of [320,390,402]){
-  const rows=[{s:0,d:390,t:'睡眠',kind:'task'},...Array.from({length:7},(_,i)=>({s:420+i*90,d:5,t:'タスク',kind:'task'}))];
+  const rows=[{s:0,d:390,t:'睡眠',kind:'task'},...Array.from({length:2},(_,i)=>({s:420+i*90,d:5,t:'タスク',kind:'task'}))];
   const sparse=axisFor(rows,550,backdrops(rows),width);
   assert.ok(sparse.coordinate(1440)<=550.001);
+  assert.ok(cardFor({t:'起床',d:2},width).height>=60);
+  for(const [item,plan] of sparse.parallel)assert.ok(plan.height>=60);
   for(let h=0;h<24;h++)assert.ok(sparse.coordinate((h+1)*60)-sparse.coordinate(h*60)>=15.999);
   for(let minute=0;minute<=1440;minute+=7)assert.ok(Math.abs(sparse.minuteAt(sparse.coordinate(minute))-minute)<1e-7);
   const dense=Array.from({length:45},(_,i)=>({s:360+Math.floor(i/3)*2,d:5,t:i%3===0?'長いタスク名称も表示する':'タスク',kind:'task'}));
