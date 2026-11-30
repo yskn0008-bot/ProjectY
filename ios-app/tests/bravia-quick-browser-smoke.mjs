@@ -161,6 +161,31 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    assert.deepEqual(errors,[],'widget launch '+target);
   }
   console.log(name+' all six widget destinations PASS');
+
+  // The new panel uses exactly the same bridge and read-only startup. Test the actual generated page.
+  const xl=launchWidget(browserHTML,'devices');
+  const xlBoundary="window.location.href='/__action?device='+encodeURIComponent(device)+'&action='+encodeURIComponent(action)+'&label='+encodeURIComponent(label)+'&slot=&n='+ ++seq";
+  assert.equal(xl.split(xlBoundary).length,2);
+  servedHTML=xl.replace(xlBoundary,'(window.sent||(window.sent=[])).push({device,action,label,n:++seq})').replace('<script>','<script>window.sent=[];');
+  await page.reload({waitUntil:'domcontentloaded'});
+  assert.deepEqual(await page.evaluate(()=>window.sent.map(({device,action})=>[device,action])),[['homeRead','floor']]);
+  await page.evaluate(()=>nativeResult({ok:true,floor:{ready:true,on:true,brightnessKnown:true,brightness:40}}));
+  assert.match(await page.locator('#floorValue').textContent(),/40%/);
+  for(const [id,device,action,fraction] of [['lightSlider','light','bright',.9],['floorSlider','floor','brightness',.73]]){
+   const range=page.locator('#'+id);await range.scrollIntoViewIfNeeded();const rect=await range.boundingBox();
+   await page.evaluate(()=>window.sent.length=0);
+   await page.mouse.move(rect.x+rect.width*(id==='lightSlider'?.5:.4),rect.y+rect.height/2);await page.mouse.down();await page.mouse.move(rect.x+rect.width*fraction,rect.y+rect.height/2,{steps:5});
+   assert.equal(await page.evaluate(()=>window.sent.length),0,'preview must not send');
+   await page.mouse.up();
+   assert.equal(await page.evaluate(()=>window.sent.length),1,'release sends once');
+   const packet=await page.evaluate(()=>window.sent[0]);assert.equal(packet.device,device);assert.equal(packet.action,action);
+   await range.evaluate(el=>el.dispatchEvent(new Event('change',{bubbles:true})));assert.equal(await page.evaluate(()=>window.sent.length),1,'no duplicate while pending');
+   await page.evaluate(()=>nativeResult({ok:true,floor:{ready:true,on:true,brightnessKnown:true,brightness:50}}));
+  }
+  await page.evaluate(()=>{window.sent.length=0;const el=document.getElementById('floorSlider');el.dispatchEvent(new PointerEvent('pointerdown'));el.value='88';el.dispatchEvent(new PointerEvent('pointercancel'));el.dispatchEvent(new Event('change'))});
+  assert.equal(await page.evaluate(()=>window.sent.length),0,'cancel sends nothing');
+  assert.deepEqual(errors,[],'XL panel browser errors');
+  console.log(name+' three-device slider preview / release / cancel PASS');
   await context.close();
  }finally{await browser.close();}
 }

@@ -209,8 +209,8 @@
       "id": "self",
       "name": "Self",
       "path": "ios-app/scriptable/Self.js",
-      "commit": "09eb43ed0839b880a46c9da26927044e6c552cdb",
-      "sha256": "36a2bfbf9425ea62d534950143c5fecda9095399e85478d895f6f3058853bb09"
+      "commit": "219e6a7c48218a9a215c32ce74bb9aa3e17aa301",
+      "sha256": "215e6aac5867219a587e50d41be26d548211b83e67446c9b6495fcfd9feccb60"
     }
   ],
   "additional_targets": [
@@ -218,8 +218,8 @@
       "id": "yos-taxi",
       "name": "YOS TAXI",
       "path": "ios-app/scriptable/YOS TAXI.js",
-      "commit": "dccb4601909cfd8500b14e5934057977cfb08547",
-      "sha256": "c752e2a7cf8fac95462164f9bc6e0f7eb3b361f2e99ffc3398bd490a24d6ee76"
+      "commit": "2522914a9cb4a713f658d6b45dcd114118316a02",
+      "sha256": "e6bd2b0e37ca16ea4eae217130d727a3ceaec6b967ccaffee1dc4ef333adea87"
     },
     {
       "id": "aion-memory-read",
@@ -232,8 +232,8 @@
       "id": "aion-output",
       "name": "YOS AION OUTPUT",
       "path": "ios-app/scriptable/YOS AION OUTPUT.js",
-      "commit": "6f67e9f7a210d20d354a003ca1f3f4dc6bbe9b13",
-      "sha256": "ab9e256c7d551f94094da15b492a97fa83bf094c591e15318f1f041b0f5d5a59"
+      "commit": "64542e18641cdc7e6aafbf97a958e67b7148786f",
+      "sha256": "04250e00afe44af8874ff642f1dff8daedd957c27ce87b671877784d8e118ccd"
     },
     {
       "id": "discovery-preflight-test",

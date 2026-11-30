@@ -343,3 +343,22 @@ test('floor timeout invalidates a late connection and never writes an appliance'
  const pending=api.controlFloor('on');expire();await assert.rejects(pending,/時間切れ/);resolveClient(client);await Promise.resolve();await Promise.resolve();
  assert.equal(writes,0);assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);assert.equal(invalidations,2);
 });
+
+test('HOME extra-large variants preserve the six original widget routes and expose only valid links',async()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ class Stack{constructor(){this.children=[]}addStack(){const s=new Stack();this.children.push(s);return s}addText(t){const a={text:t};this.children.push(a);return a}addSpacer(){}layoutVertically(){}centerAlignContent(){}setPadding(){}}
+ const Font={boldSystemFont:()=>1,mediumSystemFont:()=>1,systemFont:()=>1};
+ const links=w=>[...(w.url?[w.url]:[]),...(w.children||[]).flatMap(links)];
+ const render=new Function('ListWidget','Color','Font',prefix+';return renderHomeWidget')(Stack,function(){},Font);
+ for(const family of ['extraLargePortrait','extraLarge','large','medium','small'])for(const page of ['home','tv','devices','light','ac','floor','settings']){
+  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run?scriptName=YOS%20Remote%20Hub%20Quick%20TEST')));
+  if(family==='extraLargePortrait'&&page==='home')assert.equal(links(w).filter(u=>u.includes('widgetAction=scene-')).length,9);
+  if(family==='extraLargePortrait'&&page==='devices')assert.ok(links(w).filter(u=>u.endsWith('widgetPage=devices')).length>=3);
+  if(family==='small')assert.equal(links(w).filter(u=>u.includes('widgetAction=')).length,0);
+ }
+ assert.match(render(' TV ','extraLargePortrait').url,/widgetPage=tv$/);
+ const guard=new Function(prefix+';return homeXLPanelRequestAllowed')();
+ const q=(device,action,label='',n='1')=>({device,action,label,slot:'',n});
+ for(const v of [q('homeRead','floor'),q('light','bright'),q('floor','brightness','73'),q('floor','temp','2700'),q('floor','color','240')])assert.equal(guard(v),true);
+ for(const v of [q('home','run'),q('floor','configure'),q('floor','brightness','101'),q('floor','brightness','0'),q('floor','brightness','1.5'),q('light','on','','0')])assert.equal(guard(v),false);
+});
