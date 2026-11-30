@@ -131,3 +131,18 @@ test('JOURNAL portrait extra large fails closed without token',async()=>{
  const a=await render('YOS JOURNAL Widget.js','extraLargePortrait',{key:false});
  assert.equal(a.req,0);assert.ok(a.nodes.some(x=>x.text==='記事の取得は未確認'));
 });
+
+test('JOURNAL photo metadata requires visual approval, exact story identity and allowed sources',async()=>{
+ const s=await readFile(new URL('YOS JOURNAL Widget.js',BASE),'utf8');
+ const a=s.indexOf('// Article-specific media:');const b=s.indexOf('function text(parent',a);
+ const fn=new Function("const plain=b=>(b?.code?.rich_text||[]).map(x=>x.plain_text).join('');"+s.slice(a,b)+";return {validMedia,approvedMedia,mediaKey};")();
+ const map=fn.approvedMedia([]);assert.equal(map.size,2);
+ const m=[...map.values()][0];assert.equal(fn.validMedia(m),true);
+ assert.equal(fn.validMedia({...m,visualVerified:false}),false);
+ assert.equal(fn.validMedia({...m,image:'https://upload.wikimedia.org.evil.test/a.jpg'}),false);
+ assert.equal(fn.validMedia({...m,imageLicenseUrl:'https://evil.test/license'}),false);
+ assert.equal(map.has(fn.mediaKey({...m,title:'別記事'})),false);
+ const future={...m,date:'2026-12-01',title:'将来記事',link:'https://doi.org/10.1234/future'};
+ const block={type:'code',code:{rich_text:[{plain_text:'YOS JOURNAL MEDIA v1\\n'+JSON.stringify([future])}]}};
+ assert.ok(fn.approvedMedia([block]).has(fn.mediaKey(future)));
+});
