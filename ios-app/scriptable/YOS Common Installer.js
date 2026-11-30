@@ -6,8 +6,10 @@
 const OWNER='yskn0008-bot/ProjectY';
 const ROOT='https://raw.githubusercontent.com/'+OWNER+'/';
 const CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-catalog.json';
+const SECONDARY_CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-2-catalog.json';
 const DATA_DIR='YOS Common Installer Data';
 const SELF='YOS Common Installer';
+const RESERVED_NAMES=new Set([SELF,'YOS Common Installer 2']);
 
 // Remote Hub is deployed as the EXISTING Japanese on-device リモコン, not a new remote.
 // Preserve all other scripts, existing layout keys and stored credentials.
@@ -88,24 +90,25 @@ function scriptName(entry,code){
   const header=first.match(/^\/\/ YOS_SCRIPT_NAME:\s*(.+)\s*$/m);
   const base=entry.path.split('/').pop().slice(0,-3);
   const name=(header?header[1]:base).trim();
-  if(name!==entry.name||!name||name.length>60||name===SELF||name.startsWith('Untitled Script')||/[\\/:*?"<>|\r\n]/.test(name)||name==='.'||name==='..')throw Error('正式名称が一致しません');
+  if(name!==entry.name||!name||name.length>60||RESERVED_NAMES.has(name)||name.startsWith('Untitled Script')||/[\\/:*?"<>|\r\n]/.test(name)||name==='.'||name==='..')throw Error('正式名称が一致しません');
   return name;
 }
-function validateCatalog(data){
-  if(!data||data.schema!==1||!Array.isArray(data.targets)||data.targets.length<1||data.targets.length>30)throw Error('配布一覧が無効です');
+function validateCatalog(data,allowEmpty=false,allowAdditional=true){
+  if(!data||data.schema!==1||!Array.isArray(data.targets)||data.targets.length<(allowEmpty?0:1)||data.targets.length>30)throw Error('配布一覧が無効です');
   // Preserve the legacy 30-entry list for installed v1 clients; newer clients also validate the extension.
   const additional=data.additional_targets===undefined?[]:data.additional_targets;
-  if(!Array.isArray(additional)||additional.length>30)throw Error('追加配布一覧が無効です');
+  if(!Array.isArray(additional)||additional.length>30||(!allowAdditional&&additional.length))throw Error('追加配布一覧が無効です');
   const targets=[...data.targets,...additional];
-  const ids=new Set(),names=new Set();
+  const ids=new Set(),names=new Set(),paths=new Set();
   for(const t of targets){
     if(!t||typeof t!=='object')throw Error('配布定義が無効です');
     if(typeof t.id!=='string'||!/^[a-z][a-z0-9-]{1,39}$/.test(t.id)||ids.has(t.id))throw Error('配布IDが無効です');
-    if(typeof t.name!=='string'||!t.name||t.name.length>60||t.name===SELF||names.has(t.name)||/[\\/:*?"<>|\r\n]/.test(t.name))throw Error('配布名が無効です');
+    if(typeof t.name!=='string'||!t.name||t.name.length>60||RESERVED_NAMES.has(t.name)||names.has(t.name)||/[\\/:*?"<>|\r\n]/.test(t.name))throw Error('配布名が無効です');
     if(typeof t.path!=='string'||!t.path.startsWith('ios-app/scriptable/')||!t.path.endsWith('.js')||/[\\?#%]/.test(t.path)||t.path.split('/').some(s=>!s||s==='.'||s==='..'))throw Error('配布先が無効です');
+    if(paths.has(t.path)||/\/YOS Common Installer(?: 2)?\.js$/i.test(t.path))throw Error('共通導入器または配布先の重複を検出。変更していません');
     if(typeof t.commit!=='string'||!/^[0-9a-f]{40}$/.test(t.commit)||typeof t.sha256!=='string'||!/^[0-9a-f]{64}$/.test(t.sha256))throw Error('検証用ハッシュが無効です');
     if((t.id===REMOTE_ID||t.name===REMOTE_NAME||t.path===REMOTE_PATH)&&!isRemoteEntry(t))throw Error('日本語リモコン配布定義が不正です');
-    ids.add(t.id);names.add(t.name);
+    ids.add(t.id);names.add(t.name);paths.add(t.path);
   }
   return targets;
 }
@@ -176,6 +179,25 @@ function hasOnlyScriptableIconHeader(source,expectedHash){
   const match=source.match(header);
   return !!match&&digest(source.slice(match[0].length))===expectedHash;
 }
+// Morning: only exact historical source (or exact generated icon banner), no unknown edits.
+const TODAY_MIGRATION_NAME="YOS Today Note", TODAY_MIGRATION_PRIOR="b75b4fcebb2408aa22dadce6b31f2a9ed9ce4769065d2b37216bf63cf971f945", TODAY_MIGRATION_NEXT="87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b", TODAY_MIGRATION_COMMIT="be82d8b41e0b8799b425e8bce3f229dc2c68e624";
+function isTodayMigrationPrior(source){
+  if(typeof source!=='string')return false;
+  if(digest(source)===TODAY_MIGRATION_PRIOR)return true;
+  const header=/^\/\/ Variables used by Scriptable\.\n(?:\/\/ These must be at the very top of the file\. Do not edit\.\n)?\/\/ icon-color: [a-z0-9-]+; icon-glyph: [a-z0-9-]+;\n/;
+  const match=source.match(header);
+  return !!match&&digest(source.slice(match[0].length))===TODAY_MIGRATION_PRIOR;
+}
+function assertTodayStores(name,chosenPath=null){
+  if(name!==TODAY_MIGRATION_NAME)return;
+  const all=stores();
+  if(all.length!==2||new Set(all.map(loc=>loc.fm.documentsDirectory())).size!==2)throw Error('Morning：iCloudと本体の両方を確認できません。変更しません');
+  if(chosenPath!==null){
+    if(!all.some(loc=>loc.fm.documentsDirectory()===chosenPath))throw Error('Morning：保存先が変わりました。変更しません');
+    for(const loc of all)if(loc.fm.documentsDirectory()!==chosenPath&&(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json'))))throw Error('Morning：別保存先の競合を保護しました');
+  }
+}
+function isTodayMigrationEntry(entry){return entry.id==='morning-today-note'&&entry.name===TODAY_MIGRATION_NAME&&entry.path==='ios-app/scriptable/YOS Today Note.js'&&entry.commit===TODAY_MIGRATION_COMMIT&&entry.sha256===TODAY_MIGRATION_NEXT;}
 function isVerifiedLegacySleep(entry,source,receipt,kind){
   if(!entry||entry.id!==SLEEP_PRIOR_ID||entry.name!==SLEEP_PRIOR_NAME||entry.path!==SLEEP_PRIOR_PATH||typeof source!=='string')return false;
   const exact=digest(source)===SLEEP_PRIOR_HASH||hasOnlyScriptableIconHeader(source,SLEEP_PRIOR_HASH);
@@ -220,12 +242,15 @@ async function recoverPending(fm,target,markerFile,receiptFile,name){
   const actualReceipt=await readJSON(fm,receiptFile);
   const receiptHash=actualReceipt?.sha256||null;
   if(p.oldHash){
-    const originalUnmanaged=name===REMOTE_NAME&&p.oldReceipt===null&&REMOTE_PRIOR_HASHES.has(p.oldHash);
+    const todayUnmanaged=name===TODAY_MIGRATION_NAME&&p.oldReceipt===null&&p.newHash===TODAY_MIGRATION_NEXT;
+    const originalUnmanaged=(name===REMOTE_NAME&&p.oldReceipt===null&&REMOTE_PRIOR_HASHES.has(p.oldHash))||todayUnmanaged;
     if(!/^[0-9a-f]{64}$/.test(p.oldHash)||typeof p.backup!=='string'||p.backup!==fm.joinPath(fm.joinPath(basePath(fm),'backups'),encodeURIComponent(name)+'-'+p.oldHash+'.txt')||!fm.fileExists(p.backup)||(!originalUnmanaged&&typeof p.oldReceipt!=='string'))throw Error('復旧用バックアップを特定できません');
     const before=await readable(fm,p.backup),previous=originalUnmanaged?null:JSON.parse(p.oldReceipt);
+    if(todayUnmanaged&&(!isTodayMigrationPrior(before)||(actualReceipt!==null&&(!receiptMatches(actualReceipt,{name:TODAY_MIGRATION_NAME,id:'morning-today-note',path:'ios-app/scriptable/YOS Today Note.js'},stores().find(loc=>loc.fm.documentsDirectory()===fm.documentsDirectory())?.kind)||actualReceipt.commit!==TODAY_MIGRATION_COMMIT||actualReceipt.sha256!==TODAY_MIGRATION_NEXT))))throw Error('Morning復旧記録の照合に失敗。変更しません');
     const oldReceiptHash=originalUnmanaged?p.oldHash:previous.sha256;
     const allowedReceiptHashes=originalUnmanaged?[null,p.newHash]:[oldReceiptHash,p.newHash];
     if(digest(before)!==p.oldHash||(previous&&(!((previous.sha256===p.oldHash)||hasOnlyScriptableIconHeader(before,previous.sha256))||previous.name!==name))||![p.oldHash,p.newHash].includes(liveHash)||!allowedReceiptHashes.includes(receiptHash))throw Error('復旧記録とファイルに矛盾があります。変更しません');
+    if(todayUnmanaged)assertTodayStores(name,fm.documentsDirectory());
     if(liveHash!==p.oldHash)writeChecked(fm,target,before);
     if(originalUnmanaged){if(receiptHash===p.newHash)fm.remove(receiptFile);}
     else if(receiptHash!==p.oldHash)writeChecked(fm,receiptFile,p.oldReceipt);
@@ -265,12 +290,67 @@ async function diagnoseDuplicate(entry,existing,desiredHash=entry.sha256){
     '対象：'+entry.name+'\n'+detail+'\n'+result+'\nどちらも変更していません。削除・上書きせず保護してください。',null);
 }
 
+// The first installer is the single entry. Secondary entries use the exact same
+// guarded engine and receipt format; the existing second installer remains compatible.
+async function unifiedTargets(chosenId){
+  const primaryData=JSON.parse(await get(CATALOG));
+  if(primaryData.repository!==OWNER)throw Error('配布元が一致しません');
+  const primary=validateCatalog(primaryData);
+  // Preserve existing explicit primary deep links even if the secondary catalog is unavailable.
+  if(chosenId&&primary.some(t=>t.id===chosenId))return primary;
+  const secondaryData=JSON.parse(await get(SECONDARY_CATALOG));
+  if(secondaryData.repository!==OWNER)throw Error('配布元が一致しません');
+  const secondary=validateCatalog(secondaryData,true,false);
+  const all=[...primary,...secondary];
+  for(const field of ['id','name','path']){
+    if(new Set(all.map(t=>t[field])).size!==all.length)throw Error('配布一覧の重複を検出。変更していません');
+  }
+  return all;
+}
+function filterTargets(targets,query){
+  const normalize=s=>String(s).normalize('NFKC').toLowerCase();
+  const words=normalize(query).trim().split(/\s+/).filter(Boolean);
+  return targets.filter(t=>words.every(w=>normalize(t.name+' '+t.id).includes(w)));
+}
+async function chooseUnifiedTarget(targets){
+  // Native scrolling list, no web bridge, no executable content from the catalog.
+  if(typeof UITable==='undefined'||typeof UITableRow==='undefined'){
+    const a=new Alert();a.title='YOS Common Installer';a.message='正式名称で安全に導入します。';
+    for(const t of targets)a.addAction(t.name);
+    a.addCancelAction('中止');
+    const i=await a.presentAlert();
+    return i>=0?targets[i]:undefined;
+  }
+  const table=new UITable();table.showSeparators=true;
+  let query='',selected;
+  const draw=()=>{
+    table.removeAllRows();
+    const header=new UITableRow();header.isHeader=true;header.height=48;
+    header.addText('YOS Common Installer',targets.length+' 件の配布対象');header.dismissOnSelect=false;table.addRow(header);
+    const search=new UITableRow();search.height=54;search.addText(query?'検索：'+query:'検索', '名前・キーワードで絞り込み');search.dismissOnSelect=false;
+    search.onSelect=async()=>{
+      const a=new Alert();a.title='アプリを検索';a.addTextField('名前・キーワード',query);
+      a.addAction('検索');a.addAction('すべて表示');a.addCancelAction('中止');
+      const i=await a.presentAlert();
+      if(i===0||i===1){query=i===1?'':a.textFieldValue(0);draw();table.reload();}
+    };table.addRow(search);
+    const visible=filterTargets(targets,query);
+    if(!visible.length){const empty=new UITableRow();empty.addText('該当するアプリがありません','検索条件を変更してください');empty.dismissOnSelect=false;table.addRow(empty);}
+    for(const t of visible){
+      const row=new UITableRow();row.height=58;row.addText(t.name);row.dismissOnSelect=true;
+      row.onSelect=()=>{selected=t;};table.addRow(row);
+    }
+  };
+  draw();await table.present();return selected;
+}
+
 async function install(entry){
   const path=entry.path.split('/').map(encodeURIComponent).join('/');
   const url=ROOT+entry.commit+'/'+path;
   const raw=await verifiedSource(entry,url);
   if(!(raw.startsWith('// Variables used by Scriptable.')||(isRemoteEntry(entry)&&/^\/\/ YOS Remote Hub v6\.5\b/.test(raw))))throw Error('GitHub元コードの形式が不一致です。変更していません');
   const name=scriptName(entry,raw),code=localizedCode(entry,raw),desiredHash=digest(code),locations=stores();
+  assertTodayStores(name);
   const existing=[];
   for(const s of locations){
     const target=s.fm.joinPath(s.fm.documentsDirectory(),name+'.js');
@@ -292,6 +372,7 @@ async function install(entry){
   const receiptFile=metadataPath(fm,name,'.receipt.json');
   const markerFile=metadataPath(fm,name,'.pending.json');
   const dataDir=basePath(fm);
+  if(name===TODAY_MIGRATION_NAME&&existing.length===1)assertTodayStores(name,fm.documentsDirectory());
   if(fm.fileExists(markerFile)){await recoverPending(fm,target,markerFile,receiptFile,name);throw Error('前回の中断状態を復旧しました。安全のため再度選択してください');}
   const current=existing.length?await readable(fm,target):null;
   const currentHash=current===null?null:digest(current);
@@ -306,14 +387,20 @@ async function install(entry){
     const trustedPrior=isRemoteEntry(entry)&&previous===null&&REMOTE_PRIOR_HASHES.has(currentHash);
     const trustedSleepPrior=isVerifiedLegacySleep(entry,current,previous,chosen.kind);
     const trustedHomeM3=isVerifiedHomeM3(entry,current,previous,chosen.kind);
-    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
-    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');
-    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':'更新の確認',
+    const trustedToday=isTodayMigrationEntry(entry)&&previous===null&&isTodayMigrationPrior(current);
+    if(trustedToday&&locations.some(loc=>loc.fm!==fm&&(loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json')))))throw Error('別保存先の管理記録を保護しました');
+    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!trustedToday&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
+    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!trustedToday&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');
+    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':trustedToday?'YOS Today Note｜旧正式版の安全更新':'更新の確認',
       trustedPrior?'既知の旧版「リモコン」と完全一致しました。現在の本体をバックアップし、テレビ・照明・エアコンを保持した新しい画質機能付きリモコンに更新しますか？':
       trustedSleepPrior?'現在のYOS Sleep SceneはGitHub公開済みの初期版と完全一致します。管理記録が異なる場合も、元のコードをバックアップし、確認された配布版へ更新しますか？ 他のスクリプトは変更しません。':
       trustedHomeM3?'本人提供のHOME M3本体と旧管理記録が完全一致しました。現在の本体と管理記録をバックアップしてから、画面操作修復版へ更新しますか？ 他のスクリプトは変更しません。':
-      '「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');
+      trustedToday?'旧正式版と端末本体が完全一致しました。現在のコードをバックアップしてから、同じ名称のMorning対応版へ更新します。':'「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');
     if(!approved)return;
+    if(trustedToday){
+      assertTodayStores(name,fm.documentsDirectory());
+      if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile)||locations.some(loc=>loc.fm!==fm&&(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json')))))throw Error('Morning更新直前の状態変更を検出。変更しません');
+    }
   }else if(previous){
     // Only recover an *exact* immutable release; receipt must be preserved byte for byte.
     if(!receiptMatches(previous,entry,chosen.kind)||previous.sha256!==desiredHash||previous.commit!==entry.commit){
@@ -360,6 +447,10 @@ async function install(entry){
     if(fm.fileExists(backup)){if(await readable(fm,backup)!==current)throw Error('同名のバックアップが異なります');}
     else writeChecked(fm,backup,current);
   }
+  if(name===TODAY_MIGRATION_NAME&&current!==null&&!previous){
+    assertTodayStores(name,fm.documentsDirectory());
+    if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile))throw Error('Morning：バックアップ後に状態が変わりました。変更しません');
+  }
   const oldReceipt=previous?JSON.stringify(previous):null;
   const receipt=JSON.stringify(receiptFor(entry,desiredHash,chosen.kind));
   const marker=JSON.stringify({schema:1,name,oldHash:currentHash,newHash:desiredHash,backup,receiptFile,oldReceipt});
@@ -391,19 +482,13 @@ async function install(entry){
   }
 }
 try{
-  const targets=validateCatalog(JSON.parse(await get(CATALOG)));
+  const targets=await unifiedTargets(typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||''));
   const chosenId=typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||'');
   let entry;
   if(chosenId){
     entry=targets.find(x=>x.id===chosenId);
     if(!entry)throw Error('指定された配布IDが見つかりません');
-  }else{
-    const a=new Alert();a.title='YOS 共通インストーラー';a.message='GitHubの検証済みコードを正式名称で導入します。既存の別コードは保護します。';
-    for(const t of targets)a.addAction(t.name);
-    a.addCancelAction('中止');
-    const index=await a.presentAlert();
-    if(index>=0)entry=targets[index];
-  }
+  }else entry=await chooseUnifiedTarget(targets);
   if(entry)await install(entry);
 }catch(error){await inform('YOS導入・更新は未完了',String(error.message||error)+'\n元のコードを確認してから再試行してください。',null)}
 finally{Script.complete()}

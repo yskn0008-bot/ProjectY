@@ -23,7 +23,40 @@ async function run({targets=[],selected='',initial='',bad=false,duplicate=false,
  return {cloud,local,alerts,requests,opens,target,receipt};
 }
 test('catalogs are disjoint and each stays within the legacy capacity',()=>{assert.equal(primary.targets.length,30);assert.ok(secondary.targets.length<=30);assert.equal(secondary.repository,primary.repository);for(const field of ['id','name','path']){const all=[...primary.targets,...(primary.additional_targets||[]),...secondary.targets].map(x=>x[field]);assert.equal(new Set(all).size,all.length);}});
-test('same guarded installation engine and same receipts path',()=>{const start='async function install(entry){',end='\ntry{\n  const targets=';assert.equal(src.slice(src.indexOf(start),src.indexOf('\ntry{\n  const primaryData=')),old.slice(old.indexOf(start),old.indexOf(end)));assert.match(src,/const DATA_DIR='YOS Common Installer Data'/);});
+test('same guarded installation engine except exact primary-only Morning migration and same receipts path',()=>{
+ const start='async function install(entry){',end='\ntry{\n  const targets=';
+ let primaryEngine=old.slice(old.indexOf(start),old.indexOf(end));
+ // Explicit, reviewed byte-level differences for the primary Morning target. Do not ignore other changes.
+ const exactMorningDiff=[
+  [
+    "  assertTodayStores(name);\n",
+    ""
+  ],
+  [
+    "  if(name===TODAY_MIGRATION_NAME&&existing.length===1)assertTodayStores(name,fm.documentsDirectory());\n",
+    ""
+  ],
+  [
+    "    const trustedToday=isTodayMigrationEntry(entry)&&previous===null&&isTodayMigrationPrior(current);\n    if(trustedToday&&locations.some(loc=>loc.fm!==fm&&(loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json')))))throw Error('別保存先の管理記録を保護しました');\n    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!trustedToday&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}\n    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!trustedToday&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');\n    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':trustedToday?'YOS Today Note｜旧正式版の安全更新':'更新の確認',\n",
+    "    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}\n    if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');\n    const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':'更新の確認',\n"
+  ],
+  [
+    "      trustedToday?'旧正式版と端末本体が完全一致しました。現在のコードをバックアップしてから、同じ名称のMorning対応版へ更新します。':'「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');\n",
+    "      '「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');\n"
+  ],
+  [
+    "    if(trustedToday){\n      assertTodayStores(name,fm.documentsDirectory());\n      if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile)||locations.some(loc=>loc.fm!==fm&&(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json')))))throw Error('Morning更新直前の状態変更を検出。変更しません');\n    }\n",
+    ""
+  ],
+  [
+    "  if(name===TODAY_MIGRATION_NAME&&current!==null&&!previous){\n    assertTodayStores(name,fm.documentsDirectory());\n    if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile))throw Error('Morning：バックアップ後に状態が変わりました。変更しません');\n  }\n",
+    ""
+  ]
+];
+ for(const [current,previous] of exactMorningDiff){assert.equal(primaryEngine.split(current).length,2,'exact Morning diff changed');primaryEngine=primaryEngine.replace(current,previous);}
+ assert.equal(src.slice(src.indexOf(start),src.indexOf('\ntry{\n  const primaryData=')),primaryEngine);
+ assert.match(src,/const DATA_DIR='YOS Common Installer Data'/);assert.match(old,/const DATA_DIR='YOS Common Installer Data'/);
+});
 test('empty list gives honest status',async()=>{const r=await run();assert.match(r.alerts.join(),/まだ登録されていません/);assert.equal(r.cloud.files.size,0);});
 for(const field of ['id','name','path'])test('duplicate '+field+' across catalogs stops before code download',async()=>{const r=await run({targets:[{...entry,[field]:primary.targets[0][field]}]});assert.equal(r.requests.length,2);assert.equal(r.cloud.files.size,0);assert.match(r.alerts.join(),/重複/);});
 test('installer self name protected',async()=>{const r=await run({targets:[{...entry,name:'YOS Common Installer'}]});assert.equal(r.cloud.files.size,0);assert.match(r.alerts.join(),/重複/);});

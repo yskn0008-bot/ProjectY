@@ -1922,7 +1922,7 @@ function floorData(raw){
   if(!r||typeof r!=="object"||typeof r.device_on!=="boolean")throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
   return {ready:true,on:!!r.device_on,brightness:Number(r.brightness)||1,brightnessKnown:typeof r.brightness==='number'&&Number.isInteger(r.brightness)&&r.brightness>=1&&r.brightness<=100,hue:Number(r.hue)||0,colorTemp:Number(r.color_temp)||0,model:String(r.model||"")}
 }
-async function floorDeadline(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(6000,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(label))})})])}finally{if(timer)timer.invalidate()}}
+async function floorDeadline(p,label,ms=6000){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(ms,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(typeof label==="function"?label():label))})})])}finally{if(timer)timer.invalidate()}}
 async function floorReadConnection(){
  const host=validateFloorHost(floorHost()),epoch=floorEpoch;const reused=!!floorClient&&floorConnectedHost===host;
  const read=async()=>{const client=await floorTransport();const data=floorData(await client.query({method:"get_device_info",params:null}));if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");return {client,data}};
@@ -1936,11 +1936,33 @@ async function configureFloor(){
   const alert=new Alert();alert.title="フロアランプ接続";alert.message="Tapoアプリのフロアランプ → 設定 → デバイス情報で確認できる自宅LANのIPアドレスを入力。既存のTapo認証情報を使います。";alert.addTextField("例: 192.168.1.20",floorHost());alert.addAction("接続テストして保存");alert.addCancelAction("キャンセル")
   if(await alert.presentAlert()<0)return{ok:true,floor:floorHost()?await readFloor():{ready:false}}
   const newHost=validateFloorHost(alert.textFieldValue(0).trim())
-  const oldHost=floorHost();Keychain.set(FLOOR_HOST_KEY,newHost);floorClient=null;floorConnectedHost=""
-  try{return{ok:true,floor:await readFloor()}}catch(error){
-    if(oldHost)Keychain.set(FLOOR_HOST_KEY,oldHost);else Keychain.remove(FLOOR_HOST_KEY)
-    floorClient=null;floorConnectedHost=""
-    throw error
+  const oldHost=floorHost(),epoch=++floorEpoch;floorClient=null;floorConnectedHost=""
+  let stage="module",status=null
+  const phases={module:"通信モジュール読込",credentials:"認証情報確認",crypto:"暗号初期化",handshake1:"KLAP接続開始",verify:"KLAP認証照合",cookie:"セッション確認",handshake2:"KLAP認証確立",derive:"暗号鍵準備",encrypt:"要求暗号化",request:"状態取得要求",decrypt:"応答復号",state:"電球状態確認",legacy:"旧モジュール・通信段階不明"}
+  const phase=(name,http)=>{if(epoch===floorEpoch&&Object.prototype.hasOwnProperty.call(phases,name)){stage=name;status=Number.isInteger(http)&&http>=100&&http<=599?http:null}}
+  const message=()=> "接続失敗："+phases[stage]+(status!==null?"（HTTP "+status+"）":"")+"。既存設定は保持しました。"
+  try{
+    const probe=async()=>{
+      let tapo=null
+      for(const name of ["YOS Tapo H110 Core","リモコン/内部/Tapo共通"]){try{const m=importModule(name);if(typeof m?.clientForHost==="function"){tapo=m;break}}catch(_){}}
+      if(!tapo)throw Error("module")
+      phase("legacy",null)
+      const client=await tapo.clientForHost(newHost,phase)
+      if(!client||typeof client.query!=="function")throw Error("client")
+      // A setup probe is read-only, with no retry or command replay.
+      const raw=await client.query({method:"get_device_info",params:null},false)
+      phase("state",null)
+      return {client,data:floorData(raw)}
+    }
+    const {client,data}=await floorDeadline(probe(),message,35000)
+    if(epoch!==floorEpoch||floorHost()!==oldHost||homeClosed)throw Error("changed")
+    Keychain.set(FLOOR_HOST_KEY,newHost);floorClient=client;floorConnectedHost=newHost
+    return {ok:true,floor:data}
+  }catch(_){
+    if(epoch===floorEpoch){floorEpoch++;floorClient=null;floorConnectedHost=""}
+    const safe=message()
+    if(!homeClosed){try{const notice=new Alert();notice.title="フロアランプ接続失敗";notice.message=safe;notice.addAction("閉じる");await notice.presentAlert()}catch(_){}}
+    throw Error(safe)
   }
 }
 async function controlFloor(action,value){

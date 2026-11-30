@@ -65,10 +65,10 @@ test('direct-source parsers reject stale and malformed information and distingui
  assert.equal(util.feedSource({schema:1,generatedAt:d,sources:[]},'naha_rss',now+3*3600000).status,'stale');
  assert.throws(()=>util.cruiseResource({success:true,result:{resources:[{name:'2026',format:'CSV',url:'https://example.invalid/file.csv',created:d}]}},now));
 });
-test('dashboard keeps sales analysis on separate pages and explicit calendar off/target controls',()=>{
+test('dashboard scrolls analysis and retains other pages and explicit calendar off/target controls',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
  assert.match(html,/overflow:hidden/);
- assert.match(html,/data-act="pageNext"/);
+ assert.match(html,/data-act="pageNext"/);assert.match(html,/analysisViewport/);assert.match(html,/host\.innerHTML=pages\.join\(''\)/);
  assert.match(html,/data-save-day/);
  assert.match(html,/day\.off/);
  assert.match(html,/day\.missed/);
@@ -154,10 +154,10 @@ test('validated snapshot rejects impossible dates and malformed channels',()=>{
 });
 test('live pace updates without changing stored records or calling the network',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
- const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiLivePace'),html.indexOf('function updateTaxiLivePace'))+';taxiLivePace');
+ const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiLivePace'),html.indexOf('function updateTaxiLivePace'))+';taxiLivePace',{plan:{days:{}},payload:{today:'2026-11-30'}});
  const now=Date.parse('2026-11-30T20:00:00+09:00'),start=now-3600000,f={start,dutyV1:{departure:new Date(start).toISOString()}};
- assert.equal(fn(f,5000,40000,now).left,660);
- assert.equal(fn(f,5000,40000,now+60000).left,659);
+ assert.equal(fn(f,5000,40000,now).left,570);
+ assert.equal(fn(f,5000,40000,now+60000).left,569);
  assert.equal(fn(f,5000,40000,now).rate,5000);
  assert.equal(fn({...f,dutyV1:{...f.dutyV1,return:'yes',endStatus:'unconfirmed'}},5000,40000,now).rate,null);
 });
@@ -179,7 +179,7 @@ test('widget families separate large dashboard and eight equal titleless medium 
 
 test('large widget summary remains stable between updates and keeps unrecorded data unknown',()=>{
  const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
- const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetSummary');
+ const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget||args.widgetAction!=null)'))+';taxiWidgetSummary');
  const day='2026-11-30',now=Date.parse('2026-11-30T20:00:00+09:00');
  const f={localSales:99999},p={target:null,days:{}},snapshot={rows:[{kind:'乗務',day:'2026-11-29',amount:10000,rides:0}],at:'2026-11-30T00:00:00Z'};
  const empty=fn(f,{rows:[],at:'未取得'},p,day,now);assert.equal(empty.monthSales,null);assert.equal(empty.monthRemaining,null);assert.equal(empty.progress,null);assert.equal(empty.shiftCount,null);
@@ -257,7 +257,7 @@ test('tall widget panels keep all eight guarded actions and day links',()=>{
 });
 test('widget calendar reuses existing cached plans, events and recorded duty',()=>{
  const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
- const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetDetails');
+ const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget||args.widgetAction!=null)'))+';taxiWidgetDetails');
  const day='2026-11-30',p={days:{'2026-11-03':{off:true},'2026-11-04':{off:false,event:'memo'}}};
  const s=fn({}, {rows:[{kind:'乗務',day:'2026-11-29',amount:10000,rides:0}],at:'2026-11-30T00:00:00Z'},p,day,{at:'2026-11-30T00:00:00Z',items:[{date:'2026-11-20',title:'event'}]});
  assert.equal(s.calendar.length,30);assert.equal(s.calendar[2].state,'off');assert.equal(s.calendar[3].state,'work');assert.equal(s.calendar[3].event,true);assert.equal(s.calendar[19].event,true);assert.equal(s.calendar[28].state,'actual');assert.equal(s.calendar[28].sales,10000);assert.equal(s.calendar[28].missed,false);const below=fn({}, {rows:[{kind:'乗務',day:'2026-11-29',amount:10000,rides:0}],at:'2026-11-30T00:00:00Z'},p,day,null,{'2026-11-29':20000});assert.equal(below.calendar[28].missed,true);assert.match(s.eventFreshness,/開催未確認/);
@@ -272,7 +272,7 @@ test('tourism calendar selects bounded main-island events with explicit dates',(
 
 
 test('calendar widget supports fixed months and twelve rolling pages without changing action widget modes',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');const day='2026-11-30',months=Array.from({length:12},(_,i)=>k.widgetCalendarMonth('calendar+'+i,day));assert.equal(new Set(months).size,12);assert.equal(months[11],'2027-10');assert.equal(k.widgetCalendarMonth('calendar:2028-02',day),'2028-02');assert.equal(k.widgetMode('large','calendar:2026-12'),'calendar');assert.equal(k.widgetMode('medium','calendar+1'),null);assert.equal(k.widgetRoute({taxiView:'calendar',taxiMonth:'2026-12'}).month,'2026-12');assert.equal(k.widgetRoute({taxiView:'calendar',taxiMonth:'2026-13'}),null);assert.equal(k.widgetRoute({taxiView:'analysis',taxiMonth:'2026-12'}),null)});
-test('future calendar month uses that month plans and targets without current-month sales',()=>{const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetDetails');const d=fn({}, {rows:[],at:null},{days:{'2026-12-02':{off:true},'2026-12-03':{off:false}}},'2026-11-30',null,{},null,'2026-12',{'2026-12-03':42000});assert.equal(d.calendar.length,31);assert.equal(d.calendar[1].state,'off');assert.equal(d.calendar[2].target,42000);assert.equal(d.calendar[2].sales,null);assert.equal(d.calendarMonth,'2026-12')});
+test('future calendar month uses that month plans and targets without current-month sales',()=>{const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget||args.widgetAction!=null)'))+';taxiWidgetDetails');const d=fn({}, {rows:[],at:null},{days:{'2026-12-02':{off:true},'2026-12-03':{off:false}}},'2026-11-30',null,{},null,'2026-12',{'2026-12-03':42000});assert.equal(d.calendar.length,31);assert.equal(d.calendar[1].state,'off');assert.equal(d.calendar[2].target,42000);assert.equal(d.calendar[2].sales,null);assert.equal(d.calendarMonth,'2026-12')});
 
 
 test('control pace and cumulative sales input honor overnight planned cutoff and reject stale day',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');const day='2026-11-30',dep=Date.parse(day+'T17:00:00+09:00'),now=Date.parse('2026-12-01T01:00:00+09:00'),f={mode:'空車',dutyV1:{attendance:new Date(dep).toISOString(),departure:new Date(dep).toISOString()}},p=k.controlPace(f,day,25000,45000,now);assert.equal(p.left,14400000);assert.equal(p.rate,5000);assert.equal(p.remaining,20000);assert.equal(k.controlPace(f,day,35000,45000,now).rate,2500);assert.equal(k.controlPace(f,day,45000,45000,now).rate,0);assert.equal(k.controlPace(f,day,25000,45000,p.end).rate,null);assert.equal(k.controlPace({...f,dutyV1:{...f.dutyV1,return:new Date(now).toISOString()}},day,25000,45000,now).active,false);assert.equal(k.parseControlSales('２５,０００'),25000);assert.equal(k.parseControlSales('0'),0);for(const raw of ['', '-1','1.5','1000001'])assert.equal(k.parseControlSales(raw),null);assert.equal(k.controlSalesAllowed({taxiView:'updateSales',taxiDay:day},day,f,now),true);assert.equal(k.controlSalesAllowed({taxiView:'updateSales',taxiDay:'2026-11-29'},day,f,now),false)});
@@ -283,3 +283,67 @@ test('sales update alert saves cumulative input only and cancels invalid or stal
 
 
 test('tall calendar uses full-height cells and direct date and amount text without spacer compression',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');class Stack{constructor(){this.children=[]}setPadding(){}addSpacer(){}addText(text){const t={text,centerAlignText(){this.centered=true}};this.children.push(t);return t}addStack(){const t=new Stack();this.children.push(t);return t}layoutHorizontally(){}layoutVertically(){}centerAlignContent(){}}const api={ListWidget:Stack,Color:class{constructor(v){this.v=v}},Font:{semiboldSystemFont:x=>x},Size:class{constructor(width,height){Object.assign(this,{width,height})}}},flat=x=>[x,...(x.children||[]).flatMap(flat)],day='2026-11-30',calendar=Array.from({length:31},(_,i)=>({day:'2026-12-'+String(i+1).padStart(2,'0'),state:'work',event:i===25,sales:i===25?27100:null,target:37951,missed:i===25})),f={mode:'営業前'},s={calendar,calendarMonth:'2026-12',control:{active:false,goal:880250}};const c=flat(k.widget(f,day,api,'extraTall',402,s,'calendar')),a=flat(k.widget(f,day,api,'extraTall',402,s,'control'));assert.equal(c.filter(x=>x.url?.includes('taxiDate=')).length,31);assert.ok(c.filter(x=>x.url?.includes('taxiDate=')).every(x=>x.size.height>=80));assert.ok(c.some(x=>x.text==='26'&&x.centered));assert.ok(c.some(x=>x.text==='27,100'&&x.centered&&x.textColor.v==='#FF7777'));assert.ok(c.some(x=>x.text==='37,951'&&x.centered));assert.ok(c.some(x=>x.text==='◆ 実績'));assert.equal(a.filter(x=>x.url?.includes('taxiSlot=')).length,8);assert.ok(a.filter(x=>x.url?.includes('taxiSlot=')).every(x=>x.size.height>43))});
+
+
+test('native widget action retains appearance and rejects stale, changed and malformed actions',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');const day='2026-11-30',f={mode:'営業前'},id=k.nativeActionId(f,day,0);assert.equal(k.nativeActionRoute(f,day,{id}),'attendance');assert.equal(k.nativeActionRoute({...f,widgetActionRev:1},day,{id}),null);assert.equal(k.nativeActionRoute(f,'2026-12-01',{id}),null);assert.equal(k.nativeActionRoute(f,day,{id:id.replace('attendance','leave')}),null);assert.equal(k.nativeActionRoute(f,day,{id:'bad'}),null);assert.equal(k.nativeActionId(f,day,6),null);assert.equal(k.nativeActionId(f,day,7),null);class Stack{constructor(){this.children=[]}setPadding(){}addSpacer(){}addText(text){const t={text};this.children.push(t);return t}addStack(){const t=new Stack();this.children.push(t);return t}layoutHorizontally(){}layoutVertically(){}centerAlignContent(){}setAction(label,o){this.action={label,...o}}}const api={ListWidget:Stack,Color:class{},Font:{semiboldSystemFont:x=>x},Size:class{constructor(width,height){Object.assign(this,{width,height})}}},flat=x=>[x,...(x.children||[]).flatMap(flat)];for(const [family,summary,param] of [['medium',null,null],['extraTall',{control:{}},'control']]){const nodes=flat(k.widget(f,day,api,family,402,summary,param)),actions=nodes.filter(x=>x.action);assert.equal(actions.length,6);assert.ok(actions.every(x=>!x.url));assert.equal(actions.map(x=>k.nativeActionRoute(f,day,x.action)).join(','),'attendance,departure,return,leave,break,research');assert.equal(nodes.filter(x=>x.url?.includes('taxiSlot=')).length,2)}});
+
+
+test('research refreshes three JST calendar months with partial and retained caches and cross-month upcoming events',async()=>{const now=Date.parse('2026-11-30T15:01:00Z'),old={month:'2026-11',at:'2026-11-29T00:00:00Z',items:[{date:'2026-11-30',title:'既存',time:'不明'}]},map=new Map([['yos-taxi-events-v1-2026-11.json',old]]),pending=new Set(),valid=(v,m)=>!!v&&v.month===m&&Array.isArray(v.items);const deps={fm:{libraryDirectory:()=>'',joinPath:(a,b)=>b,fileExists:p=>pending.has(p)||map.has(p)},readLocal:(p,v)=>v(map.get(p))?map.get(p):null,writeLocal:(p,v)=>map.set(p,v),same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),validCalendarMonth:m=>/^(20\d\d|2100)-\d\d$/.test(m),validCalendarEvents:valid,fetchMonthlyEvents:async(m,o)=>m==='2026-11'?{value:null,error:true}:{value:{month:m,at:new Date(now).toISOString(),items:[{date:m+'-01',title:m+' 催事',time:'未確認'}],partial:m==='2027-01'},error:m==='2027-01'},sourceResult:(id,status,summary,at,pub,items)=>({id,status,summary,items}),Date:class extends Date{static now(){return now}}};const fn=vm.runInNewContext(src.slice(src.indexOf('function researchCalendarMonths('),src.indexOf('\nasync function collectResearch()'))+';({getEvents,refreshCalendarEvents,researchCalendarMonths})',deps);assert.equal(fn.researchCalendarMonths(Date.parse('2026-12-31T15:01:00Z')).join(','),'2026-12,2027-01,2027-02');const v=await fn.getEvents();assert.equal(v.calendarMonths.map(x=>x.month).join(','),'2026-11,2026-12,2027-01');assert.equal(v.calendarMonths.map(x=>x.status).join(','),'retained,saved,partial');assert.equal(v.calendarSaved,2);assert.equal(v.calendarComplete,1);assert.equal(map.get('yos-taxi-events-v1-2026-11.json'),old);assert.equal(v.items.length,1);assert.ok(v.items.some(x=>x.title==='2026-12 催事'));pending.add('yos-taxi-events-v1-2026-12.json.pending');const blocked=await fn.refreshCalendarEvents('2026-12',true);assert.ok(blocked.error&&!blocked.updated)});
+
+
+test('AION learning reader validates newest bounded evidence and does not expose extra commands',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('function validateAionLearning('),src.indexOf('\nasync function collectResearch()'))+';({validateAionLearning,parseAionLearningBlocks})');const now=Date.parse('2026-01-10T00:00:00Z'),v={schema:'yos_taxi_aion_learning_v1',revision:1,reviewedOn:'2026-01-10',validThrough:'2026-01-24',from:'2026-01-01',through:'2026-01-09',rides:10,gaps:8,long30:3,status:'hypothesis',basis:'synthetic',advice:'test',effect:'unmeasured'},b=x=>({type:'code',code:{rich_text:[{plain_text:JSON.stringify(x)}]}}),p=x=>k.parseAionLearningBlocks({results:x},now);assert.equal(p([b(v)]).revision,1);assert.equal(p([b({...v,through:'2026-01-11'}),b(v)]),null);assert.equal(p([b({...v,validThrough:'2026-02-01'})]),null);assert.equal(p([b({...v,long30:9})]),null);assert.equal(p([b({...v,reviewedOn:'2026-01-11'})]),null);assert.equal(p([b({...v,status:'execute'})]),null);assert.equal(Object.hasOwn(p([b({...v,command:'unsafe'})]),'command'),false);assert.equal(p([]),null);assert.equal(p([b({...v,revision:2}),b(v)]).revision,2)});
+
+
+test('confirmed Nov 30 widget target stays separate from monthly shortfall',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const begin=html.indexOf('const taxiHolidays='),end=html.indexOf('let calendarMonth=',begin);
+ assert.ok(begin>=0&&end>begin);
+ const allocate=vm.runInNewContext(html.slice(begin,end)+';taxiMonthlyTargets');
+ const day='2026-11-30',rows=[{day:'2026-11-28',amount:119750}];
+ const plan={days:{[day]:{off:false,target:null}}};
+ const a=allocate('2026-11',day,plan,rows,null);
+ assert.equal(a.remaining,880250);
+ assert.equal(a.targets[day],28000,'day target must not be monthly shortfall');
+ assert.equal(a.shortfall,852250,'monthly shortfall remains separately visible');
+ assert.equal(allocate('2026-11',day,{days:{[day]:{off:false,target:32000}}},rows,null).targets[day],32000,'explicit calendar target wins');
+ assert.equal(allocate('2026-11',day,plan,rows,35000).targets[day],35000,'user entry wins');
+ assert.equal(allocate('2026-11',day,{days:{[day]:{off:true,target:null}}},rows,null).targets[day],0,'off day is not overwritten');
+});
+
+test('control widget handles Nov 30 18:00 to Dec 1 06:00 and predeparture reference',()=>{
+ const start=src.indexOf(' function controlPace('),end=src.indexOf(' function parseControlSales(',start);
+ assert.ok(start>=0&&end>start);
+ const pace=vm.runInNewContext(src.slice(start,end)+';controlPace');
+ const now=Date.parse('2026-11-30T18:25:00+09:00');
+ const p=pace({mode:'営業前'},'2026-11-30',null,28000,now);
+ assert.equal(p.pending,true);
+ assert.equal(p.end,Date.parse('2026-12-01T05:30:00+09:00'));
+ assert.equal(p.left,665*60000);
+ assert.equal(p.remaining,28000);
+ assert.equal(p.rate,2527);
+ assert.equal(p.sales,null,'unrecorded sales remain unknown');
+ assert.equal(p.plannedBreak,null,'rest must not be guessed');
+ const duty={mode:'空車',dutyV1:{attendance:'2026-11-30T18:00:00+09:00',departure:'2026-11-30T19:00:00+09:00'}};
+ const after=Date.parse('2026-11-30T20:00:00+09:00');
+ assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1895);
+ assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2118);
+ assert.equal(pace({...duty,mode:'休憩中'},'2026-11-30',10000,28000,after).state,'休憩中','existing break-state label remains');
+ assert.equal(pace({mode:'営業前'},'2026-11-29',null,28000,now).left,null,'no invented plan on other dates');
+ assert.equal(pace({mode:'終了',dutyV1:{return:'2026-11-30T23:00:00+09:00'}},'2026-11-30',10000,28000,now).state,'営業終了');
+});
+
+test('control widget keeps native eight operations and separates month data in UI',()=>{
+ const kit=src.slice(src.indexOf('function taxiKit('),src.indexOf('function validField('));
+ assert.match(kit,/const actions=\["attendance","departure","return","leave","break","research","photo","management"\]/);
+ assert.match(kit,/icons=\["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"\]/);
+ assert.match(kit,/月間不足 .*日商とは別/);
+ assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
+ assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,label\(act\)/);
+});
+
+test('custom shift return buffer preserves overnight and same-day schedules',()=>{const pace=vm.runInNewContext(src.slice(src.indexOf(' function controlPace('),src.indexOf(' function parseControlSales('))+';controlPace');const day='2026-12-02',now=Date.parse(day+'T19:00:00+09:00');const p=pace({},day,0,28000,now,{shiftStart:'19:00',shiftEnd:'07:00'});assert.equal(p.end,Date.parse('2026-12-03T06:30:00+09:00'));assert.equal(p.rate,2435);const q=pace({},day,0,28000,Date.parse(day+'T08:00:00+09:00'),{shiftStart:'08:00',shiftEnd:'17:00'});assert.equal(q.left,510*60000);assert.equal(pace({},day,0,28000,now,{off:true,shiftStart:'19:00',shiftEnd:'07:00'}).pending,false)});
+
+test('analysis diagnosis preserves uncertainty and missing data',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiAnalysisDiagnosis('),html.indexOf('function render(){'))+';taxiAnalysisDiagnosis',{yen:v=>'¥'+v,pct:v=>(v*100).toFixed(1)+'%'});assert.match(fn({days:[]})[0],/未取得/);const result=fn({days:[{}],hourly:2489,dutyMinutes:2124,kmRate:.512,timeRate:.408,gaps:57,gap30:10,channels:{GO:{amount:67700}},total:119750}).join(' ');assert.match(result,/17\.5%/);assert.match(result,/56\.5%/);assert.match(result,/純空車時間ではありません/);assert.match(result,/優劣を断定しません/)});
+test('report offers sales and photo without replacing confirmed report',()=>{const n=src.slice(src.indexOf('async function updateWidgetSales('),src.indexOf('async function runNativeWidgetAction('));assert.match(n,/setNumberPadKeyboard/);assert.match(n,/写真を撮る/);assert.match(n,/写真を選ぶ/);assert.match(n,/ShareSheet\.present/);assert.match(n,/commitTaxi\(\{\.\.\.field,localSales:value/)});
+
+test('matched evidence metrics align denominators across midnight and exclude training',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]),core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);const fn=vm.runInNewContext(core+'\n'+html.slice(html.indexOf('function taxiEvidenceMetrics('),html.indexOf('function taxiAnalysisDiagnosis('))+';taxiEvidenceMetrics');const day={day:'2026-11-30',start:'23:00',end:'02:00',matched:true,actual:30,duty:180,amount:3000};const rides=[{day:day.day,number:1,pickup:'23:10',dropoff:'23:30',dropoffArea:'A',amount:1000},{day:day.day,number:2,pickup:'00:10',dropoff:'00:20',amount:2000}];const e=fn({days:[day],rides});assert.equal(e.rideRate,2/3);assert.equal(e.intervalAverage,40);assert.equal(e.long30,1);assert.equal(e.areaCount,1);assert.equal(e.hours[0].minutes,60);assert.equal(e.hours[0].sales,2000);assert.equal(fn({days:[day],rides:[{...rides[0],quality:'研修同乗'},rides[1]]}).days,0);assert.equal(fn({days:[day],rides:[rides[0],{...rides[1],number:3}]}).intervals,0);assert.equal(fn({days:[],rides:[]}).rideRate,null)});

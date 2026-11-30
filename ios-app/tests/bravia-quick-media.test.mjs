@@ -385,3 +385,34 @@ test('XL native tiles keep separate navigation targets and enlarge the actual re
   if(page==='home'){assert.ok(links.some(x=>x.url.endsWith('widgetAction=scene-sleep')));for(const p of ['tv','devices','settings'])assert.ok(links.some(x=>x.url.endsWith('widgetPage='+p)))}
  }
 });
+
+test('floor setup read-only probe saves only verified result and reports sanitized errors',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
+ async function run(mode){
+  let host='192.168.1.9',writes=[],commands=[],alerts=[],expire,resolveRead;
+  const Keychain={contains:()=>!!host,get:()=>host,set:(k,v)=>{writes.push(v);host=v}};
+  class Alert{constructor(){alerts.push(this)}addTextField(){}addAction(){}addCancelAction(){}async presentAlert(){return 0}textFieldValue(){return '192.168.1.8'}}
+  const Timer={schedule(ms,repeat,fn){assert.equal(ms,35000);assert.equal(repeat,false);expire=fn;return {invalidate(){}}}};
+  const importModule=()=>({clientForHost:async(h,phase)=>{assert.equal(h,'192.168.1.8');phase('handshake1',401);return {query:async(q,retry)=>{commands.push([q.method,retry]);if(mode==='fail')throw Error('secret-token');if(mode==='timeout')return new Promise(r=>resolveRead=r);return {result:{device_on:false}}}}}});
+  const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed','Alert',part+';return {configureFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false,Alert);
+  const pending=api.configureFloor();
+  if(mode==='timeout'){for(let i=0;i<10&&!resolveRead;i++)await Promise.resolve();assert.ok(resolveRead);expire()}
+  if(mode==='ok'){assert.equal((await pending).floor.on,false);assert.deepEqual(writes,['192.168.1.8']);assert.equal(host,'192.168.1.8')}
+  else{await assert.rejects(pending,e=>/KLAP接続開始.*HTTP 401/.test(e.message)&&!e.message.includes('secret-token'));assert.equal(alerts[1].title,'フロアランプ接続失敗');assert.equal(host,'192.168.1.9');assert.equal(writes.length,0)}
+  if(mode==='timeout'){resolveRead({result:{device_on:true}});for(let i=0;i<10;i++)await Promise.resolve();assert.equal(writes.length,0)}
+  assert.deepEqual(commands,[['get_device_info',false]]);
+ }
+ for(const mode of ['ok','fail','timeout'])await run(mode);
+});
+test('direct Tapo bulb setup requires account but not H110 address and emits only phase labels',async()=>{
+ const core=fs.readFileSync(new URL('../scriptable/remote-widgets/YOS Tapo H110 Core.js',import.meta.url),'utf8');
+ const module={exports:{}},values={'yos.tapo.h110.user':'mock-user','yos.tapo.h110.pass':'mock-pass'};
+ const Keychain={contains:k=>Object.hasOwn(values,k),get:k=>values[k]};
+ class WebView{async loadURL(){}async evaluateJavaScript(){return 'true'}}
+ new Function('module','Keychain','Data','WebView','Request',core)(module,Keychain,{},WebView,class{});
+ const phases=[];const client=await module.exports.clientForHost('192.168.1.8',(name,status)=>phases.push([name,status]));
+ assert.equal(client.host,'192.168.1.8');assert.deepEqual(phases,[['credentials',null],['crypto',null]]);
+ await assert.rejects(module.exports.client(),/H110 Setup/);
+ await assert.rejects(module.exports.clientForHost('999.1.1.1'),/IPアドレス不正/);
+ delete values['yos.tapo.h110.pass'];await assert.rejects(module.exports.clientForHost('192.168.1.8'),/認証情報未設定/);
+});
