@@ -53,6 +53,7 @@ function pageHTML(packet){
  /* Shared AION visual refinement. */
  header{padding:6px 16px;gap:8px;flex-wrap:nowrap}header strong{font-size:17px;letter-spacing:.15em;line-height:1.2}header strong small{display:block;font-size:10px;letter-spacing:.02em;font-weight:400;margin-top:3px}#settings{font-size:13px;color:var(--muted);border:0;background:transparent;padding:0 8px}#settingsPanel{flex:none;padding:4px 16px 8px;border-bottom:1px solid var(--line);display:flex;gap:4px;flex-wrap:wrap}#settingsPanel button{font-size:13px;flex:1}main{padding:18px 18px 16px}h1{font-size:1.4em;font-weight:700;line-height:1.32;letter-spacing:.005em;margin:5px 0 10px}.eyebrow{font-size:11px;font-weight:650;letter-spacing:.12em;color:var(--accent)}.summary{border-left:0;padding:0;line-height:var(--lh);margin:0 0 6px;font-size:1.08em}#viewToggle{border:0;background:transparent;padding:0;margin:0;color:var(--accent);font-size:13px}#sourceBox{margin:0}#sourceBox summary{font-size:13px;padding:11px 0}section{margin-top:12px;padding-top:10px}section h2{font-size:14px;color:var(--muted);font-weight:650;letter-spacing:.03em;margin:0 0 6px}#choices{border-top:1px solid var(--line);margin-bottom:10px}#choices button{display:flex;align-items:center;gap:10px;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0;padding:10px 2px;line-height:1.35}#choices button::before{content:'';flex:0 0 17px;width:17px;height:17px;border:1.5px solid var(--muted);border-radius:50%;box-sizing:border-box}#choices button[aria-pressed="true"]{box-shadow:none;color:var(--accent);font-weight:650}#choices button[aria-pressed="true"]::before{border:5px solid var(--accent)}#followLabel{font-size:13px;color:var(--muted)}textarea{display:block;margin:4px 0 6px;min-height:64px;border-radius:12px;padding:10px 12px}.row{gap:4px}.row button{font-size:13px;border:0;background:transparent;color:var(--accent);padding:6px 8px}.row button[aria-pressed="true"]{border:1px solid var(--accent);border-radius:8px}.note{font-size:12px}.confirmbar{padding:7px 16px calc(8px + env(safe-area-inset-bottom));}#status{font-size:12px;line-height:1.4;margin:0 auto 5px;max-width:760px;min-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.footerRow{display:flex;gap:8px;max-width:760px;margin:auto}#jump{font-size:13px;flex:0 0 84px;color:var(--accent);background:transparent}#send{flex:1;min-width:0;font-size:16px;border:0;border-radius:12px;letter-spacing:.05em}#send:active,#jump:active{opacity:.8}button:active{opacity:.8}@media(max-height:340px){header{padding:0 12px}main{padding:8px 12px}.confirmbar{padding:3px 12px}#status{-webkit-line-clamp:1}}
  .callbackUI #follow{flex:1;min-width:0;width:auto;min-height:44px;max-height:112px;margin:0;resize:none;font-size:16px;padding:10px 12px}.callbackUI .footerRow{align-items:flex-end}.callbackUI #send{flex:0 0 64px;width:64px;margin:0;min-height:44px}.callbackUI #jump{flex:0 0 60px;font-size:12px}.callbackUI .confirmbar>.row{max-width:760px;margin:auto;justify-content:flex-end}.callbackUI .confirmbar>.row button{min-height:32px}.callbackUI #status{min-height:0;margin-bottom:3px}.callbackUI #followLabel{display:none}
+ .callbackUI #jump,.callbackUI #actions{display:none}.callbackUI #send{flex:0 0 44px;width:44px;height:44px;border-radius:50%;font-size:23px;letter-spacing:0}.callbackUI .footerRow{gap:8px;padding:4px 6px;align-items:flex-end;border:1px solid var(--line);border-radius:24px;background:var(--panel)}.callbackUI #follow{border:0;background:transparent;min-height:44px;outline-offset:-2px;max-height:112px}.callbackUI #status:empty{display:none}.callbackUI .confirmbar{padding-top:8px}.callbackUI header{position:relative}.callbackUI .chatMenu{margin:0;position:relative;flex:none}.callbackUI .chatMenu summary{list-style:none;padding:0 8px;font-size:22px;line-height:44px;text-align:center;min-width:44px}.callbackUI .chatMenu summary::-webkit-details-marker{display:none}.callbackUI .chatMenu .row{position:absolute;right:0;top:100%;z-index:9;width:156px;flex-direction:column;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px #0002}.callbackUI .chatMenu .row button{text-align:left;min-height:44px}.callbackUI .chatHistory{white-space:pre-wrap;overflow-wrap:anywhere}.callbackUI .chatUser{margin:10px 0 14px auto;max-width:88%;width:fit-content;border-radius:18px 18px 4px 18px;background:var(--panel);padding:10px 14px}.callbackUI .chatAssistant{margin:10px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}.callbackUI .chatHistoryNote{color:var(--muted);font-size:12px}.callbackUI #send:disabled{opacity:.48}.callbackUI #send.terminalSend{flex:1;width:auto;border-radius:20px;font-size:16px}
  </style></head><body><header><strong>AION <small>OUTPUT · v4</small></strong><button id="settings" type="button" aria-expanded="false" aria-controls="settingsPanel">表示設定</button></header><div id="settingsPanel" hidden><button id="density" aria-label="行間切替">行間</button><button id="minus" aria-label="文字を小さく">A−</button><button id="plus" aria-label="文字を大きく">A＋</button><button id="theme" aria-label="配色切替">配色</button></div><main id="scroll"><div id="demoNote" hidden>表示テスト：GPTやNotionには接続しません。</div><p class="eyebrow" id="mode"></p><h1 id="title"></h1><div id="summary" class="summary" hidden></div><button id="viewToggle" type="button" hidden>全文を表示</button><article id="answer"></article><details id="sourceBox" hidden><summary>参考情報・出典</summary><div id="sources"></div></details><section id="actions"><h2>次の操作</h2><div id="choices"></div><label id="followLabel" for="follow">追加質問・自由入力</label><textarea id="follow" maxlength="4000" placeholder="続きを入力"></textarea><div class="row"><button id="standard">標準対話へ</button><button id="save">保存を依頼</button><button id="finish">終了</button></div><p class="note">保存・実行は次の処理で確認します。</p></section></main><footer class="confirmbar"><p id="status" role="status" class="note">選択または入力して確定してください。</p><div class="footerRow"><button id="jump" type="button">操作へ ↓</button><button id="send" type="button">確定</button></div></footer><script>
  const packet=${data};const $=id=>document.getElementById(id);let size=16,theme=0,pending=null,spacious=false;window.aionResult=null;
  const answer=$("answer"),meta=packet.display||{mode:"read",title:"回答",summary:"",sources:[]};
@@ -88,34 +89,59 @@ function pageHTML(packet){
  $("minus").onclick=()=>change(-1);$("plus").onclick=()=>change(1);
  $("theme").onclick=()=>{theme=(theme+1)%3;document.documentElement.dataset.theme=["","dark","light"][theme]};
  const controls=[];let delivered=false;
+ let menu=null;
+ function liveSubmit(event){
+  if(delivered)return;
+  window.aionResult={confirmed:true,...event};delivered=true;
+  $("send").disabled=true;$("follow").disabled=true;for(const c of controls)c.disabled=true;
+  if(menu)menu.open=false;
+  $("send").textContent="…";$("status").textContent=event.action==="text"?"送信中…":"終了処理中…";
+  try{if(typeof window.aionDeliver==="function")window.aionDeliver()}catch(_){}
+  if(typeof window.setTimeout==="function")window.setTimeout(()=>{if(delivered)$("status").textContent="自動で戻らない場合は左上の×で戻ってください。";},1800);
+ }
  if(packet.liveCallback===true){
   document.body.classList.add("callbackUI");
-  const footer=$("send").closest("footer"), row=$("send").parentElement;
-  row.insertBefore($("follow"),$("send"));$("follow").placeholder="追加質問・自由入力";$("follow").rows=1;
-  $("jump").hidden=!packet.choices.length;
-  footer.insertBefore($("actions").querySelector(".row"),$("status"));
-  $("send").textContent="送信";$("status").textContent="";
+  const row=$("send").parentElement,follow=$("follow"),send=$("send");
+  row.insertBefore(follow,send);follow.placeholder="追加質問する";follow.rows=1;
+  follow.setAttribute("aria-label","追加質問");send.setAttribute("aria-label","送信");
+  $("jump").hidden=true;send.textContent="↑";send.disabled=true;$("status").textContent="";
+  menu=document.createElement("details");menu.className="chatMenu";
+  const summary=document.createElement("summary");summary.textContent="⋯";summary.setAttribute("aria-label","その他の操作");menu.appendChild(summary);
+  menu.appendChild($("actions").querySelector(".row"));document.querySelector("header").appendChild(menu);
+  const history=document.createElement("div");history.className="chatHistory";
+  const thread=packet.thread||{messages:[],note:""};
+  let latest=null;
+  for(const item of thread.messages||[]){const el=document.createElement("div");el.className=item.role==="user"?"chatUser":"chatAssistant";el.textContent=item.text;history.appendChild(el);latest=el;}
+  if(thread.note){const n=document.createElement("p");n.className="chatHistoryNote";n.textContent=thread.note;history.appendChild(n);}
+  $("scroll").insertBefore(history,$("mode"));
+  if(packet.terminal===true){follow.hidden=true;send.textContent="終了";send.disabled=false;send.setAttribute("aria-label","終了");send.className="terminalSend";$("status").textContent="この会話の追加質問上限に到達しました。";}
+  if(latest&&typeof window.requestAnimationFrame==="function")window.requestAnimationFrame(()=>latest.scrollIntoView?.({block:"start"}));
  }
  function choose(event,label,button){if(delivered)return;pending={event,label};window.aionResult=null;for(const c of controls){if(c.setAttribute)c.setAttribute("aria-pressed",c===button?"true":"false")} $("send").textContent=packet.liveCallback?"送信":"確定";$("status").textContent=label+"（未確定）";if($("status").setAttribute)$("status").setAttribute("title",label);}
  packet.choices.forEach((choice,index)=>{const button=document.createElement("button");button.type="button";button.textContent=choice;controls.push(button);button.onclick=()=>choose({action:"choice",index},"選択 "+(index+1)+"："+choice,button);$("choices").appendChild(button)});
- $("follow").oninput=()=>{const text=$("follow").value;choose(text.trim()?{action:"text",text}:null,text.trim()?"追加質問":"入力なし",null)};
+ $("follow").oninput=()=>{const text=$("follow").value;
+  if(packet.liveCallback===true){if(delivered)return;const follow=$("follow");if(follow.style){follow.style.height="auto";if(Number.isFinite(follow.scrollHeight))follow.style.height=Math.min(112,Math.max(44,follow.scrollHeight))+"px"}$("send").disabled=!text.trim()||text.length>4000;$("status").textContent="";return}
+  choose(text.trim()?{action:"text",text}:null,text.trim()?"追加質問":"入力なし",null)};
  $("send").onclick=()=>{
   if(delivered)return;
+  if(packet.liveCallback===true){if(packet.terminal===true){liveSubmit({action:"finish"});return}const text=$("follow").value.trim();if(!text||text.length>4000||encodeURIComponent(text).length>12000){$("status").textContent="入力を確認してください。";return}liveSubmit({action:"text",text});return;}
   if(!pending?.event){window.aionResult=null;$("status").textContent="選択または入力してください。";return}
   const event=pending.event;
   if(event.action==="text"&&(!event.text.trim()||event.text.length>4000)){window.aionResult=null;$("status").textContent="入力内容を確認してください。";return}
   window.aionResult={confirmed:true,...event};
-  if(packet.liveCallback===true){
-   delivered=true;$("send").disabled=true;$("follow").disabled=true;for(const c of controls)c.disabled=true;
-   $("send").textContent="送信済";$("status").textContent="送信受付。自動で戻らない場合は左上の×で戻ってください。";
-   if(typeof window.aionDeliver==="function")window.aionDeliver();
-   return;
-  }
   $("send").textContent="確定済み";$("status").textContent=(packet.demo?"テスト成功：":"確定済み：")+pending.label+"。画面の完了／閉じるで戻ります。";
  };
  for(const [id,action,label] of [["standard","standard","標準対話"],["save","save","保存依頼"],["finish","finish","終了"]]){
   const button=$(id);controls.push(button);if(id==="save")button.hidden=!packet.canSave;
-  button.onclick=()=>{if(id!=="save"||packet.canSave)choose({action},label,button)};
+  button.onclick=()=>{
+   if(id==="save"&&!packet.canSave)return;
+   if(packet.liveCallback===true){
+    if(delivered)return;
+    if($("follow").value.trim()){if(menu)menu.open=false;$("status").textContent="入力中の質問を送信するか消去してください。";return}
+    liveSubmit({action});return;
+   }
+   choose({action},label,button)
+  };
  }
  </script></body></html>`;
 }
@@ -257,13 +283,48 @@ async function diagnosticEntry(input,runsInApp,WebView,fm,clock,nonce){
 }
 
 
+function aionDisplayThread(raw,answer){
+ if(raw===undefined)return {messages:[],note:""};
+ try{
+  if(typeof raw!=="string"||encodeURIComponent(raw).length+encodeURIComponent(answer).length>16000)return {messages:[],note:"会話履歴は長さの上限により表示できません。"};
+  const a=JSON.parse(raw);
+  if(!Array.isArray(a)||a.length<1||a.length>13||a.length%2!==1||a.some((x,i)=>!x||x.role!==(i%2?"assistant":"user")||typeof x.text!=="string"||!x.text.trim()||x.text.length>120000))return {messages:[],note:"会話履歴を確認できませんでした。"};
+  return {messages:a.map(({role,text})=>({role,text})),note:""};
+ }catch(_){return {messages:[],note:"会話履歴を確認できませんでした。"}}
+}
+
+function aionThreadFromQuery(query){
+ const omitted=()=>({messages:[],note:"長さの上限により過去の会話は表示できません。最新回答は保持しています。"});
+ const invalid=()=>({messages:[],note:"会話履歴を確認できませんでした。"});
+ if(query.thread==="omitted")return omitted();
+ if(query.thread!=="numbered_v1")return aionDisplayThread(query.thread,query.answer);
+ try{
+  const keys=Object.keys(query).filter(k=>/^[ua][0-9]+$/.test(k));
+  if(keys.some(k=>! /^(u[1-7]|a[1-6])$/.test(k)))return invalid();
+  const messages=[];let stopped=false;
+  for(let i=1;i<=7;i++){
+   const u=query["u"+i],a=query["a"+i];
+   if(u===undefined){if(a!==undefined)return invalid();stopped=true;continue}
+   if(stopped||typeof u!=="string"||!u.trim()||u.length>120000)return invalid();
+   messages.push({role:"user",text:u});
+   if(a===undefined){stopped=true;continue}
+   if(i===7||typeof a!=="string"||!a.trim()||a.length>120000)return invalid();
+   messages.push({role:"assistant",text:a});
+  }
+  if(!messages.length||messages.length%2!==1||keys.length!==messages.length)return invalid();
+  const size=keys.reduce((n,k)=>n+k.length+2+encodeURIComponent(query[k]).length,encodeURIComponent(query.answer).length);
+  if(size>16000)return omitted();
+  return {messages,note:""};
+ }catch(_){return invalid()}
+}
+
 async function aionLiveMain(input,WebView){
  const packet=parseOutput(input);
  const held=reason=>({status:"held",action:"standard",reason,answer:packet.ok?packet.answer:""});
  if(!packet.ok)return held(packet.reason);
  try{
   const view=new WebView();
-  await view.loadHTML(pageHTML({...packet,display:displayMeta(input),demo:false,liveCallback:true}));
+  await view.loadHTML(pageHTML({...packet,display:displayMeta(input),demo:false,liveCallback:true,thread:input?.thread||{messages:[],note:""},terminal:input?.terminal===true}));
   const bridge="window.aionDeliver=function(){const value=window.aionResult;if(value&&value.confirmed===true){window.aionDeliver=null;completion(JSON.stringify(value));}};if(window.aionResult)window.aionDeliver();";
   const sent=Promise.resolve().then(()=>view.evaluateJavaScript(bridge,true)).then(value=>({kind:"sent",value}),()=>({kind:"unavailable"}));
   const closed=Promise.resolve().then(()=>view.present(true)).then(()=>({kind:"closed"}));
@@ -290,9 +351,9 @@ async function aionCallback(query,runsInApp,WebView,open){
   if(query.mode==="aion_callback_probe_v1"){
    if(query.answer===undefined)result={status:"ok",action:"probe_pass"};
   }else if(typeof query.answer==="string"&&query.answer.trim()&&encodeURIComponent(query.answer).length<=16000){
-   const packet={answer:query.answer,canSave:false};
+   const packet={answer:query.answer,canSave:false,thread:aionThreadFromQuery(query),terminal:query.terminal==="1"};
    const v=await aionLiveMain(packet,WebView);
-   if(v?.status==="ok"&&v.action==="follow_up"&&v.inputKind==="text"&&typeof v.followUp==="string"&&v.followUp.trim()&&v.followUp.length<=4000&&encodeURIComponent(v.followUp).length<=12000)
+   if(query.terminal!=="1"&&v?.status==="ok"&&v.action==="follow_up"&&v.inputKind==="text"&&typeof v.followUp==="string"&&v.followUp.trim()&&v.followUp.length<=4000&&encodeURIComponent(v.followUp).length<=12000)
     result={status:"ok",action:"follow_up",inputKind:"text",followUp:v.followUp};
    else if(v?.status==="ok"&&v.action==="finish")result={status:"ok",action:"finish"};
    else result=held("native_fallback");
