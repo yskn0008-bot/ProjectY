@@ -262,6 +262,13 @@
       "path": "ios-app/scriptable/widget05/YOS JOURNAL Widget.js",
       "commit": "f366f883865748a8c496f2584556ef197d337d2e",
       "sha256": "4cedc130e81320b99e2aea78f179bbbd6235eca25cd10804d72b5c3b1caf4901"
+    },
+    {
+      "id": "money-widget",
+      "name": "YOS Widget money",
+      "path": "ios-app/scriptable/YOS Widget money.js",
+      "commit": "6b9f52f857419ade3d0ffc812da00da7524b2e37",
+      "sha256": "1d5626eb029184e896626473fde1cb568973c42ebd1a7a3f560d77c183c4d57b"
     }
   ]
 }
