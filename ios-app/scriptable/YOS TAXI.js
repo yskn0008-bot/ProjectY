@@ -221,7 +221,7 @@ function taxiKit(taxiDuty){
   const amount=Number.isFinite(sales)&&sales>=0?sales:null,target=Number.isFinite(goal)&&goal>0?goal:null;
   const remaining=target!==null&&(amount!==null||pending)?Math.max(0,target-(amount??0)):null;
   const rate=remaining===0?0:remaining!==null&&effectiveLeft>0?Math.ceil(remaining*3600000/effectiveLeft):null;
-  return {active,end,left,effectiveLeft,plannedBreak,pending,sales:amount,goal:target,remaining,rate,progress:amount!==null&&target!==null?amount/target*100:null,at:now,state:d?.return||d?.leave?"営業終了":pending?(left===0?"予定時間経過・出庫確認":"営業前・出庫待ち"):left===0?"予定終了・帰庫確認":"営業中"};
+  return {active,end,left,effectiveLeft,plannedBreak,pending,sales:amount,goal:target,remaining,rate,progress:amount!==null&&target!==null?amount/target*100:null,at:now,state:d?.return||d?.leave?"営業終了":pending?(left===0?"予定時間経過・出庫確認":"営業前・出庫待ち"):left===0?"予定終了・帰庫確認":f?.mode==="休憩中"?"休憩中":"営業中"};
  }
  function parseControlSales(raw){const v=typeof raw==="string"?raw.trim().replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)):"";if(!/^(?:\d{1,7}|\d{1,3}(?:,\d{3}){1,2})$/.test(v))return null;const n=Number(v.replace(/,/g,""));return Number.isSafeInteger(n)&&n>=0&&n<=1000000?n:null}
  function controlSalesAllowed(q,day,f,now=Date.now()){return !!(q&&q.taxiView==="updateSales"&&q.taxiSlot===undefined&&q.taxiDay===day&&controlPace(f,day,null,null,now).active)}
