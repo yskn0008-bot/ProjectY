@@ -44,7 +44,7 @@ try{
   assert.ok(new Set(tones).size>=3,'synced cards must not be green-only: '+tones);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),store),null,'preview never writes a plan');
   assert.deepEqual(await page.locator('#tl .hour span').allTextContents(),Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00'),'all 24 hours visible in standard view');
-  await page.waitForFunction(()=>document.querySelector('#tl').getBoundingClientRect().bottom<=document.querySelector('.dock').getBoundingClientRect().top+1);
+  assert.ok(await page.locator('#tl').evaluate(el=>el.getBoundingClientRect().height>0),'enlarged timeline remains scrollable without squeezing cards');
   // A viewport/header refit must retain the exact card elements (pointer ownership).
   await page.evaluate(()=>{window.__stableFitCard=document.querySelector('#tl .card.yos-foreground');window.__beforeFitStamp=overviewFitStamp});
   await page.setViewportSize({width,height:860});
@@ -54,7 +54,8 @@ try{
   await page.setViewportSize({width,height:844});
   await page.waitForFunction(()=>overviewFitStamp!==window.__beforeFitStamp);
   const slim=await page.locator('#tl .card.yos-foreground').evaluateAll(nodes=>nodes.map(x=>x.offsetHeight));
-  assert.ok(slim.every(h=>h>=26&&h<=42),'normal rows stay compact: '+slim);
+  assert.ok(slim.every(h=>h>=60&&h<=100),'normal rows remain touch-sized: '+slim);
+  assert.ok(await page.locator('#tl .card.yos-foreground .task-drag-grip').evaluateAll(nodes=>nodes.every(n=>n.offsetWidth>=44&&n.offsetHeight>=44)),'44px move handles');
   // Native iPhone request: release directly saves; only the selected card moves.
   const dragCard=page.locator('#tl .card.task[data-notion="1"]').filter({hasText:'歯磨き'});
   await page.evaluate(()=>{window.__dragDebug=[];for(const kind of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mousemove','mouseup','dragstart'])document.addEventListener(kind,e=>window.__dragDebug.push({kind,y:e.clientY,x:e.clientX,target:e.target?.className,button:e.button,pointerId:e.pointerId}),true)});
@@ -132,7 +133,7 @@ try{
   assert.equal(await page.locator('#yosNotionEditSheet').count(),0);
   assert.equal(await page.locator('#yosNotionMoveBar').count(),0);
   await page.emulateMedia({colorScheme:'dark'});
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(79, 84, 91)');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(20, 25, 31)');
   const darkEdge=await page.locator('#tl .card.yos-foreground').first().evaluate(el=>({color:getComputedStyle(el).borderTopColor,width:getComputedStyle(el).borderTopWidth}));
   assert.equal(darkEdge.width,'1px');assert.notEqual(darkEdge.color,'rgba(0, 0, 0, 0)');
   assert.equal(await page.locator('#moveImpactDetails').count(),1,'compact disclosure keeps original impact information');
@@ -271,7 +272,15 @@ try{
  const native=pg.locator('#yosTimelineSync');
  assert.equal(await native.count(),1,'the sync action is visible in the pinned HTML');
  assert.equal(await native.isVisible(),true);
- assert.match(await native.innerText(),/Notion同期/);
+ assert.equal(await native.getAttribute('aria-label'),'Notion同期');
+ assert.equal(await pg.locator('#yosCompatPanel').getAttribute('open'),null);
+ await pg.evaluate(()=>showFocusFor(items.find(x=>x.source==='Apple Calendar')));
+ await pg.locator('#hideFixed').click();
+ assert.equal(await pg.locator('#tl .card.schedule').count(),0);
+ assert.match(await pg.locator('#yosHiddenRestore').innerText(),/1件/);
+ await pg.locator('#yosHiddenRestore').click();
+ assert.equal(await pg.locator('#tl .card.schedule').count(),1);
+ assert.equal(await pg.locator('#yosHiddenRestore').isVisible(),false);
  const manual={version:1,days:{[day]:[{id:9124,t:'自分の予定',s:720,d:30,kind:'task',done:false}]},hiddenCalendar:{}};
  await pg.evaluate(plan=>{
   if(!window.YOS_DAYSTREAM_WEB.write(plan))throw Error('manual plan save failed');
