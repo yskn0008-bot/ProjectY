@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T23:22:42+09:00",
+  "updated_at": "2026-11-30T23:39:18+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -21,16 +21,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1014",
       "updated_at": "2026-11-30T08:27:14Z"
-    },
-    {
-      "id": "github-pr-981",
-      "title": "PR #981 Restore AION OUTPUT v4.1 and its verified installer pin",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
-      "updated_at": "2026-11-25T16:42:29Z"
     },
     {
       "id": "github-pr-1001",
@@ -101,6 +91,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1019",
       "updated_at": "2026-11-30T09:43:02Z"
+    },
+    {
+      "id": "github-pr-1026",
+      "title": "PR #1026 YOS JOURNAL Widget｜実機成功版の写真連携",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1026",
+      "updated_at": "2026-11-30T14:38:41Z"
     },
     {
       "id": "github-pr-999",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T23:22:42+09:00",
+      "last_update": "2026-11-30T23:39:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 90件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T23:22:42+09:00",
+      "last_update": "2026-11-30T23:39:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T23:22:42+09:00",
+      "last_update": "2026-11-30T23:39:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "f701d65dd9112f7e3736ca58f683436f9f0b0e5f4720d8c9c069cae83c189e9e"
+  "github_snapshot_hash": "ef5fe3e756236edaa0d2d9977094139b33c3a99d737c3c907d1831c19dcc4b01"
 }
