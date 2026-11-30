@@ -7,12 +7,13 @@
 // This temporary Scriptable helper is not a second permanent installer.
 const REPAIR_TWO=typeof args!=='undefined'&&args.queryParameters?.repair==='installer-2';
 const OFFICIAL_NAME=REPAIR_TWO?'YOS Common Installer 2':'YOS Common Installer';
-const PIN=REPAIR_TWO?'02a9e6a2976cc8179b83a00bdb27a28dcaf5bfd9':'06275de4ac4604ec6aa8447d4317e9fccda1773e';
-const EXPECTED=REPAIR_TWO?'7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7':'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9';
+const PIN=REPAIR_TWO?'02a9e6a2976cc8179b83a00bdb27a28dcaf5bfd9':'18c1d312e558c93b37dc9a846356b6b243b2f58f';
+const EXPECTED=REPAIR_TWO?'7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7':'0af0363c341fa315b128ece75a9a9a052bd3da5a6e35eb4a323d7d78744f1ea2';
 const OLD_TRUSTED=new Set(REPAIR_TWO?[
  '8569eebead7a91788e74ad32dcdd3796e28a0b489833ec0f78e18306cb2f8812',
  'c113d032e377be85acb8767672a67ebd5c473e66fa0b3b0ee34d90dc6681c301'
 ]:[
+ '3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9',
  'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863',
  // Previous installed official release.
  '1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4',
