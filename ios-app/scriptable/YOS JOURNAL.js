@@ -561,12 +561,55 @@ function storage(){
  const fm=FileManager.local(),dir=fm.joinPath(fm.documentsDirectory(),'YOS-JOURNAL');
  if(!fm.fileExists(dir))fm.createDirectory(dir,true);
  const path=(id,stage)=>fm.joinPath(dir,'production-'+id+'-'+stage+'.json');
+ // Keep the legacy primary filename. A verified immutable recovery copy
+ // precedes any new primary write. Never replace an existing stage or retry
+ // an ambiguous write. This is single-workflow recovery, not an OS lock.
+ const envelope=raw=>JSON.stringify({schema:1,digest:productionReflection.digest(raw),raw});
+ function valid(raw){
+  if(typeof raw!=='string')return false;
+  try{return JSON.stringify(JSON.parse(raw))===raw;}catch(_){return false;}
+ }
+ function load(p){
+  if(!fm.fileExists(p))return null;
+  const value=fm.readString(p);
+  if(typeof value!=='string')throw Error('STAGE_READ_FAILED');
+  return value;
+ }
+ function inspect(p){
+  const main=load(p),backup=load(p+'.recovery');
+  let saved=null;
+  if(backup!==null){
+   try{const e=JSON.parse(backup);if(e?.schema===1&&valid(e.raw)&&envelope(e.raw)===backup)saved=e.raw;}catch(_){}
+  }
+  if(valid(main)){
+   if(backup!==null&&saved===null&&!envelope(main).startsWith(backup))throw Error('STAGE_CONFLICT');
+   if(saved!==null&&saved!==main)throw Error('STAGE_CONFLICT');
+   return main;
+  }
+  if(saved!==null){
+   // An interrupted primary may contain only an exact prefix of its backup.
+   if(main!==null&&!saved.startsWith(main))throw Error('STAGE_CONFLICT');
+   return saved;
+  }
+  if(main!==null||backup!==null)throw Error('STAGE_RECOVERY_HOLD');
+  return null;
+ }
  function save(id,stage,value){
   const p=path(id,stage),raw=JSON.stringify(value);
-  if(fm.fileExists(p)){if(fm.readString(p)!==raw)throw Error('STAGE_CONFLICT');return;}
-  fm.writeString(p,raw);if(fm.readString(p)!==raw)throw Error('BACKUP_READBACK');
+  if(!valid(raw))throw Error('STAGE_INVALID');
+  const prior=inspect(p);
+  if(prior!==null){if(prior!==raw)throw Error('STAGE_CONFLICT');return;}
+  const recovery=p+'.recovery',copy=envelope(raw);
+  if(fm.fileExists(p)||fm.fileExists(recovery))throw Error('STAGE_CONFLICT');
+  fm.writeString(recovery,copy);
+  if(fm.readString(recovery)!==copy)throw Error('BACKUP_READBACK');
+  if(fm.fileExists(p))throw Error('STAGE_CONFLICT');
+  fm.writeString(p,raw);
+  if(fm.readString(p)!==raw)throw Error('BACKUP_READBACK');
  }
- function read(id,stage){const p=path(id,stage);if(!fm.fileExists(p))throw Error('STAGE_MISSING');return JSON.parse(fm.readString(p));}
+ function read(id,stage){
+  const raw=inspect(path(id,stage));if(raw===null)throw Error('STAGE_MISSING');return JSON.parse(raw);
+ }
  return {save,read};
 }
 function fillPrompt(key,values){return PROMPTS[key].replace(/\{(researchPool|referenceMaterial|draftText)\}/g,(_,name)=>{if(typeof values[name]!=='string')throw Error('PROMPT_INPUT');return values[name];});}

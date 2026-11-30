@@ -38,3 +38,33 @@ async function check(){
 }
 
 test('existing production adapter: synthetic original search to exact Clarity receipt, idempotent reading append and safety holds',async()=>assert.equal(await check(),'12/12'));
+
+
+const stageSource=src.slice(src.indexOf('function storage(){'),src.indexOf('function fillPrompt('));
+const factory=new Function('FileManager','productionReflection',stageSource+';return storage;');
+function stageFixture(){
+ const files=new Map(),dirs=new Set(['/local']),fault={target:null,kind:null};
+ const fm={documentsDirectory:()=>'/local',joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p)||dirs.has(p),createDirectory:p=>dirs.add(p),readString:p=>{if(!files.has(p))throw Error('missing');return files.get(p)},writeString:(p,s)=>{if(fault.target===p){const kind=fault.kind;fault.target=null;if(kind==='partial')files.set(p,s.slice(0,Math.floor(s.length/2)));if(kind==='complete')files.set(p,s);throw Error('interrupted');}files.set(p,s);}};
+ const p='/local/YOS-JOURNAL/production-fixture-stage.json',backup=p+'.recovery',v={day:'2026-11-30',draft:'合成資料と原稿'};
+ const open=()=>factory({local:()=>fm},{digest})();
+ return {files,fault,p,backup,v,open};
+}
+test('JOURNAL immutable stage recovery and conflict holds',()=>{
+ const scenarios=[
+  ['fresh',m=>{m.open().save('fixture','stage',m.v);assert.deepEqual(m.open().read('fixture','stage'),m.v);assert(m.files.has(m.backup));}],
+  ['legacy',m=>{m.files.set(m.p,JSON.stringify(m.v));m.open().save('fixture','stage',m.v);assert.deepEqual(m.open().read('fixture','stage'),m.v);assert.equal(m.files.size,1);}],
+  ['primary partial',m=>{m.fault.target=m.p;m.fault.kind='partial';assert.throws(()=>m.open().save('fixture','stage',m.v));const before=m.files.get(m.p);assert.deepEqual(m.open().read('fixture','stage'),m.v);m.open().save('fixture','stage',m.v);assert.equal(m.files.get(m.p),before);}],
+  ['primary absent',m=>{m.fault.target=m.p;m.fault.kind='none';assert.throws(()=>m.open().save('fixture','stage',m.v));assert(!m.files.has(m.p));assert.deepEqual(m.open().read('fixture','stage'),m.v);}],
+  ['primary complete interruption',m=>{m.fault.target=m.p;m.fault.kind='complete';assert.throws(()=>m.open().save('fixture','stage',m.v));assert.deepEqual(m.open().read('fixture','stage'),m.v);}],
+  ['first copy interrupted',m=>{m.fault.target=m.backup;m.fault.kind='partial';assert.throws(()=>m.open().save('fixture','stage',m.v));assert.throws(()=>m.open().read('fixture','stage'),/STAGE_RECOVERY_HOLD/);assert.throws(()=>m.open().save('fixture','stage',m.v),/STAGE_RECOVERY_HOLD/);assert(!m.files.has(m.p));}],
+  ['first copy fully written',m=>{m.fault.target=m.backup;m.fault.kind='complete';assert.throws(()=>m.open().save('fixture','stage',m.v));assert.deepEqual(m.open().read('fixture','stage'),m.v);}],
+  ['different retry',m=>{m.open().save('fixture','stage',m.v);assert.throws(()=>m.open().save('fixture','stage',{other:1}),/STAGE_CONFLICT/);assert.deepEqual(m.open().read('fixture','stage'),m.v);}],
+  ['valid conflict',m=>{m.open().save('fixture','stage',m.v);m.files.set(m.p,JSON.stringify({other:1}));assert.throws(()=>m.open().read('fixture','stage'),/STAGE_CONFLICT/);}],
+  ['invalid nonprefix primary',m=>{m.open().save('fixture','stage',m.v);m.files.set(m.p,'not a prefix');assert.throws(()=>m.open().read('fixture','stage'),/STAGE_CONFLICT/);}],
+  ['legacy corrupt',m=>{m.files.set(m.p,'{broken');assert.throws(()=>m.open().read('fixture','stage'),/STAGE_RECOVERY_HOLD/);}],
+  ['backup truncated primary intact',m=>{m.open().save('fixture','stage',m.v);const copy=m.files.get(m.backup);m.files.set(m.backup,copy.slice(0,12));assert.deepEqual(m.open().read('fixture','stage'),m.v);}],
+  ['backup unrelated primary intact',m=>{m.open().save('fixture','stage',m.v);m.files.set(m.backup,'other');assert.throws(()=>m.open().read('fixture','stage'),/STAGE_CONFLICT/);}],
+  ['missing',m=>assert.throws(()=>m.open().read('fixture','stage'),/STAGE_MISSING/)]
+ ];
+ for(const [name,scenario] of scenarios){try{scenario(stageFixture());}catch(e){throw Error(name+': '+e.message);}}
+});
