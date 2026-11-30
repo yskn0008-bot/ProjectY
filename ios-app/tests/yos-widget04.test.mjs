@@ -23,6 +23,7 @@ function execute(domain,family,kind){
  class Widget extends Stack{setPadding(){}async presentMedium(){}}
  let resolve;const done=new Promise(r=>resolve=r);
  const api={
+  Date,
   FileManager:{local:()=>({libraryDirectory:()=>"/lib",joinPath:(a,b)=>a+"/"+b,fileExists:p=>Object.hasOwn(store,p),readString:p=>store[p],listContents:()=>names})},
   ListWidget:Widget,LinearGradient:class{},Color:class{constructor(v){this.value=v}},
   Font:{boldSystemFont:()=>null,mediumSystemFont:()=>null},
