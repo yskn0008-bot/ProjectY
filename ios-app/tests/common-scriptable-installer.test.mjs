@@ -740,3 +740,35 @@ for(const field of ['id','name','path'])test('unified list rejects cross-catalog
 });
 test('unified list fails closed if secondary catalog is unavailable',async()=>{const r=await run({secondaryOffline:true,tableActions:[]});assert.equal(r.cloud.files.size,0);assert.match(r.alerts.at(-1).title,/未完了/);});
 test('unified list refuses self installation even from secondary catalog',async()=>{const r=await run({secondary:{...secondaryFixture,targets:[{...secondaryEntry,name:'YOS Common Installer 2'}]},tableActions:[]});assert.equal(r.cloud.files.size,0);assert.equal(r.requests.length,2);});
+
+// Public historical source: exact old bytes, not personal device data.
+const todayOld=fs.readFileSync(new URL('fixtures/yos-today-note-legacy-ed70089.js',import.meta.url),'utf8');
+const todayPin=shipped.additional_targets.find(x=>x.id==='morning-today-note');
+const todayNew=fs.readFileSync(new URL('../scriptable/YOS Today Note.js',import.meta.url),'utf8');
+const todayTarget='/icloud/YOS Today Note.js',todayBase='/icloud/YOS Common Installer Data/',todayReceipt=todayBase+'YOS%20Today%20Note.receipt.json',todayPending=todayBase+'YOS%20Today%20Note.pending.json';
+test('Morning unmanaged exact historical source migrates with explicit consent, backup and receipt',async()=>{
+ assert.equal(hash(todayOld),'b75b4fcebb2408aa22dadce6b31f2a9ed9ce4769065d2b37216bf63cf971f945');
+ for(const before of [todayOld,'// Variables used by Scriptable.\n// These must be at the very top of the file. Do not edit.\n// icon-color: blue; icon-glyph: magic;\n'+todayOld]){
+  const cloud=fm('/icloud'),local=fm('/local');cloud.files.set(todayTarget,before);
+  await run({id:todayPin.id,cloud,local,choices:[0,-1],sources:{...fixtures,[todayPin.id]:todayNew}});
+  assert.equal(cloud.files.get(todayTarget),todayNew);assert.equal(cloud.files.get(todayBase+'backups/YOS%20Today%20Note-'+hash(before)+'.txt'),before);assert.equal(JSON.parse(cloud.files.get(todayReceipt)).sha256,todayPin.sha256);assert.equal(cloud.files.has(todayPending),false);
+ }
+});
+test('Morning rejects unknown code, missing iCloud, cancellation and cross-storage metadata',async()=>{
+ for(const mode of ['unknown','cancel','duplicate','other receipt','offline']){
+  const cloud=fm('/icloud'),local=fm('/local'),before=mode==='unknown'?todayOld+'\n// personal edit':todayOld;
+  cloud.files.set(todayTarget,before);
+  if(mode==='duplicate')local.files.set('/local/YOS Today Note.js','OTHER');
+  if(mode==='other receipt')local.files.set('/local/YOS Common Installer Data/YOS%20Today%20Note.receipt.json','{}');
+  if(mode==='offline')local.files.set('/local/YOS Today Note.js',before);
+  const result=await run({id:todayPin.id,cloud:mode==='offline'?{documentsDirectory(){throw Error('iCloud offline')}}:cloud,local,choices:mode==='cancel'?[-1]:[0,-1],sources:{...fixtures,[todayPin.id]:todayNew}});
+  assert.equal(cloud.files.get(todayTarget),before);assert.equal(cloud.files.has(todayReceipt),false);assert.equal(cloud.files.has(todayPending),false);assert.equal(result.opened.length,0);
+  if(mode==='offline')assert.equal(local.files.get('/local/YOS Today Note.js'),before);
+ }
+});
+test('Morning interrupted migration rolls back exact original, but foreign pending or wrong receipt storage stays protected',async()=>{
+ for(const mode of ['valid','cross','wrong storage']){
+  const cloud=fm('/icloud'),local=fm('/local'),oldHash=hash(todayOld),backup=todayBase+'backups/YOS%20Today%20Note-'+oldHash+'.txt';cloud.createDirectory(todayBase+'backups');cloud.files.set(backup,todayOld);cloud.files.set(todayTarget,todayNew);cloud.files.set(todayReceipt,JSON.stringify({schema:1,name:todayPin.name,id:todayPin.id,path:todayPin.path,sha256:todayPin.sha256,storage:mode==='wrong storage'?'local':'iCloud',commit:todayPin.commit}));cloud.files.set(todayPending,JSON.stringify({schema:1,name:todayPin.name,oldHash,newHash:todayPin.sha256,backup,receiptFile:todayReceipt,oldReceipt:null}));if(mode==='cross')local.files.set('/local/YOS Common Installer Data/YOS%20Today%20Note.pending.json','{}');
+  await run({id:todayPin.id,cloud,local,choices:[-1],sources:{...fixtures,[todayPin.id]:todayNew}});assert.equal(cloud.files.get(todayTarget),mode==='valid'?todayOld:todayNew);assert.equal(cloud.files.has(todayReceipt),mode!=='valid');assert.equal(cloud.files.has(todayPending),mode!=='valid');
+ }
+});

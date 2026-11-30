@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "0671f1e46d39cde5eea40d65577d7fda57f8c206",
-      "sha256": "f4d608e9200288527b9b6795cd21a9853716806ff16bbc79541d047484b48d1e"
+      "commit": "a88be1a64805ad6642efd72462b208cf2eddf238",
+      "sha256": "405374243d1ab6611a6e60c016515b1bcc651c9a9668e97a600429d1bf3777eb"
     },
     {
       "id": "bravia-picture-off-repair",
@@ -218,8 +218,8 @@
       "id": "yos-taxi",
       "name": "YOS TAXI",
       "path": "ios-app/scriptable/YOS TAXI.js",
-      "commit": "2522914a9cb4a713f658d6b45dcd114118316a02",
-      "sha256": "e6bd2b0e37ca16ea4eae217130d727a3ceaec6b967ccaffee1dc4ef333adea87"
+      "commit": "6cb11db7378b5ed59f35682861e992cb4d65b5a3",
+      "sha256": "3955ff654519c93e8b7d886596dcc75d3a33210e713b7dabd1d0f406ea5c42b5"
     },
     {
       "id": "aion-memory-read",
@@ -248,6 +248,13 @@
       "path": "ios-app/scriptable/YOS 操作 診断 TEST.js",
       "commit": "a7f0426142ab769189519c82582b0763ddde205b",
       "sha256": "1002105e1a506fbff746cb9977cc2ae5cd7752ee1c0eb48c5534c29ef2aa8f3b"
+    },
+    {
+      "id": "morning-today-note",
+      "name": "YOS Today Note",
+      "path": "ios-app/scriptable/YOS Today Note.js",
+      "commit": "be82d8b41e0b8799b425e8bce3f229dc2c68e624",
+      "sha256": "87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b"
     }
   ]
 }
