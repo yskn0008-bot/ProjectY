@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:48:10+09:00",
+  "updated_at": "2026-11-30T09:50:58+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -53,6 +53,16 @@
       "updated_at": "2026-11-25T07:25:34Z"
     },
     {
+      "id": "github-pr-951",
+      "title": "PR #951 Private daily hint native Shortcut candidate",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/951",
+      "updated_at": "2026-11-24T16:21:23Z"
+    },
+    {
       "id": "github-pr-953",
       "title": "PR #953 YOS DISCOVERY｜自動研究コア・非公開保存契約・Factory実行検証候補",
       "type": "GitHub PR",
@@ -103,16 +113,6 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-992",
-      "title": "PR #992 YOS System: restore existing GitHub installer delivery and repair paths",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/992",
-      "updated_at": "2026-11-30T00:47:25Z"
-    },
-    {
       "id": "github-issue-10",
       "title": "Issue #10 Mission Control v2：GitHubのIssue・PR・Commitを自動集約する",
       "type": "GitHub Issue",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:45:47Z"
+      "updated_at": "2026-11-30T00:50:01Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,20 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-649d8609f1d5",
+      "title": "Merge PR #992: restore existing YOS GitHub installers safely",
+      "completed_at": "2026-11-30T00:50:09Z",
+      "result": "GitHub mainへ反映（649d860）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/649d8609f1d592b7118fa4102119dcbc6497b3dd"
+    },
+    {
+      "id": "github-commit-3c6ff94e8e1c",
+      "title": "Preserve latest Self release and reconcile common installer catalog",
+      "completed_at": "2026-11-30T00:43:05Z",
+      "result": "GitHub mainへ反映（3c6ff94）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3c6ff94e8e1ca93ab14b186600f0490626e3c0fd"
+    },
+    {
       "id": "github-commit-3d09d68feadd",
       "title": "YOS TAXI: multi-month work calendar and official events (#990)",
       "completed_at": "2026-11-30T00:42:58Z",
@@ -222,32 +236,18 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3d09d68feaddd3a7132fc5778dd9a656f3fc4cf8"
     },
     {
-      "id": "github-commit-785200d629f0",
-      "title": "Self: preserve local daily mission checks and whole-row toggle",
-      "completed_at": "2026-11-30T00:37:42Z",
-      "result": "GitHub mainへ反映（785200d）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/785200d629f0548756ea9b6ff0fa5c1add078f37"
+      "id": "github-commit-0c8df24f611c",
+      "title": "Check Scriptable source in its actual async execution context",
+      "completed_at": "2026-11-30T00:42:40Z",
+      "result": "GitHub mainへ反映（0c8df24）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/0c8df24f611c7321ecc94d75e7fea36dc268d2b3"
     },
     {
-      "id": "github-commit-e0298ac7a8de",
-      "title": "AION OUTPUT: fixed composer and one-shot live callback (#989)",
-      "completed_at": "2026-11-30T00:33:57Z",
-      "result": "GitHub mainへ反映（e0298ac）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/e0298ac7a8de103efa0c7d176e2bb6b09c0490d7"
-    },
-    {
-      "id": "github-commit-7c9383932b4d",
-      "title": "Merge PR #986: DAYSTREAM bounded day-type planning",
-      "completed_at": "2026-11-30T00:29:16Z",
-      "result": "GitHub mainへ反映（7c93839）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/7c9383932b4d13d08c6ea985d35435c69dde50a3"
-    },
-    {
-      "id": "github-commit-4d26da41da7e",
-      "title": "Merge current main while preserving concurrent TAXI installer update",
-      "completed_at": "2026-11-30T00:26:01Z",
-      "result": "GitHub mainへ反映（4d26da4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/4d26da41da7e0cd9070fb2bb66991ddeaa605390"
+      "id": "github-commit-c07a3f4aef82",
+      "title": "Restore legacy YOS Timeline Auto entry using the existing guarded installer",
+      "completed_at": "2026-11-30T00:38:23Z",
+      "result": "GitHub mainへ反映（c07a3f4）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c07a3f4aef8261203a9ad381bc0d23f83259682c"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:48:10+09:00",
+      "last_update": "2026-11-30T09:50:58+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 81件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:48:10+09:00",
+      "last_update": "2026-11-30T09:50:58+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:48:10+09:00",
+      "last_update": "2026-11-30T09:50:58+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "e0bfbd6200fbbbf86696f3d970e4e98f7a81e13de550959154eb163fd9a5d6a7"
+  "github_snapshot_hash": "e590637a86a2512f0f616ca610f49d63910913cc481ed3c11e8066ac60475e1d"
 }
