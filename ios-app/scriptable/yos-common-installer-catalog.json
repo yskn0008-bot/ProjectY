@@ -255,6 +255,13 @@
       "path": "ios-app/scriptable/YOS Today Note.js",
       "commit": "be82d8b41e0b8799b425e8bce3f229dc2c68e624",
       "sha256": "87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b"
+    },
+    {
+      "id": "money-widget",
+      "name": "YOS Widget money",
+      "path": "ios-app/scriptable/YOS Widget money.js",
+      "commit": "6b9f52f857419ade3d0ffc812da00da7524b2e37",
+      "sha256": "1d5626eb029184e896626473fde1cb568973c42ebd1a7a3f560d77c183c4d57b"
     }
   ]
 }
