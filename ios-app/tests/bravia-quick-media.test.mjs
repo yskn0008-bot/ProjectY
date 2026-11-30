@@ -370,3 +370,18 @@ test('HOME extra-large variants preserve the six original widget routes and expo
  assert.deepEqual(homeXLNativeAction({id:'yos-home:floor:on'},'devices','extraLargePortrait'),{page:'floor',action:'on'});
  for(const id of ['yos-home:floor:configure','yos-home:home:scene-sleep','yos-home:tv:power','__proto__'])assert.equal(homeXLNativeAction({id},'devices','extraLargePortrait'),null);
 });
+
+test('XL native tiles keep separate navigation targets and enlarge the actual rendered icons',()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ class Stack{constructor(){this.children=[]}addStack(){const s=new Stack();this.children.push(s);return s}addText(text){const e={text};this.children.push(e);return e}addImage(){const e={};this.children.push(e);return e}addSpacer(){}layoutVertically(){}centerAlignContent(){}setPadding(){}setAction(label,opts){this.action=opts.id}}
+ const Font={boldSystemFont:()=>1,mediumSystemFont:()=>1,systemFont:()=>1};
+ const render=new Function('ListWidget','Color','Font','Size','SFSymbol',prefix+';return renderHomeWidget')(Stack,function(){},Font,function(w,h){this.width=w;this.height=h},{named:()=>({image:{}})});
+ for(const [page,count,size] of [['home',8,38],['tv',16,29],['devices',13,25]]){
+  const w=render(page,'extraLargePortrait'),nodes=[w];for(let j=0;j<nodes.length;j++)nodes.push(...(nodes[j].children||[]));
+  const actions=nodes.filter(x=>x.action),links=nodes.filter(x=>x.url);
+  assert.equal(actions.length,count);assert.ok(actions.every(x=>!x.url));assert.equal(new Set(actions.map(x=>x.action)).size,count);
+  assert.ok(links.every(x=>x.url.startsWith('scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?')));
+  assert.ok(nodes.filter(x=>x.imageSize).every(x=>x.imageSize.width===size));
+  if(page==='home'){assert.ok(links.some(x=>x.url.endsWith('widgetAction=scene-sleep')));for(const p of ['tv','devices','settings'])assert.ok(links.some(x=>x.url.endsWith('widgetPage='+p)))}
+ }
+});
