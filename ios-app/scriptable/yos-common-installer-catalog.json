@@ -218,8 +218,8 @@
       "id": "yos-taxi",
       "name": "YOS TAXI",
       "path": "ios-app/scriptable/YOS TAXI.js",
-      "commit": "8def8a8b2a3c0c35b72500b05312f53def068672",
-      "sha256": "7978032ef04471fb70329e7f11832c4f971e718bd7bb4d0006be0ca4ce573010"
+      "commit": "6cb11db7378b5ed59f35682861e992cb4d65b5a3",
+      "sha256": "3955ff654519c93e8b7d886596dcc75d3a33210e713b7dabd1d0f406ea5c42b5"
     },
     {
       "id": "aion-memory-read",
