@@ -213,7 +213,7 @@ test('actual historical Common Installer accepts new pinned helper through the e
   async loadString(){
    requests.push(this.url);
    if(this.url.endsWith('yos-common-installer-catalog.json'))return catalog;
-   if(this.url.includes('00be2417212c030582e964ba80b50aa831a1c2a5')&&this.url.includes('Common%20Installer%20'))return runtime;
+   if(this.url.includes('12742b3c88c7c6c32169ba4490eb1843b8c76bb2')&&this.url.includes('Common%20Installer%20'))return runtime;
    this.response.statusCode=404;
    return 'unapproved resource';
   }
