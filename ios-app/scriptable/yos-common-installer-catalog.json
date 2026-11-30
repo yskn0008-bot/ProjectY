@@ -267,8 +267,8 @@
       "id": "money-widget",
       "name": "YOS Widget money",
       "path": "ios-app/scriptable/YOS Widget money.js",
-      "commit": "6b9f52f857419ade3d0ffc812da00da7524b2e37",
-      "sha256": "1d5626eb029184e896626473fde1cb568973c42ebd1a7a3f560d77c183c4d57b"
+      "commit": "04f97da8db24d5f539adf102fb943ac5ee0fe412",
+      "sha256": "6a113d412b3e3bf86f87dc261687ec528fdedd4b705957995306cfad9e909f17"
     }
   ]
 }
