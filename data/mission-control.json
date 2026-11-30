@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T08:57:28+09:00",
+  "updated_at": "2026-11-30T09:01:36+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -43,6 +43,16 @@
       "updated_at": "2026-11-25T16:42:29Z"
     },
     {
+      "id": "github-pr-987",
+      "title": "PR #987 YOS TAXI｜中サイズ8ボタン最大化・大サイズ営業ダッシュボード",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/987",
+      "updated_at": "2026-11-30T00:01:06Z"
+    },
+    {
       "id": "github-pr-832",
       "title": "PR #832 YOS Shortcut Factory Revival｜安全な汎用ビルド・検証・署名ゲート",
       "type": "GitHub PR",
@@ -51,16 +61,6 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/832",
       "updated_at": "2026-11-25T07:25:34Z"
-    },
-    {
-      "id": "github-pr-953",
-      "title": "PR #953 YOS DISCOVERY｜自動研究コア・非公開保存契約・Factory実行検証候補",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/953",
-      "updated_at": "2026-11-24T16:22:26Z"
     },
     {
       "id": "github-pr-961",
@@ -110,7 +110,7 @@
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/986",
-      "updated_at": "2026-11-29T23:56:48Z"
+      "updated_at": "2026-11-29T23:57:17Z"
     },
     {
       "id": "github-issue-10",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-29T23:38:46Z"
+      "updated_at": "2026-11-29T23:57:18Z"
     },
     {
       "id": "github-issue-234",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #987をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T08:57:28+09:00",
+      "last_update": "2026-11-30T09:01:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T08:57:28+09:00",
+      "last_update": "2026-11-30T09:01:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #987をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T08:57:28+09:00",
+      "last_update": "2026-11-30T09:01:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "fee7123aa790fb0f6ed2000b415eee8247d339d4eae603be20d99a1e5be8a665"
+  "github_snapshot_hash": "cdcf7e86f38672298b848057303b7f40339f9ef3f4adb0fa820670bf03fa288e"
 }
