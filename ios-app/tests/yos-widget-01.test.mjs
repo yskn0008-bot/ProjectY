@@ -26,7 +26,7 @@ const flatten=s=>s.children.flatMap(c=>c instanceof TextNode?[c.text]:c instance
 async function run(name,denied=false){
  const path=join(import.meta.dirname,'../scriptable/widget-01',name+'.js');
  const source=readFileSync(path,'utf8');
- assert.ok(!/FileManager\\.(?:iCloud|local)\\(|Keychain|Request\\(|fetch\\(/.test(source),'No remote calls or write storage');
+ assert.ok(!['FileManager.iCloud(', 'FileManager.local(', 'Keychain', 'Request(', 'fetch('].some(token=>source.includes(token)), 'No remote calls or write storage');
  const code=source.replace('(async function(){','return (async function(){');
  assert.notEqual(code,source);
  const fn=new Function('CalendarEvent','Reminder','args','config','Script','ListWidget','LinearGradient','Color','Font',code);
