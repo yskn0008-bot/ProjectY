@@ -183,7 +183,7 @@ test('one-time repair is packaged for existing Scriptable installer and never ru
  assert.ok(entry);
  assert.equal(entry.name,'YOS Common Installer 修復');
  assert.equal(entry.path,'ios-app/scriptable/YOS Common Installer 修復.js');
- assert.equal(entry.commit,'00be2417212c030582e964ba80b50aa831a1c2a5');
+ assert.equal(entry.commit,'12742b3c88c7c6c32169ba4490eb1843b8c76bb2');
  assert.equal(sha(runtime),entry.sha256);
  assert.equal(sha(official),'742761366f79641a0b296a55d30cc1f1ccc7ebcd6e0505536abed4cb0705036a');
 });
