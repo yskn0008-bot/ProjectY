@@ -205,7 +205,38 @@ function buildMorning(input,now){
  for(const [label,url] of Object.entries(links)){
   view=view.replace("<button disabled>"+label+"</button>",'<a style="display:block;background:#f2f6f8;border:1px solid #dce5ea;border-radius:12px;padding:12px;color:#203744;text-decoration:none" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>');
  }
+ // Only existing, uniquely installed scripts may be offered as local destinations.
+ const localRoutes={"美容":"Self","TAXI":"YOS TAXI"};
+ function installedOnce(name){
+  try{
+   if(typeof FileManager==="undefined")return false;
+   const paths=[FileManager.local(),FileManager.iCloud()];
+   return paths.filter(fm=>fm.fileExists(fm.joinPath(fm.documentsDirectory(),name+".js"))).length===1;
+  }catch{return false}
+ }
+ const routeMap=new Map();
+ if(typeof Safari!=="undefined"&&typeof Safari.open==="function"){
+  for(const [label,name] of Object.entries(localRoutes)){
+   if(!installedOnce(name))continue;
+   const url="scriptable:///run?scriptName="+encodeURIComponent(name);
+   routeMap.set(url,name);
+   view=view.replace("<button disabled>"+label+"</button>",'<a style="display:block;background:#f2f6f8;border:1px solid #dce5ea;border-radius:12px;padding:12px;color:#203744;text-decoration:none" href="'+url+'">'+label+'</a>');
+  }
+ }
  const web=new WebView();
+ if(routeMap.size){
+  let opening=false;
+  web.shouldAllowRequest=request=>{
+   const url=String(request?.url||"");
+   if(!url.startsWith("scriptable:"))return true;
+   const name=routeMap.get(url);
+   if(name&&!opening&&installedOnce(name)){
+    opening=true;
+    try{Safari.open(url)}catch{opening=false}
+   }
+   return false;
+  };
+ }
  await web.loadHTML(view);
  await web.present(true);
  if(typeof Script.setShortcutOutput==="function")Script.setShortcutOutput(JSON.stringify({schema:"YOS_MORNING_VIEW_V1",status:result.status}));
