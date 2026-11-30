@@ -6,8 +6,10 @@
 const OWNER='yskn0008-bot/ProjectY';
 const ROOT='https://raw.githubusercontent.com/'+OWNER+'/';
 const CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-catalog.json';
+const SECONDARY_CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-2-catalog.json';
 const DATA_DIR='YOS Common Installer Data';
 const SELF='YOS Common Installer';
+const RESERVED_NAMES=new Set([SELF,'YOS Common Installer 2']);
 
 // Remote Hub is deployed as the EXISTING Japanese on-device リモコン, not a new remote.
 // Preserve all other scripts, existing layout keys and stored credentials.
@@ -88,24 +90,25 @@ function scriptName(entry,code){
   const header=first.match(/^\/\/ YOS_SCRIPT_NAME:\s*(.+)\s*$/m);
   const base=entry.path.split('/').pop().slice(0,-3);
   const name=(header?header[1]:base).trim();
-  if(name!==entry.name||!name||name.length>60||name===SELF||name.startsWith('Untitled Script')||/[\\/:*?"<>|\r\n]/.test(name)||name==='.'||name==='..')throw Error('正式名称が一致しません');
+  if(name!==entry.name||!name||name.length>60||RESERVED_NAMES.has(name)||name.startsWith('Untitled Script')||/[\\/:*?"<>|\r\n]/.test(name)||name==='.'||name==='..')throw Error('正式名称が一致しません');
   return name;
 }
-function validateCatalog(data){
-  if(!data||data.schema!==1||!Array.isArray(data.targets)||data.targets.length<1||data.targets.length>30)throw Error('配布一覧が無効です');
+function validateCatalog(data,allowEmpty=false,allowAdditional=true){
+  if(!data||data.schema!==1||!Array.isArray(data.targets)||data.targets.length<(allowEmpty?0:1)||data.targets.length>30)throw Error('配布一覧が無効です');
   // Preserve the legacy 30-entry list for installed v1 clients; newer clients also validate the extension.
   const additional=data.additional_targets===undefined?[]:data.additional_targets;
-  if(!Array.isArray(additional)||additional.length>30)throw Error('追加配布一覧が無効です');
+  if(!Array.isArray(additional)||additional.length>30||(!allowAdditional&&additional.length))throw Error('追加配布一覧が無効です');
   const targets=[...data.targets,...additional];
-  const ids=new Set(),names=new Set();
+  const ids=new Set(),names=new Set(),paths=new Set();
   for(const t of targets){
     if(!t||typeof t!=='object')throw Error('配布定義が無効です');
     if(typeof t.id!=='string'||!/^[a-z][a-z0-9-]{1,39}$/.test(t.id)||ids.has(t.id))throw Error('配布IDが無効です');
-    if(typeof t.name!=='string'||!t.name||t.name.length>60||t.name===SELF||names.has(t.name)||/[\\/:*?"<>|\r\n]/.test(t.name))throw Error('配布名が無効です');
+    if(typeof t.name!=='string'||!t.name||t.name.length>60||RESERVED_NAMES.has(t.name)||names.has(t.name)||/[\\/:*?"<>|\r\n]/.test(t.name))throw Error('配布名が無効です');
     if(typeof t.path!=='string'||!t.path.startsWith('ios-app/scriptable/')||!t.path.endsWith('.js')||/[\\?#%]/.test(t.path)||t.path.split('/').some(s=>!s||s==='.'||s==='..'))throw Error('配布先が無効です');
+    if(paths.has(t.path)||/\/YOS Common Installer(?: 2)?\.js$/i.test(t.path))throw Error('共通導入器または配布先の重複を検出。変更していません');
     if(typeof t.commit!=='string'||!/^[0-9a-f]{40}$/.test(t.commit)||typeof t.sha256!=='string'||!/^[0-9a-f]{64}$/.test(t.sha256))throw Error('検証用ハッシュが無効です');
     if((t.id===REMOTE_ID||t.name===REMOTE_NAME||t.path===REMOTE_PATH)&&!isRemoteEntry(t))throw Error('日本語リモコン配布定義が不正です');
-    ids.add(t.id);names.add(t.name);
+    ids.add(t.id);names.add(t.name);paths.add(t.path);
   }
   return targets;
 }
@@ -265,6 +268,60 @@ async function diagnoseDuplicate(entry,existing,desiredHash=entry.sha256){
     '対象：'+entry.name+'\n'+detail+'\n'+result+'\nどちらも変更していません。削除・上書きせず保護してください。',null);
 }
 
+// The first installer is the single entry. Secondary entries use the exact same
+// guarded engine and receipt format; the existing second installer remains compatible.
+async function unifiedTargets(chosenId){
+  const primaryData=JSON.parse(await get(CATALOG));
+  if(primaryData.repository!==OWNER)throw Error('配布元が一致しません');
+  const primary=validateCatalog(primaryData);
+  // Preserve existing explicit primary deep links even if the secondary catalog is unavailable.
+  if(chosenId&&primary.some(t=>t.id===chosenId))return primary;
+  const secondaryData=JSON.parse(await get(SECONDARY_CATALOG));
+  if(secondaryData.repository!==OWNER)throw Error('配布元が一致しません');
+  const secondary=validateCatalog(secondaryData,true,false);
+  const all=[...primary,...secondary];
+  for(const field of ['id','name','path']){
+    if(new Set(all.map(t=>t[field])).size!==all.length)throw Error('配布一覧の重複を検出。変更していません');
+  }
+  return all;
+}
+function filterTargets(targets,query){
+  const normalize=s=>String(s).normalize('NFKC').toLowerCase();
+  const words=normalize(query).trim().split(/\s+/).filter(Boolean);
+  return targets.filter(t=>words.every(w=>normalize(t.name+' '+t.id).includes(w)));
+}
+async function chooseUnifiedTarget(targets){
+  // Native scrolling list, no web bridge, no executable content from the catalog.
+  if(typeof UITable==='undefined'||typeof UITableRow==='undefined'){
+    const a=new Alert();a.title='YOS Common Installer';a.message='正式名称で安全に導入します。';
+    for(const t of targets)a.addAction(t.name);
+    a.addCancelAction('中止');
+    const i=await a.presentAlert();
+    return i>=0?targets[i]:undefined;
+  }
+  const table=new UITable();table.showSeparators=true;
+  let query='',selected;
+  const draw=()=>{
+    table.removeAllRows();
+    const header=new UITableRow();header.isHeader=true;header.height=48;
+    header.addText('YOS Common Installer',targets.length+' 件の配布対象');header.dismissOnSelect=false;table.addRow(header);
+    const search=new UITableRow();search.height=54;search.addText(query?'検索：'+query:'検索', '名前・キーワードで絞り込み');search.dismissOnSelect=false;
+    search.onSelect=async()=>{
+      const a=new Alert();a.title='アプリを検索';a.addTextField('名前・キーワード',query);
+      a.addAction('検索');a.addAction('すべて表示');a.addCancelAction('中止');
+      const i=await a.presentAlert();
+      if(i===0||i===1){query=i===1?'':a.textFieldValue(0);draw();table.reload();}
+    };table.addRow(search);
+    const visible=filterTargets(targets,query);
+    if(!visible.length){const empty=new UITableRow();empty.addText('該当するアプリがありません','検索条件を変更してください');empty.dismissOnSelect=false;table.addRow(empty);}
+    for(const t of visible){
+      const row=new UITableRow();row.height=58;row.addText(t.name);row.dismissOnSelect=true;
+      row.onSelect=()=>{selected=t;};table.addRow(row);
+    }
+  };
+  draw();await table.present();return selected;
+}
+
 async function install(entry){
   const path=entry.path.split('/').map(encodeURIComponent).join('/');
   const url=ROOT+entry.commit+'/'+path;
@@ -391,19 +448,13 @@ async function install(entry){
   }
 }
 try{
-  const targets=validateCatalog(JSON.parse(await get(CATALOG)));
+  const targets=await unifiedTargets(typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||''));
   const chosenId=typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||'');
   let entry;
   if(chosenId){
     entry=targets.find(x=>x.id===chosenId);
     if(!entry)throw Error('指定された配布IDが見つかりません');
-  }else{
-    const a=new Alert();a.title='YOS 共通インストーラー';a.message='GitHubの検証済みコードを正式名称で導入します。既存の別コードは保護します。';
-    for(const t of targets)a.addAction(t.name);
-    a.addCancelAction('中止');
-    const index=await a.presentAlert();
-    if(index>=0)entry=targets[index];
-  }
+  }else entry=await chooseUnifiedTarget(targets);
   if(entry)await install(entry);
 }catch(error){await inform('YOS導入・更新は未完了',String(error.message||error)+'\n元のコードを確認してから再試行してください。',null)}
 finally{Script.complete()}
