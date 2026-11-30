@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T13:05:57+09:00",
+  "updated_at": "2026-11-30T13:14:19+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -43,16 +43,6 @@
       "updated_at": "2026-11-25T16:42:29Z"
     },
     {
-      "id": "github-pr-995",
-      "title": "PR #995 fix(home): seek and lamp recovery plus three extra-large widgets",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/995",
-      "updated_at": "2026-11-30T04:05:25Z"
-    },
-    {
       "id": "github-pr-997",
       "title": "PR #997 YOS JOURNAL｜制作ステージの中断復旧と既存保存保護",
       "type": "GitHub PR",
@@ -71,6 +61,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/832",
       "updated_at": "2026-11-25T07:25:34Z"
+    },
+    {
+      "id": "github-pr-953",
+      "title": "PR #953 YOS DISCOVERY｜自動研究コア・非公開保存契約・Factory実行検証候補",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/953",
+      "updated_at": "2026-11-24T16:22:26Z"
     },
     {
       "id": "github-pr-961",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T04:05:26Z"
+      "updated_at": "2026-11-30T04:13:36Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-9a0a5c89e0b5",
-      "title": "YOS TAXI: extra large analysis and calendar widgets (#994)",
-      "completed_at": "2026-11-30T03:59:41Z",
-      "result": "GitHub mainへ反映（9a0a5c8）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9a0a5c89e0b5ebdfec8a5a1c1795caa4ccac7be1"
+      "id": "github-commit-c5e0876f57ca",
+      "title": "Merge PR #995: HOME remote recovery and three extra-large widgets",
+      "completed_at": "2026-11-30T04:13:44Z",
+      "result": "GitHub mainへ反映（c5e0876）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c5e0876f57caeea0539f3956ee3581ddbf88241f"
     },
     {
-      "id": "github-commit-3cddc864543b",
-      "title": "AION OUTPUT: unified conversation composer and bounded history (#996)",
-      "completed_at": "2026-11-30T01:20:42Z",
-      "result": "GitHub mainへ反映（3cddc86）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3cddc864543b31cd12abaaf65e597879cc6d460b"
+      "id": "github-commit-1e552c6583eb",
+      "title": "test(home): synchronize final repair helper pin",
+      "completed_at": "2026-11-30T04:04:35Z",
+      "result": "GitHub mainへ反映（1e552c6）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/1e552c6583eb50d5633430b96ca50ea2101193e8"
     },
     {
-      "id": "github-commit-c8178eef1bdc",
-      "title": "Self: 90DAY history, private photo album and safe candidate routing",
-      "completed_at": "2026-11-30T01:00:46Z",
-      "result": "GitHub mainへ反映（c8178ee）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c8178eef1bdcaaafc2ecea5451c403b4e2c687e3"
+      "id": "github-commit-362dddb90e00",
+      "title": "fix(home): update only HOME and repair catalog pins",
+      "completed_at": "2026-11-30T04:04:32Z",
+      "result": "GitHub mainへ反映（362dddb）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/362dddb90e006e0c81f803879f69f5f5ccf02b89"
     },
     {
-      "id": "github-commit-649d8609f1d5",
-      "title": "Merge PR #992: restore existing YOS GitHub installers safely",
-      "completed_at": "2026-11-30T00:50:09Z",
-      "result": "GitHub mainへ反映（649d860）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/649d8609f1d592b7118fa4102119dcbc6497b3dd"
+      "id": "github-commit-d6199850cc7e",
+      "title": "fix(home): pin final XL remote in existing repair history",
+      "completed_at": "2026-11-30T04:04:29Z",
+      "result": "GitHub mainへ反映（d619985）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/d6199850cc7ebd441e8729507954d0aed6e8b01d"
     },
     {
-      "id": "github-commit-3c6ff94e8e1c",
-      "title": "Preserve latest Self release and reconcile common installer catalog",
-      "completed_at": "2026-11-30T00:43:05Z",
-      "result": "GitHub mainへ反映（3c6ff94）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3c6ff94e8e1ca93ab14b186600f0490626e3c0fd"
+      "id": "github-commit-fc177a476898",
+      "title": "feat(home): integrate portrait XL widgets and protected three-device sliders; retain latest main",
+      "completed_at": "2026-11-30T04:04:13Z",
+      "result": "GitHub mainへ反映（fc177a4）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/fc177a476898936b7f9c138d2e4e3cdaae77a777"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #995をレビューして公開判断する",
+      "next_action": "PR #997をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T13:05:57+09:00",
+      "last_update": "2026-11-30T13:14:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T13:05:57+09:00",
+      "last_update": "2026-11-30T13:14:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #995をレビューして公開判断する",
+      "next_action": "PR #997をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T13:05:57+09:00",
+      "last_update": "2026-11-30T13:14:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "e2f10d7c3b3161c7ac6d1f7737f278b23118f7acdf733a447e5a6475f6f30ab2"
+  "github_snapshot_hash": "95dd1716cc93dc98e825d5bbf50d7c2a1c2bf20ee5bb58ad07ba850044b58dfa"
 }
