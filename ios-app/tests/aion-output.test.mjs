@@ -132,30 +132,53 @@ test('AION explicit local callback and synthetic no-data probe',async()=>{const 
 
 
 async function liveCallbackExercise(source){
- const {aionLiveMain,pageHTML,parseOutput}=new Function(source.slice(0,source.indexOf("\nlet result;"))+";return {aionLiveMain,pageHTML,parseOutput}")();
+ const {aionLiveMain,aionCallback,aionDisplayThread,aionThreadFromQuery,pageHTML,parseOutput}=new Function(source.slice(0,source.indexOf("\nlet result;"))+";return {aionLiveMain,aionCallback,aionDisplayThread,aionThreadFromQuery,pageHTML,parseOutput}")();
  const passed=[];const check=(v,n)=>{if(!v)throw Error(n);passed.push(n)};
- const packet={...parseOutput({answer:"架空回答",canSave:false}),liveCallback:true};
- const nodes=new Map(),make=(tag="div")=>({tag,children:[],textContent:"",value:"",hidden:false,disabled:false,appendChild(x){this.children.push(x)},insertBefore(x,y){const j=this.children.indexOf(y);this.children.splice(j<0?0:j,0,x);x.parentElement=this;}});
- const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)},createElement:make,documentElement:{style:{setProperty(){}},dataset:{}},body:{classList:{add(c){doc.bodyClass=c}}}};
- const get=id=>doc.getElementById(id),footer=make("footer"),row=make("div"),actionsRow=make("div");
- get("send").parentElement=row;get("send").closest=()=>footer;row.children=[get("jump"),get("send")];footer.children=[get("status"),row];get("actions").querySelector=()=>actionsRow;
- const w={};new Function("document","window",pageHTML(packet).match(/<script>([\s\S]+?)<\/script>/)[1])(doc,w);
- check(doc.bodyClass==="callbackUI"&&row.children.includes(get("follow")),"fixed composer in footer");
- check(get("jump").hidden&&get("send").textContent==="送信","compact footer");
- let delivered=0;w.aionDeliver=()=>delivered++;
- get("send").onclick();check(delivered===0,"empty blocked");
- get("follow").value="追加質問 & 日本語";get("follow").oninput();get("send").onclick();
- check(delivered===1&&w.aionResult.text==="追加質問 & 日本語"&&get("send").disabled,"one tap captures");
- get("send").onclick();get("follow").value="changed";get("follow").oninput();check(delivered===1&&w.aionResult.text==="追加質問 & 日本語","duplicate and mutation blocked");
- const event={confirmed:true,action:"text",text:"次へ"};
- let reads=0;
+ function ui(thread,terminal=false){
+  const nodes=new Map(),make=(tag="div")=>({tag,children:[],textContent:"",value:"",hidden:false,disabled:false,attrs:{},style:{},scrollHeight:88,appendChild(x){this.children.push(x);x.parentElement=this},insertBefore(x,y){const j=this.children.indexOf(y);this.children.splice(j<0?0:j,0,x);x.parentElement=this},setAttribute(k,v){this.attrs[k]=v}});
+  const get=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+  const header=make("header"),row=make("div"),menuRow=make("div");
+  row.appendChild(get("jump"));row.appendChild(get("send"));get("actions").querySelector=()=>menuRow;get("scroll").appendChild(get("mode"));for(const id of ["standard","save","finish"])menuRow.appendChild(get(id));
+  const doc={getElementById:get,createElement:make,querySelector:q=>header,body:{classList:{add(c){doc.bodyClass=c}}},documentElement:{style:{setProperty(){}},dataset:{}}};
+  const w={};let delivered=0,delayed;w.aionDeliver=()=>delivered++;w.setTimeout=f=>delayed=f;
+  const html=pageHTML({...parseOutput("架空回答"),liveCallback:true,thread,terminal});
+  new Function("document","window",html.match(/<script>([\s\S]+?)<\/script>/)[1])(doc,w);
+  return {get,header,row,menuRow,doc,w,deliveries:()=>delivered,hint:()=>delayed?.(),html};
+ }
+ const q={answer:"架空回答",thread:"numbered_v1",u1:"最初 & %",a1:"回答 #",u2:"追加質問"};
+ let thread=aionThreadFromQuery(q),x=ui(thread);
+ check(thread.messages.length===3&&thread.messages[0].text==="最初 & %","numbered history");
+ check(aionDisplayThread(JSON.stringify(thread.messages),"回答").messages.length===3,"JSON history compatibility");
+ check(aionThreadFromQuery({...q,u4:"gap"}).messages.length===0,"gap refused");
+ check(aionThreadFromQuery({...q,a2:"no question"}).messages.length===0,"must end in user");
+ check(aionThreadFromQuery({...q,u8:"extra"}).messages.length===0,"out-of-range refused");
+ check(aionThreadFromQuery({...q,thread:"omitted"}).note.includes("最新回答"),"omission explicit");
+ check(aionThreadFromQuery({...q,u1:"長".repeat(2000)}).note.includes("上限"),"encoded bound");
+ check(x.doc.bodyClass==="callbackUI"&&x.row.children.includes(x.get("follow"))&&x.get("jump").hidden,"fixed composer");
+ check(x.header.children[0].tag==="details"&&x.header.children[0].children.includes(x.menuRow),"independent menu");
+ check(x.get("scroll").children[0].children[2].textContent==="追加質問","history rendered");
+ check(x.get("send").disabled&&x.get("send").attrs["aria-label"]==="送信","accessible send");
+ x.get("send").onclick();check(x.deliveries()===0,"empty blocked");
+ x.get("follow").value="追加質問 & 日本語";x.get("follow").oninput();check(x.get("follow").style.height==="88px","composer auto grows");
+ x.get("standard").onclick();check(x.deliveries()===0&&x.get("follow").value==="追加質問 & 日本語","menu cannot discard draft");
+ x.get("send").onclick();check(x.deliveries()===1&&x.w.aionResult.text==="追加質問 & 日本語"&&x.get("send").disabled,"one tap captures");
+ x.get("send").onclick();x.get("finish").onclick();check(x.deliveries()===1,"duplicate blocked");
+ x.hint();check(x.get("status").textContent.includes("左上の×"),"manual fallback only after send");
+ x=ui({messages:[],note:""});x.get("finish").onclick();check(x.w.aionResult.action==="finish","finish independent");
+ x=ui({messages:[],note:""});x.get("follow").value="長".repeat(2000);x.get("follow").oninput();x.get("send").onclick();check(x.deliveries()===0,"oversize question blocked");
+ x=ui({messages:[],note:""},true);check(x.get("follow").hidden&&x.get("send").textContent==="終了","terminal input hidden");x.get("send").onclick();check(x.w.aionResult.action==="finish","terminal finish");
+ const event={confirmed:true,action:"text",text:"次へ"};let reads=0;
  class Early{async loadHTML(){}present(){return new Promise(()=>{})}async evaluateJavaScript(c,b){reads++;if(!b)throw Error("late");return JSON.stringify(event)}}
  check((await aionLiveMain("answer",Early)).followUp==="次へ"&&reads===1,"result before dismiss");
  class Missing{async loadHTML(){}async present(){}evaluateJavaScript(c,b){return b?new Promise(()=>{}):Promise.resolve("null")}}
- const missing=await aionLiveMain("answer",Missing);check(missing.status==="held"&&missing.reason==="confirmed_event_missing","missing event safe");
+ const missing=await aionLiveMain("answer",Missing);check(missing.status==="held"&&missing.reason==="confirmed_event_missing","missing event held");
  class Fallback{async loadHTML(){}async present(){}async evaluateJavaScript(c,b){if(b)throw Error("unavailable");return JSON.stringify(event)}}
- check((await aionLiveMain("answer",Fallback)).followUp==="次へ","legacy read fallback");
+ check((await aionLiveMain("answer",Fallback)).followUp==="次へ","legacy fallback");
+ const target="shortcuts-production://x-callback-url/ic-success/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";let urls=[];
+ const result=await aionCallback({...q,mode:"aion_callback_v1","x-success":target},true,Early,async u=>urls.push(u));
+ check(result.action==="follow_up"&&urls.length===1&&!urls[0].includes(encodeURIComponent("最初 & %")),"return only follow-up");
+ const terminal=await aionCallback({...q,mode:"aion_callback_v1","x-success":target,terminal:"1"},true,Early,async()=>{});
+ check(terminal.status==="held","terminal rejects extra model request");
  return passed;
 }
-test('AION fixed composer and one-shot live callback',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await liveCallbackExercise(source);console.log(passed.length+' live checks: '+passed.join(', '));});
-
+test('AION fixed composer, isolated menu, bounded thread and one-shot live callback',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await liveCallbackExercise(source);console.log(passed.length+' live conversation checks: '+passed.join(', '));});
