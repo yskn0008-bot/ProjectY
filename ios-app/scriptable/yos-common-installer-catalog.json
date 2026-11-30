@@ -232,8 +232,8 @@
       "id": "aion-output",
       "name": "YOS AION OUTPUT",
       "path": "ios-app/scriptable/YOS AION OUTPUT.js",
-      "commit": "6f67e9f7a210d20d354a003ca1f3f4dc6bbe9b13",
-      "sha256": "ab9e256c7d551f94094da15b492a97fa83bf094c591e15318f1f041b0f5d5a59"
+      "commit": "64542e18641cdc7e6aafbf97a958e67b7148786f",
+      "sha256": "04250e00afe44af8874ff642f1dff8daedd957c27ce87b671877784d8e118ccd"
     },
     {
       "id": "discovery-preflight-test",
