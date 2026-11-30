@@ -7,7 +7,7 @@ action_id = "dk.simonbs.Scriptable.RunScriptInlineIntent"
 placeholder = "__YOS_INSTALLER_2_BOOTSTRAP__"
 runtime = Path("tools/shortcut-factory/inline/common-installer-2-bootstrap.js").read_text(encoding="utf-8")
 assert runtime.startswith("// YOS Common Installer 2")
-assert "ed5a0dd48a73f3602eeef0fe8017ddd2a22682a5" in runtime and "c113d032e377be85acb8767672a67ebd5c473e66fa0b3b0ee34d90dc6681c301" in runtime
+assert "02a9e6a2976cc8179b83a00bdb27a28dcaf5bfd9" in runtime and "7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7" in runtime
 assert len(runtime) < 30000
 p = Path(sys.argv[1])
 w = plistlib.loads(p.read_bytes())

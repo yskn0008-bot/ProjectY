@@ -1,7 +1,7 @@
 // YOS Common Installer 2 — first installation only. No personal data or credentials.
 const NAME='YOS Common Installer 2';
-const PIN='ed5a0dd48a73f3602eeef0fe8017ddd2a22682a5';
-const EXPECTED='c113d032e377be85acb8767672a67ebd5c473e66fa0b3b0ee34d90dc6681c301';
+const PIN='02a9e6a2976cc8179b83a00bdb27a28dcaf5bfd9';
+const EXPECTED='7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7';
 const PATH='ios-app/scriptable/YOS%20Common%20Installer%202.js';
 function digest(text){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,

@@ -133,7 +133,7 @@ async function verifiedSource(entry,url){
     req.headers={'Accept':'application/vnd.github+json','User-Agent':'YOS-Common-Installer'};
     const payload=await req.loadJSON();
     if(req.response?.statusCode!==200||payload.encoding!=='base64'||typeof payload.content!=='string'||payload.size>1200000)throw Error('GitHub API応答が不正');
-    const bytes=Data.fromBase64String(payload.content.replace(/\\s/g,''));
+    const bytes=Data.fromBase64String(payload.content.replace(/\s/g,''));
     if(!bytes)throw Error('Base64データの復元に失敗');
     const candidate=bytes.toRawString();
     const actual=digest(candidate);

@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0",
-      "sha256": "411220c185ebca9a1bec439bbcc94c0aa40c0b66d91e3ac3c1e7088d3de81012"
+      "commit": "94aaeb89cf513e1dcc5d83c71f2326ee5e3d0893",
+      "sha256": "5976a645a09c02168ee2058dd13c0fd5832b378a02b9df2e0d9e5a115f6868c3"
     },
     {
       "id": "bravia-picture-off-repair",
@@ -239,8 +239,8 @@
       "id": "discovery-preflight-test",
       "name": "YOS DISCOVERY 実行検証 TEST",
       "path": "ios-app/scriptable/YOS DISCOVERY 実行検証 TEST.js",
-      "commit": "f3cfd9f6a98450f0ac5a82f89380533f613cffd1",
-      "sha256": "4c62bab714fa4e52e6e587bba91e9c1e445fed793a3620b4cdbcff8362623a7d"
+      "commit": "767f22428d1727a91d68c0ab211129649bc1f4fa",
+      "sha256": "a809794671f190b70779a2586454007407f43b77cc9bfab5ef4af22753c2af7d"
     },
     {
       "id": "operation-unified-test",

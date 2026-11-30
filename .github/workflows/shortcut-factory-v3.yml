@@ -186,7 +186,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --check 'ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js'
+          # Scriptable evaluates the source inside an async function (top-level return/await are valid).
+          node -e 'const fs = require("node:fs"); const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor; new AsyncFunction(fs.readFileSync(process.argv[1], "utf8"))' 'ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js'
           node --test ios-app/tests/bravia-quick-media.test.mjs ios-app/tests/bravia-v67-controls.test.mjs ios-app/tests/remote-v66-picture.test.mjs
           python3 tools/shortcut-factory/validate_secret_free.py 'tools/shortcut-factory/shortcuts/YOS BRAVIA クイック TEST.cherri'
 

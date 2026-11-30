@@ -27,12 +27,12 @@ async function run(options={}){
  async loadJSON(){if(options.offline)throw Error('network offline');this.response={statusCode:200};
  for(const t of catalog.targets)if(this.url.includes('/contents/'+t.path.split('/').map(encodeURIComponent).join('/')+'?ref='+t.commit)){
   const source=options.corruptApi?'// WRONG API CONTENT':sources[t.id];
-  return {encoding:'base64',content:Buffer.from(source,'utf8').toString('base64'),size:Buffer.byteLength(source)};
+  return {encoding:'base64',content:options.wrapApi?Buffer.from(source,'utf8').toString('base64').match(/.{1,60}/g).join('\n'):Buffer.from(source,'utf8').toString('base64'),size:Buffer.byteLength(source)};
  }
  throw Error('unexpected API '+this.url)}}
  class Alert{constructor(){this.title='';this.message='';this.actions=[]}addAction(x){this.actions.push(x)}addCancelAction(x){this.actions.push(x)}
  async presentAlert(){alerts.push({title:this.title,message:this.message});return choices.length?choices.shift():-1}}
- const Data={fromBase64String(s){return {toRawString(){return Buffer.from(s,'base64').toString('utf8')}}}};
+ const Data={fromBase64String(s){if(options.wrapApi&&/\s/.test(s))throw Error('strict base64 rejects whitespace');return {toRawString(){return Buffer.from(s,'base64').toString('utf8')}}}};
  const globals={Data,Request,Alert,FileManager:{iCloud:()=>cloud,local:()=>local},Safari:{open:x=>opened.push(x)},Script:{complete(){}},args:{shortcutParameter:options.id||'',queryParameters:{}},console};
  await vm.runInNewContext('(async()=>{'+script+'})()',globals,{timeout:10000});
  return {cloud,local,alerts,opened,requests};
@@ -696,3 +696,5 @@ test('verified unmanaged original Sleep Scene upgrades only after explicit confi
  assert.equal(JSON.parse(cloud.files.get(rec)).sha256,hash(fixtures['sleep-scene']));
  assert.equal(cloud.files.get('/icloud/YOS Common Installer Data/backups/'+encodeURIComponent(name)+'-'+hash(old)+'.txt'),old);
 });
+
+test('wrapped GitHub Contents base64 is normalized before strict decoding',async()=>{const r=await run({id:'timeline-auto',corruptRaw:true,wrapApi:true});assert.equal(r.cloud.files.get(target),fixtures['timeline-auto']);assert.equal(JSON.parse(r.cloud.files.get(receipt)).sha256,shipped.targets[0].sha256);});

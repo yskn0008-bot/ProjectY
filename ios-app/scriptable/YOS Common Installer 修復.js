@@ -5,10 +5,15 @@
 // Issue #900. Never runs concurrently with the installer being replaced.
 // No Keychain reads/writes, telemetry, credential collection, or device commands.
 // This temporary Scriptable helper is not a second permanent installer.
-const OFFICIAL_NAME='YOS Common Installer';
-const PIN='14f6ed6f87ee5197b82178210144b9ff40ca831f';
-const EXPECTED='c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863';
-const OLD_TRUSTED=new Set([
+const REPAIR_TWO=typeof args!=='undefined'&&args.queryParameters?.repair==='installer-2';
+const OFFICIAL_NAME=REPAIR_TWO?'YOS Common Installer 2':'YOS Common Installer';
+const PIN=REPAIR_TWO?'02a9e6a2976cc8179b83a00bdb27a28dcaf5bfd9':'06275de4ac4604ec6aa8447d4317e9fccda1773e';
+const EXPECTED=REPAIR_TWO?'7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7':'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9';
+const OLD_TRUSTED=new Set(REPAIR_TWO?[
+ '8569eebead7a91788e74ad32dcdd3796e28a0b489833ec0f78e18306cb2f8812',
+ 'c113d032e377be85acb8767672a67ebd5c473e66fa0b3b0ee34d90dc6681c301'
+]:[
+ 'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863',
  // Previous installed official release.
  '1fd8e27aab18c267569312689d206899ba9713eb654e7dbdd41dd2cf7b77b8d4',
  // Exact official 69ca7064 body without its final LF (Scriptable editor export).
@@ -25,8 +30,8 @@ const OLD_TRUSTED=new Set([
 const PICTURE='YOS BRAVIA Picture Off';
 const PICTURE_OLD='402901e68dc2e21b6206dc0702d6d7cfdff0865b33fd0a49e589377140a6d2ce';
 const PICTURE_NEW='a3fd9ef9193eb856ae3242626ae830d9020d8b4b2c2263cdc59d99fb8dc44a8d';
-const RAW='https://raw.githubusercontent.com/yskn0008-bot/ProjectY/'+PIN+'/ios-app/scriptable/YOS%20Common%20Installer.js';
-const API='https://api.github.com/repos/yskn0008-bot/ProjectY/contents/ios-app/scriptable/YOS%20Common%20Installer.js?ref='+PIN;
+const RAW='https://raw.githubusercontent.com/yskn0008-bot/ProjectY/'+PIN+'/ios-app/scriptable/'+encodeURIComponent(OFFICIAL_NAME)+'.js';
+const API='https://api.github.com/repos/yskn0008-bot/ProjectY/contents/ios-app/scriptable/'+encodeURIComponent(OFFICIAL_NAME)+'.js?ref='+PIN;
 const DATA_DIR='YOS Common Installer Data';
 
 function digest(text){
@@ -150,7 +155,7 @@ async function main(){
  const where=chosen.kind==='iCloud'?'iCloud':'このiPhone内';
  if(!known){
   await alert('既存コードを保護して停止',
-    'YOS Common Installer／'+where+'\nGitHub正式履歴に一致しません（識別 '+currentHash.slice(0,12)+'）。\nコード・受領証は一切変更していません。\n\n消画：'+picture,false);
+    OFFICIAL_NAME+'／'+where+'\nGitHub正式履歴に一致しません（識別 '+currentHash.slice(0,12)+'）。\nコード・受領証は一切変更していません。\n\n消画：'+picture,false);
   return;
  }
  if(currentHash===EXPECTED||digest(generatedHeaderOriginal(old)||'')===EXPECTED){
@@ -161,10 +166,10 @@ async function main(){
  }
  const newCode=await loadPinned();
  if(!newCode.startsWith('// Variables used by Scriptable.\n')||
-    !newCode.includes('// YOS_SCRIPT_NAME: YOS Common Installer')||
+    !newCode.split(/\r?\n/).includes('// YOS_SCRIPT_NAME: '+OFFICIAL_NAME)||
     !newCode.includes('async function install(entry)'))throw Error('配布コードの形式を確認できません');
  const ok=await alert('共通インストーラーだけ安全更新',
-   '対象：YOS Common Installer／'+where+
+   '対象：'+OFFICIAL_NAME+'／'+where+
    '\nGitHubで正式公開された旧版と一致しています。' +
    '\n元コードをバックアップし、同じ名前の本体だけ更新します。' +
    '\n「最新版」など別名のスクリプトや受領証、家電設定は変更しません。',true);
@@ -180,7 +185,7 @@ async function main(){
  const backupDir=fm.joinPath(dataDir,'bootstrap-backups');
  if(!fm.fileExists(dataDir))fm.createDirectory(dataDir,true);
  if(!fm.fileExists(backupDir))fm.createDirectory(backupDir,true);
- const backup=fm.joinPath(backupDir,'YOS Common Installer-'+currentHash+'.js');
+ const backup=fm.joinPath(backupDir,OFFICIAL_NAME+'-'+currentHash+'.js');
  if(fm.fileExists(backup)){
   if(await readFile(fm,backup)!==old)throw Error('既存バックアップの内容が異なります。変更せず停止');
  }else{
