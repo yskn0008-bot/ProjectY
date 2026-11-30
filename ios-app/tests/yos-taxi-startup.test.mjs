@@ -186,3 +186,28 @@ test('large widget summary remains stable between updates and keeps unrecorded d
  const v=fn(f,snapshot,p,day,now);assert.equal(v.monthSales,10000);assert.equal(v.monthRemaining,990000);assert.equal(v.progress,1);assert.equal(v.shiftCount,1);
  assert.deepEqual(v,fn(f,snapshot,p,day,now+86400000));assert.match(v.freshness,/11-30 09:00 JST/);
 });
+
+
+test('weighted monthly targets reconcile the exact remaining budget, holidays and days off',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const fn=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('function targetAllocation()'))+';({taxiGoalWeight,taxiMonthlyTargets})');
+ const p={target:50000,days:{'2026-12-02':{off:true,target:null},'2026-12-04':{off:false,target:60000}}};
+ const a=fn.taxiMonthlyTargets('2026-12','2026-12-01',p,[],null);
+ assert.equal(Object.values(a.targets).reduce((s,v)=>s+(v??0),0),1000000);
+ assert.equal(a.targets['2026-12-02'],0);assert.equal(a.targets['2026-12-04'],60000);
+ assert.ok(a.targets['2026-12-05']>a.targets['2026-12-07']);assert.equal(fn.taxiGoalWeight('2026-12-31'),150);
+ assert.equal(fn.taxiGoalWeight('2027-03-21'),150);
+ assert.equal(fn.taxiMonthlyTargets('2026-12','2026-12-02',p,[{day:'2026-12-01',amount:40000}],null).remaining,960000);
+ assert.equal(fn.taxiMonthlyTargets('2028-01','2028-01-01',{days:{}},[],null).holidayKnown,false);
+});
+test('second tap undoes only the last duty action and protects actual rides',()=>{
+ const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');
+ const d='2026-11-30',at=Date.parse('2026-11-30T17:00:00+09:00'),f={mode:'営業前',start:null,wait:null,empty:null,localSales:null,observations:[]};
+ const att=k.apply(f,d,'attendance',at).field,dep=k.apply(att,d,'departure',at+3000).field,ret=k.apply(dep,d,'return',at+3600000).field,leave=k.apply(ret,d,'leave',at+3603000).field;
+ assert.equal(k.undo(att,d,'attendance',at+2000).ok,true);assert.equal(k.undo(att,d,'attendance',at+1000).ok,false);
+ assert.equal(k.undo(dep,d,'attendance',at+6000).ok,false);assert.equal(k.undo(dep,d,'departure',at+6000,true).ok,false);
+ assert.equal(k.undo(dep,d,'departure',at+6000).field.start,null);
+ assert.equal(k.undo(ret,d,'return',at+3603000).field.mode,'空車');
+ assert.equal(k.undo(leave,d,'leave',at+3606000).field.dutyV1.return,ret.dutyV1.return);
+ assert.equal(k.undo(leave,d,'return',at+3606000).ok,false);
+});
