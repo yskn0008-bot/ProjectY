@@ -228,7 +228,10 @@ async function moneyDevicePreview(){
 }
 
 async function main(){
- if(config.runsInApp&&!config.runsInWidget){await moneyDevicePreview();return;}
+ if(config.runsInApp&&!config.runsInWidget){
+  if(typeof args!=="undefined"&&args.queryParameters?.preview==="1"){await moneyDevicePreview();return;}
+  const web=new WebView();await web.loadHTML(moneyDesign04Views({},MONEY_PREVIEW_CSS));await web.present();return;
+ }
  const fm=FileManager.local(),family=config.widgetFamily||"medium";
  const data=DOMAIN==="taxi"?taxiData(fm,Date.now()):DOMAIN==="money"?await moneyData(fm):await outingData();
  const w=DOMAIN==="money"?renderMoneyWidget04(data,family,Date.now()):makeWidget(data,family);
