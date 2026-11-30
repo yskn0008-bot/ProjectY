@@ -14,7 +14,7 @@ const allowed={
   floor:['on','off']
 };
 function link(page,action){
-  if(!Object.prototype.hasOwnProperty.call(allowed,page)||!allowed[page].includes(action||''))throw Error('ACTION_REJECTED');
+  if(!Object.prototype.hasOwnProperty.call(allowed,page)||(action && !allowed[page].includes(action)))throw Error('ACTION_REJECTED');
   return base+'?widgetPage='+encodeURIComponent(page)+(action?'&widgetAction='+encodeURIComponent(action):'');
 }
 function label(stack,value,size=12,bold=false,color='#493D37',lines=1){
@@ -29,7 +29,7 @@ function tile(parent,title,subtitle,page,action,compact){
 }
 function row(w,items,compact){
   const line=w.addStack();line.layoutHorizontally();
-  items.forEach((a,i)=>{if(i)line.addSpacer(6);const x=tile(line,...a,compact);x.size=new Size(0,compact?48:61)});
+  items.forEach((a,i)=>{if(i)line.addSpacer(6);tile(line,...a,compact)});
 }
 function draw(family){
   const w=new ListWidget();
