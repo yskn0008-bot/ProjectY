@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T22:42:27+09:00",
+  "updated_at": "2026-11-30T22:55:21+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -33,14 +33,14 @@
       "updated_at": "2026-11-30T13:34:42Z"
     },
     {
-      "id": "github-pr-1001",
-      "title": "PR #1001 Self: modern Clarity format compatibility and user-confirmed photo comparison",
+      "id": "github-pr-1025",
+      "title": "PR #1025 YOS Money: open dashboard directly without selection menu",
       "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1001",
-      "updated_at": "2026-11-30T04:55:23Z"
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1025",
+      "updated_at": "2026-11-30T13:54:33Z"
     },
     {
       "id": "github-pr-1005",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1024をレビューして公開判断する",
+      "next_action": "PR #1025をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T22:42:27+09:00",
+      "last_update": "2026-11-30T22:55:21+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T22:42:27+09:00",
+      "last_update": "2026-11-30T22:55:21+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1024をレビューして公開判断する",
+      "next_action": "PR #1025をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T22:42:27+09:00",
+      "last_update": "2026-11-30T22:55:21+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "32c6dc9f793dfae3aa0949914d1224cc8735e31cf0c7907ef6392d5d2cbf7754"
+  "github_snapshot_hash": "3db7d2b3ba3cb7870cb0c30e71b8731c32e4ee42324c5a6ef1166ca91dbf9712"
 }
