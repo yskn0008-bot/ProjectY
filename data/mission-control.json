@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T16:12:11+09:00",
+  "updated_at": "2026-11-30T16:15:18+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -13,14 +13,14 @@
   },
   "inbox": [
     {
-      "id": "github-pr-1002",
-      "title": "PR #1002 YOS Common Installer: one searchable unified catalog",
+      "id": "github-pr-1011",
+      "title": "PR #1011 YOS TAXI｜ウィジェット内で勤務・リサーチ直接実行",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1002",
-      "updated_at": "2026-11-30T07:11:35Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1011",
+      "updated_at": "2026-11-30T07:14:49Z"
     },
     {
       "id": "github-pr-976",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T07:11:22Z"
+      "updated_at": "2026-11-30T07:12:07Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-5391834f658c",
+      "title": "YOS Common Installer: one searchable unified catalog (#1002)",
+      "completed_at": "2026-11-30T07:14:42Z",
+      "result": "GitHub mainへ反映（5391834）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5391834f658c48c8ca0118da5ea74aa1e4369b4d"
+    },
+    {
       "id": "github-commit-9c8aa12a78ac",
       "title": "Fix Morning actual installer format rejection (#1009)",
       "completed_at": "2026-11-30T06:43:54Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ed70089a0b2ba9c0ac0b10b4f0c91a9aa95b09c3"
     },
     {
-      "id": "github-commit-a0485fbbe37b",
-      "title": "YOS TAXI: control widget and rolling three-month calendar (#1003)",
-      "completed_at": "2026-11-30T05:15:29Z",
-      "result": "GitHub mainへ反映（a0485fb）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a0485fbbe37ba9dd5e6ec6d75fdf5e63d908e17a"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1002をレビューして公開判断する",
+      "next_action": "PR #1011をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T16:12:11+09:00",
+      "last_update": "2026-11-30T16:15:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T16:12:11+09:00",
+      "last_update": "2026-11-30T16:15:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1002をレビューして公開判断する",
+      "next_action": "PR #1011をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T16:12:11+09:00",
+      "last_update": "2026-11-30T16:15:18+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "862bcf223593cd935ababb7cc012710c9c42d3bc2e38343d86a651e2d8e778bd"
+  "github_snapshot_hash": "613bb368d0da620056bc37241ff5e246e61abf586eefaad40361b77a3474d5a9"
 }
