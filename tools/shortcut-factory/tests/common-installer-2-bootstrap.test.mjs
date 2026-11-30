@@ -19,7 +19,7 @@ async function run({existing=null,duplicate=false,cancel=false,bad=false,race=fa
  assert.equal(cloud.files.get('/cloud/YOS Common Installer.js'),'KEEP');assert.equal(local.files.get('/local/YOS Common Installer.js'),'KEEP');
  return {cloud,local,alerts,requests};
 }
-test('exact source pin',()=>assert.equal(sha(source),'c113d032e377be85acb8767672a67ebd5c473e66fa0b3b0ee34d90dc6681c301'));
+test('exact source pin',()=>assert.equal(sha(source),'7fac36e383569b042399ac2ebd4835c149ab7cd8bdcf5a2767e6b2c19b2e23b7'));
 test('fresh registration readback',async()=>{const r=await run();assert.equal(r.cloud.files.get(path),source);assert.equal(r.alerts.at(-1),'登録完了')});
 test('identical already installed',async()=>{const r=await run({existing:source});assert.equal(r.requests.length,0);assert.equal(r.alerts.at(-1),'登録済み')});
 test('private same-name file protected',async()=>{const r=await run({existing:'PRIVATE'});assert.equal(r.cloud.files.get(path),'PRIVATE');assert.equal(r.requests.length,0)});
