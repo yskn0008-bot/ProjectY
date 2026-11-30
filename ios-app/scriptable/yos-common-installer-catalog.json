@@ -260,8 +260,8 @@
       "id": "journal-widget",
       "name": "YOS JOURNAL Widget",
       "path": "ios-app/scriptable/widget05/YOS JOURNAL Widget.js",
-      "commit": "f366f883865748a8c496f2584556ef197d337d2e",
-      "sha256": "4cedc130e81320b99e2aea78f179bbbd6235eca25cd10804d72b5c3b1caf4901"
+      "commit": "895cf9aae01c0c544442453e1dd84848433c99ca",
+      "sha256": "c18abc6365613c7a7b664b8cadb54fa1ff1a3b0d70272e58120be4bd64b6b11c"
     }
   ]
 }
