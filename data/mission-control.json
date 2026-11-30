@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T21:45:35+09:00",
+  "updated_at": "2026-11-30T21:46:27+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -21,6 +21,16 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1014",
       "updated_at": "2026-11-30T08:27:14Z"
+    },
+    {
+      "id": "github-pr-1018",
+      "title": "PR #1018 YOS WIDGET 05｜JOURNAL・ホームコントロール 小中大 Scriptable widgets",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1018",
+      "updated_at": "2026-11-30T12:45:41Z"
     },
     {
       "id": "github-pr-1001",
@@ -83,16 +93,6 @@
       "updated_at": "2026-11-30T10:02:55Z"
     },
     {
-      "id": "github-pr-1018",
-      "title": "PR #1018 YOS WIDGET 05｜JOURNAL・ホームコントロール 小中大 Scriptable widgets",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1018",
-      "updated_at": "2026-11-30T12:44:31Z"
-    },
-    {
       "id": "github-pr-1019",
       "title": "PR #1019 YOS WIDGET 04｜TAXI・Money・外出移動 9サイズ試作（System確認待ち）",
       "type": "GitHub PR",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T12:44:55Z"
+      "updated_at": "2026-11-30T12:45:53Z"
     },
     {
       "id": "github-issue-234",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1014をレビューして公開判断する",
+      "next_action": "PR #1018をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T21:45:35+09:00",
+      "last_update": "2026-11-30T21:46:27+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T21:45:35+09:00",
+      "last_update": "2026-11-30T21:46:27+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1014をレビューして公開判断する",
+      "next_action": "PR #1018をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T21:45:35+09:00",
+      "last_update": "2026-11-30T21:46:27+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "f3acfe9a366c199274e8723cb946b45210cc72335b38f0e19f55867d33b8f41a"
+  "github_snapshot_hash": "95c0245572dd97661670758de448728e9922f885b6a9b5e6c2a5cbcd3e6f8630"
 }
