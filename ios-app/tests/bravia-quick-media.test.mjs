@@ -314,7 +314,7 @@ test('floor uses existing alternate module, retries only stale reads and verifie
  const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
  let clients=0,reads=0,writes=0,actual=false,failRead=false,ignoreWrite=false,invalid=false;
  const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
- const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);assert.equal(repeat,false);return{invalidate(){}}}};
+ const Timer={schedule(ms,repeat,cb){assert.ok([6000,10000,28000].includes(ms));assert.equal(repeat,false);return{invalidate(){}}}};
  async function query(q,retry){
   if(q.method==='get_device_info'){reads++;if(failRead){failRead=false;throw Error('stale')};return {result:{device_on:invalid?'false':actual}}}
   assert.equal(q.method,'set_device_info');assert.equal(retry,false);writes++;if(!ignoreWrite)actual=q.params.device_on;return {};
@@ -335,13 +335,13 @@ test('floor uses existing alternate module, retries only stale reads and verifie
 test('floor timeout invalidates a late connection and never writes an appliance',async()=>{
  const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
  let expire,resolveClient,clients=0,writes=0,invalidations=0;
- const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);expire=cb;return{invalidate(){invalidations++}}}};
+ const intervals=[];const Timer={schedule(ms,repeat,cb){intervals.push(ms);expire=cb;return{invalidate(){invalidations++}}}};
  const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
  const client={query:async q=>{if(q.method==='set_device_info')writes++;return {result:{device_on:false}}}};
  const importModule=()=>({clientForHost:async()=>{clients++;return clients===1?new Promise(r=>resolveClient=r):client}});
  const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed',part+';return {readFloor,controlFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false);
  const pending=api.controlFloor('on');expire();await assert.rejects(pending,/時間切れ/);resolveClient(client);await Promise.resolve();await Promise.resolve();
- assert.equal(writes,0);assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);assert.equal(invalidations,2);
+ assert.equal(writes,0);assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);assert.equal(invalidations,2);assert.deepEqual(intervals,[28000,6000]);
 });
 
 test('HOME extra-large variants preserve the six original widget routes and expose only valid links',async()=>{
@@ -383,5 +383,30 @@ test('XL native tiles keep separate navigation targets and enlarge the actual re
   assert.ok(links.every(x=>x.url.startsWith('scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?')));
   assert.ok(nodes.filter(x=>x.imageSize).every(x=>x.imageSize.width===size));
   if(page==='home'){assert.ok(links.some(x=>x.url.endsWith('widgetAction=scene-sleep')));for(const p of ['tv','devices','settings'])assert.ok(links.some(x=>x.url.endsWith('widgetPage='+p)))}
+ }
+});
+
+// Explicit floor setup: authenticate/read before storing, bounded diagnostic, no secret or writes.
+test('floor setup only persists after verified read and displays bounded sanitized failure',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('async function controlFloor'));
+ for(const mode of ['ok','fail','secret','missing','cancel','timeout','closed']){
+  let stored='192.168.1.20',saved=0,probes=0,alerts=[];
+  const Keychain={contains:()=>true,get:()=>stored,set:(k,v)=>{stored=v;saved++}};
+  class Alert{addTextField(){}addAction(){}addCancelAction(){}textFieldValue(){return '192.168.1.21'}async presentAlert(){alerts.push(this.message);return mode==='cancel'?-1:0}}
+  const Timer={schedule(ms,repeat,fn){assert.equal(ms,28000);assert.equal(repeat,false);if(mode==='timeout')fn();return{invalidate(){}}}};
+  const mod={probeForHost:async(host,report)=>{probes++;report('KLAP認証開始');if(mode==='timeout')return new Promise(()=>{});if(mode==='fail')throw Error('ランプ接続失敗：KLAP認証開始 (HTTP 403)');if(mode==='secret')throw Error('private raw detail');return {client:{query(){}},raw:{result:{device_on:true}}}}};
+  const fn=new Function('CONFIG','Keychain','Timer','Alert','importModule','homeClosed',part+';return configureFloor')({floor:{key:'floor'}},Keychain,Timer,Alert,()=>mode==='missing'?{}:mod,mode==='closed');
+  const out=await fn();assert.equal(saved,mode==='ok'?1:0);assert.equal(stored,mode==='ok'?'192.168.1.21':'192.168.1.20');assert.equal(out.ok,mode==='ok'||mode==='cancel');assert.ok(!JSON.stringify({out,alerts}).includes('private raw detail'));if(mode==='fail')assert.match(out.message,/HTTP 403/);if(mode==='cancel')assert.equal(probes,0);
+ }
+});
+
+test('shared core floor probe uses read-only KLAP and exposes only controlled stages',async()=>{
+ const core=fs.readFileSync(new URL('../scriptable/remote-widgets/YOS Tapo H110 Core.js',import.meta.url),'utf8');const probe=core.slice(core.indexOf('async function probeForHost'),core.indexOf('async function fireFriendly'));
+ for(const mode of ['ok','403','auth','crypto','missing','invalidState','invalidHost']){
+  const requests=[];class Box{async init(){if(mode==='crypto')throw Error('hidden')}}
+  class Client{async post(path){requests.push(path);if(mode==='403'&&path==='handshake1'){const e=Error('hidden');e.status=403;throw e}return {}}async query(q,retry){assert.equal(q.method,'get_device_info');assert.equal(retry,false);await this.post('handshake1');if(mode==='auth')throw Error('hidden');await this.post('handshake2');await this.post('request');return {result:{device_on:mode==='invalidState'?'false':true}}}}
+  const fn=new Function('getCredentials','WebCryptoBox','KlapV2',probe+';return probeForHost')(()=>{if(mode==='missing')throw Error('hidden');return {user:'fake',pass:'fake'}},Box,Client);
+  const expected={403:'KLAP認証開始 (HTTP 403)',auth:'KLAP認証応答照合',crypto:'暗号処理初期化',missing:'保存済み認証情報確認',invalidState:'状態応答検証',invalidHost:'IP確認'};
+  if(mode==='ok'){const out=await fn('192.168.1.1');assert.equal(out.raw.result.device_on,true);assert.ok(!Object.hasOwn(out.client,'post'));assert.deepEqual(requests,['handshake1','handshake2','request'])}else await assert.rejects(fn(mode==='invalidHost'?'8.8.8.8':'192.168.1.1'),e=>e.message==='ランプ接続失敗：'+expected[mode]);
  }
 });
