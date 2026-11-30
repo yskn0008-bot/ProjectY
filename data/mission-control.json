@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:34:44+09:00",
+  "updated_at": "2026-11-30T09:41:22+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -50,7 +50,7 @@
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/990",
-      "updated_at": "2026-11-30T00:33:44Z"
+      "updated_at": "2026-11-30T00:35:54Z"
     },
     {
       "id": "github-pr-832",
@@ -103,14 +103,14 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-991",
-      "title": "PR #991 Self: daily mission persistence and whole-row toggle",
+      "id": "github-pr-992",
+      "title": "PR #992 YOS System: restore existing GitHub installer delivery and repair paths",
       "type": "GitHub PR",
       "status": "draft",
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/991",
-      "updated_at": "2026-11-30T00:33:26Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/992",
+      "updated_at": "2026-11-30T00:40:30Z"
     },
     {
       "id": "github-issue-10",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:33:45Z"
+      "updated_at": "2026-11-30T00:38:46Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-785200d629f0",
+      "title": "Self: preserve local daily mission checks and whole-row toggle",
+      "completed_at": "2026-11-30T00:37:42Z",
+      "result": "GitHub mainへ反映（785200d）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/785200d629f0548756ea9b6ff0fa5c1add078f37"
+    },
+    {
       "id": "github-commit-e0298ac7a8de",
       "title": "AION OUTPUT: fixed composer and one-shot live callback (#989)",
       "completed_at": "2026-11-30T00:33:57Z",
@@ -241,13 +248,6 @@
       "completed_at": "2026-11-30T00:24:06Z",
       "result": "GitHub mainへ反映（4d2f11e）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/4d2f11e0dee3da9d1f6f5dc1a7cb4d5cf7aba5d1"
-    },
-    {
-      "id": "github-commit-5ddd5fdc65fb",
-      "title": "YOS TAXI: maximize medium widget and separate large dashboard (#987)",
-      "completed_at": "2026-11-30T00:04:30Z",
-      "result": "GitHub mainへ反映（5ddd5fd）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5ddd5fdc65fb1cb0c9a109f4bd59d0fb4cc87910"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:34:44+09:00",
+      "last_update": "2026-11-30T09:41:22+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:34:44+09:00",
+      "last_update": "2026-11-30T09:41:22+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:34:44+09:00",
+      "last_update": "2026-11-30T09:41:22+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "87259662b647dc2c207ca45e3514c6b3a4c63ed01a0bdd3db6bc2b4f998b9c92"
+  "github_snapshot_hash": "9e81ae41907e3597a5e94b1d9c38002ee94911f78ac9c24cadada08fd2a5af61"
 }
