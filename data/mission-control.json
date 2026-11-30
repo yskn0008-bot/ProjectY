@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:15:51+09:00",
+  "updated_at": "2026-11-30T09:23:14+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -50,7 +50,7 @@
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/988",
-      "updated_at": "2026-11-30T00:15:12Z"
+      "updated_at": "2026-11-30T00:22:16Z"
     },
     {
       "id": "github-pr-832",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:14:51Z"
+      "updated_at": "2026-11-30T00:22:17Z"
     },
     {
       "id": "github-issue-234",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:15:51+09:00",
+      "last_update": "2026-11-30T09:23:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:15:51+09:00",
+      "last_update": "2026-11-30T09:23:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:15:51+09:00",
+      "last_update": "2026-11-30T09:23:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "ac9ae2738cadd1c6c7a3ab3660d72c889b39aab16c09a03e308d1e3119fb10bc"
+  "github_snapshot_hash": "859b066476e0eb4406dd5e50fcf3c852caa4a9513328b0b0cd34b6e2395ab1ee"
 }
