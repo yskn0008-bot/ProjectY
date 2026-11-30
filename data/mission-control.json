@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T22:32:50+09:00",
+  "updated_at": "2026-11-30T23:05:37+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -23,14 +23,14 @@
       "updated_at": "2026-11-30T08:27:14Z"
     },
     {
-      "id": "github-pr-1023",
-      "title": "PR #1023 YOS Money: register fixed UI and four-size device preview in Common Installer",
+      "id": "github-pr-1024",
+      "title": "PR #1024 YOS JOURNAL Widget｜iOS 27 特大縦型対応",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1023",
-      "updated_at": "2026-11-30T13:31:46Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1024",
+      "updated_at": "2026-11-30T13:34:42Z"
     },
     {
       "id": "github-pr-1001",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T13:31:47Z"
+      "updated_at": "2026-11-30T13:41:44Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-ad6a3f7c9696",
-      "title": "YOS WIDGET 05: JOURNAL v2 widget and safe installer registration",
-      "completed_at": "2026-11-30T13:29:26Z",
-      "result": "GitHub mainへ反映（ad6a3f7）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ad6a3f7c9696c12ce0dd5f8137dba57561e12356"
+      "id": "github-commit-89b4ae6ffea7",
+      "title": "Merge pull request #1025 from yskn0008-bot/fix/yos-money-direct-ui-launch",
+      "completed_at": "2026-11-30T14:04:52Z",
+      "result": "GitHub mainへ反映（89b4ae6）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/89b4ae6ffea717bac2e0c32542cc3cd3af5688b2"
     },
     {
-      "id": "github-commit-0f2f86fe033e",
-      "title": "chore(yos-ai): retry deferred approved release (1/4)",
-      "completed_at": "2026-11-30T12:25:25Z",
-      "result": "GitHub mainへ反映（0f2f86f）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/0f2f86fe033e16f3031a7f0c235219850daaf0f9"
+      "id": "github-commit-6decad368567",
+      "title": "Pin direct Money launch in existing installer",
+      "completed_at": "2026-11-30T13:54:10Z",
+      "result": "GitHub mainへ反映（6decad3）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/6decad368567b244bd2476e39a725ef6184b0599"
     },
     {
-      "id": "github-commit-fb46846ff0fe",
-      "title": "YOS TAXI: evidence-aligned efficiency and AION analysis (#1022)",
-      "completed_at": "2026-11-30T10:57:38Z",
-      "result": "GitHub mainへ反映（fb46846）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/fb46846ff0fe194238ecca38f31ffb1d4e7780c2"
+      "id": "github-commit-04f97da8db24",
+      "title": "Open Money dashboard directly; keep explicit preview mode",
+      "completed_at": "2026-11-30T13:54:07Z",
+      "result": "GitHub mainへ反映（04f97da）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/04f97da8db24d5f539adf102fb943ac5ee0fe412"
     },
     {
-      "id": "github-commit-eadb790854fb",
-      "title": "YOS TAXI: return buffer, report intake and unified analytics (#1021)",
-      "completed_at": "2026-11-30T10:20:58Z",
-      "result": "GitHub mainへ反映（eadb790）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/eadb790854fbf2819e15e86d194e52b07f4471b8"
+      "id": "github-commit-3b0ffebe9614",
+      "title": "Merge pull request #1023 from yskn0008-bot/fix/yos-money-widget-device-preview-f324ec07",
+      "completed_at": "2026-11-30T13:41:42Z",
+      "result": "GitHub mainへ反映（3b0ffeb）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3b0ffebe961491c3b2c7c7f1c010095ace156a56"
     },
     {
-      "id": "github-commit-18646961dab3",
-      "title": "fix(taxi): separate Nov 30 daily goal and restore predeparture control",
-      "completed_at": "2026-11-30T09:46:46Z",
-      "result": "GitHub mainへ反映（1864696）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/18646961dab359d2c879649e1afd8c4b74e2551a"
+      "id": "github-commit-91a584151cda",
+      "title": "Merge current main, preserving JOURNAL and all 37 existing catalog entries",
+      "completed_at": "2026-11-30T13:31:12Z",
+      "result": "GitHub mainへ反映（91a5841）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/91a584151cda4b6390f93d18ec7a4d222964bcac"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1023をレビューして公開判断する",
+      "next_action": "PR #1024をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T22:32:50+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T22:32:50+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1023をレビューして公開判断する",
+      "next_action": "PR #1024をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T22:32:50+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "26a6a6194124c596b73817c2d7250a12734044c12d588deb4c51dec49f023ec3"
+  "github_snapshot_hash": "0a34f68f7a7f436645033881218bae6ce45ee0a3a92938ff497f9b02d5f8fd6b"
 }
