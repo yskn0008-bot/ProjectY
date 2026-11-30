@@ -259,7 +259,7 @@ test('six HOME widget pages use a single script, small widgets only open the pag
  function urls(w){return [...(w.url?[w.url]:[]),...(w.children||[]).flatMap(urls)]}
  for(const [p,commands] of [['home',0],['tv',4],['light',4],['ac',4],['floor',2],['settings',0]]){
   const w=render(p,'medium'),small=render(p,'small');
-  assert.match(w.url,/scriptName=YOS%20Remote%20Hub%20Quick%20TEST/);
+  assert.match(w.url,/\/run\/YOS%20Remote%20Hub%20Quick%20TEST\?/);
   assert.ok(w.url.endsWith('widgetPage='+p));
   assert.equal(urls(w).filter(x=>x.includes('widgetAction=')).length,commands);
   assert.equal(urls(small).filter(x=>x.includes('widgetAction=')).length,0);
