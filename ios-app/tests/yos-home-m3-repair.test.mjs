@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 const baseScript=fs.readFileSync(new URL('../scriptable/YOS Common Installer.js',import.meta.url),'utf8');
 const shipped=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-catalog.json',import.meta.url),'utf8'));
-const fixture=fs.readFileSync(new URL('../scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js',import.meta.url),'utf8');const old='// YOS_SCRIPT_NAME: YOS Remote Hub Quick TEST\n// synthetic M3 pre-update fixture\n';const targetEntry=shipped.targets.find(t=>t.id==='remote-hub-quick-test');const homeCatalog={schema:1,targets:[{...targetEntry,commit:'f'.repeat(40),sha256:crypto.createHash('sha256').update(fixture).digest('hex')}]};const fixtures={'remote-hub-quick-test':fixture};
+const fixture=fs.readFileSync(new URL('../scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js',import.meta.url),'utf8');const old='// YOS_SCRIPT_NAME: YOS Remote Hub Quick TEST\n// synthetic M3 pre-update fixture\n';const targetEntry=shipped.targets.find(t=>t.id==='remote-hub-quick-test');const homeCatalog={schema:1,repository:shipped.repository,targets:[{...targetEntry,commit:'f'.repeat(40),sha256:crypto.createHash('sha256').update(fixture).digest('hex')}]};const fixtures={'remote-hub-quick-test':fixture};
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');const script=baseScript.replace('f56c95e29db731f8cb5a5a9785d1db16a1331258260647294544e158650d03be',hash(old));
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fm(root){

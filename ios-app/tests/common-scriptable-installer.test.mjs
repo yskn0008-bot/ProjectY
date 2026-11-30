@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 const script=fs.readFileSync(new URL('../scriptable/YOS Common Installer.js',import.meta.url),'utf8');
 const shipped=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-catalog.json',import.meta.url),'utf8'));
+const secondaryShipped=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-2-catalog.json',import.meta.url),'utf8'));
 const fixtures=Object.fromEntries(shipped.targets.map(t=>[t.id,fs.readFileSync(new URL('../scriptable/'+t.path.slice('ios-app/scriptable/'.length),import.meta.url),'utf8')]));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -19,23 +20,30 @@ function fm(root){
 }
 async function run(options={}){
  const cloud=options.cloud||fm('/icloud'),local=options.local||fm('/local'),catalog=options.catalog||shipped;
+ const secondary=options.secondary||secondaryShipped,allEntries=[...catalog.targets,...(catalog.additional_targets||[]),...secondary.targets];
+ const tableSnapshots=[];
  const sources=options.sources||fixtures,choices=[...(options.choices||[0,-1])],alerts=[],opened=[],requests=[];
  class Request{constructor(url){this.url=url;this.response=null;this.headers={};requests.push(url)}
  async loadString(){if(options.offline)throw Error('network offline');this.response={statusCode:options.status||200};if(this.url.includes('yos-common-installer-catalog.json'))return JSON.stringify(catalog);
- for(const t of catalog.targets)if(this.url.includes('/'+t.commit+'/')&&this.url.endsWith(t.path.split('/').map(encodeURIComponent).join('/')))return options.corruptRaw?'// WRONG RAW CONTENT':sources[t.id];
+ if(this.url.includes('yos-common-installer-2-catalog.json')){if(options.secondaryOffline)throw Error('secondary offline');return JSON.stringify(secondary);}
+ for(const t of allEntries)if(this.url.includes('/'+t.commit+'/')&&this.url.endsWith(t.path.split('/').map(encodeURIComponent).join('/')))return options.corruptRaw?'// WRONG RAW CONTENT':sources[t.id];
  throw Error('unexpected '+this.url)}
  async loadJSON(){if(options.offline)throw Error('network offline');this.response={statusCode:200};
- for(const t of catalog.targets)if(this.url.includes('/contents/'+t.path.split('/').map(encodeURIComponent).join('/')+'?ref='+t.commit)){
+ for(const t of allEntries)if(this.url.includes('/contents/'+t.path.split('/').map(encodeURIComponent).join('/')+'?ref='+t.commit)){
   const source=options.corruptApi?'// WRONG API CONTENT':sources[t.id];
   return {encoding:'base64',content:options.wrapApi?Buffer.from(source,'utf8').toString('base64').match(/.{1,60}/g).join('\n'):Buffer.from(source,'utf8').toString('base64'),size:Buffer.byteLength(source)};
  }
  throw Error('unexpected API '+this.url)}}
- class Alert{constructor(){this.title='';this.message='';this.actions=[]}addAction(x){this.actions.push(x)}addCancelAction(x){this.actions.push(x)}
+ class Alert{constructor(){this.title='';this.message='';this.actions=[]}addAction(x){this.actions.push(x)}addCancelAction(x){this.actions.push(x)}addTextField(){}textFieldValue(){return options.query||''}
  async presentAlert(){alerts.push({title:this.title,message:this.message});return choices.length?choices.shift():-1}}
  const Data={fromBase64String(s){if(options.wrapApi&&/\s/.test(s))throw Error('strict base64 rejects whitespace');return {toRawString(){return Buffer.from(s,'base64').toString('utf8')}}}};
  const globals={Data,Request,Alert,FileManager:{iCloud:()=>cloud,local:()=>local},Safari:{open:x=>opened.push(x)},Script:{complete(){}},args:{shortcutParameter:options.id||'',queryParameters:{}},console};
+ if(options.tableActions){
+  globals.UITableRow=class{addText(title){this.label=title}};
+  globals.UITable=class{constructor(){this.rows=[]}addRow(row){this.rows.push(row)}removeAllRows(){this.rows=[]}reload(){}async present(){tableSnapshots.push(this.rows.map(r=>r.label));for(const label of options.tableActions){const row=this.rows.find(r=>r.label===label);assert.ok(row&&row.onSelect,'missing selectable row '+label);await row.onSelect();tableSnapshots.push(this.rows.map(r=>r.label));if(row.dismissOnSelect)break;}}};
+ }
  await vm.runInNewContext('(async()=>{'+script+'})()',globals,{timeout:10000});
- return {cloud,local,alerts,opened,requests};
+ return {cloud,local,alerts,opened,requests,tableSnapshots};
 }
 const target='/icloud/YOS Timeline Auto.js',receipt='/icloud/YOS Common Installer Data/YOS%20Timeline%20Auto.receipt.json',marker='/icloud/YOS Common Installer Data/YOS%20Timeline%20Auto.pending.json';
 test('catalog pins original bytes, canonical script names and SHA256',()=>{
@@ -698,3 +706,69 @@ test('verified unmanaged original Sleep Scene upgrades only after explicit confi
 });
 
 test('wrapped GitHub Contents base64 is normalized before strict decoding',async()=>{const r=await run({id:'timeline-auto',corruptRaw:true,wrapApi:true});assert.equal(r.cloud.files.get(target),fixtures['timeline-auto']);assert.equal(JSON.parse(r.cloud.files.get(receipt)).sha256,shipped.targets[0].sha256);});
+
+const secondaryPayload='// Variables used by Scriptable.\n// YOS_SCRIPT_NAME: YOS Secondary Sample\nScript.complete()\n';
+const secondaryEntry={id:'secondary-sample',name:'YOS Secondary Sample',path:'ios-app/scriptable/YOS Secondary Sample.js',commit:'b'.repeat(40),sha256:hash(secondaryPayload)};
+const secondaryFixture={...secondaryShipped,targets:[secondaryEntry]};
+const secondarySources={...fixtures,[secondaryEntry.id]:secondaryPayload};
+test('unified native list contains primary, extension and secondary entries with no writes until selected',async()=>{
+ const r=await run({secondary:secondaryFixture,sources:secondarySources,tableActions:[]});
+ const list=r.tableSnapshots[0];
+ assert.ok(list.includes('YOS TAXI'));assert.ok(list.includes('YOS Secondary Sample'));assert.ok(list.includes('YOS Timeline Auto'));
+ assert.equal(list.length,shipped.targets.length+(shipped.additional_targets||[]).length+secondaryFixture.targets.length+2);
+ assert.equal(r.cloud.files.size,0);assert.equal(r.local.files.size,0);
+});
+test('unified search normalizes full-width letters, filters and selects actual secondary entry',async()=>{
+ const r=await run({secondary:secondaryFixture,sources:secondarySources,tableActions:['検索',secondaryEntry.name],query:'ＹＯＳ secondary',choices:[0,-1]});
+ assert.ok(r.tableSnapshots[1].includes(secondaryEntry.name));assert.ok(!r.tableSnapshots[1].includes('YOS TAXI'));
+ assert.equal(r.cloud.files.get('/icloud/'+secondaryEntry.name+'.js'),secondaryPayload);
+ assert.equal(JSON.parse(r.cloud.files.get('/icloud/YOS Common Installer Data/'+encodeURIComponent(secondaryEntry.name)+'.receipt.json')).sha256,secondaryEntry.sha256);
+});
+test('unified search with no results does not install',async()=>{
+ const r=await run({secondary:secondaryFixture,tableActions:['検索'],query:'nothing xyz',choices:[0]});
+ assert.ok(r.tableSnapshots[1].includes('該当するアプリがありません'));assert.equal(r.cloud.files.size,0);
+});
+test('existing primary explicit route still works while secondary catalog is unavailable',async()=>{
+ const r=await run({id:'timeline-auto',secondaryOffline:true,choices:[-1]});assert.equal(r.cloud.files.get(target),fixtures['timeline-auto']);assert.ok(!r.requests.some(u=>u.includes('installer-2-catalog')));
+});
+test('secondary explicit route selects correct pinned source through same guarded engine',async()=>{
+ const r=await run({id:secondaryEntry.id,secondary:secondaryFixture,sources:secondarySources,choices:[-1]});assert.equal(r.cloud.files.get('/icloud/'+secondaryEntry.name+'.js'),secondaryPayload);
+});
+for(const field of ['id','name','path'])test('unified list rejects cross-catalog '+field+' collision before code download',async()=>{
+ const r=await run({secondary:{...secondaryFixture,targets:[{...secondaryEntry,[field]:shipped.additional_targets[0][field]}]},tableActions:[]});
+ assert.equal(r.requests.length,2);assert.equal(r.cloud.files.size,0);assert.match(r.alerts.at(-1).message,/重複/);
+});
+test('unified list fails closed if secondary catalog is unavailable',async()=>{const r=await run({secondaryOffline:true,tableActions:[]});assert.equal(r.cloud.files.size,0);assert.match(r.alerts.at(-1).title,/未完了/);});
+test('unified list refuses self installation even from secondary catalog',async()=>{const r=await run({secondary:{...secondaryFixture,targets:[{...secondaryEntry,name:'YOS Common Installer 2'}]},tableActions:[]});assert.equal(r.cloud.files.size,0);assert.equal(r.requests.length,2);});
+
+// Public historical source: exact old bytes, not personal device data.
+const todayOld=fs.readFileSync(new URL('fixtures/yos-today-note-legacy-ed70089.js',import.meta.url),'utf8');
+const todayPin=shipped.additional_targets.find(x=>x.id==='morning-today-note');
+const todayNew=fs.readFileSync(new URL('../scriptable/YOS Today Note.js',import.meta.url),'utf8');
+const todayTarget='/icloud/YOS Today Note.js',todayBase='/icloud/YOS Common Installer Data/',todayReceipt=todayBase+'YOS%20Today%20Note.receipt.json',todayPending=todayBase+'YOS%20Today%20Note.pending.json';
+test('Morning unmanaged exact historical source migrates with explicit consent, backup and receipt',async()=>{
+ assert.equal(hash(todayOld),'b75b4fcebb2408aa22dadce6b31f2a9ed9ce4769065d2b37216bf63cf971f945');
+ for(const before of [todayOld,'// Variables used by Scriptable.\n// These must be at the very top of the file. Do not edit.\n// icon-color: blue; icon-glyph: magic;\n'+todayOld]){
+  const cloud=fm('/icloud'),local=fm('/local');cloud.files.set(todayTarget,before);
+  await run({id:todayPin.id,cloud,local,choices:[0,-1],sources:{...fixtures,[todayPin.id]:todayNew}});
+  assert.equal(cloud.files.get(todayTarget),todayNew);assert.equal(cloud.files.get(todayBase+'backups/YOS%20Today%20Note-'+hash(before)+'.txt'),before);assert.equal(JSON.parse(cloud.files.get(todayReceipt)).sha256,todayPin.sha256);assert.equal(cloud.files.has(todayPending),false);
+ }
+});
+test('Morning rejects unknown code, missing iCloud, cancellation and cross-storage metadata',async()=>{
+ for(const mode of ['unknown','cancel','duplicate','other receipt','offline']){
+  const cloud=fm('/icloud'),local=fm('/local'),before=mode==='unknown'?todayOld+'\n// personal edit':todayOld;
+  cloud.files.set(todayTarget,before);
+  if(mode==='duplicate')local.files.set('/local/YOS Today Note.js','OTHER');
+  if(mode==='other receipt')local.files.set('/local/YOS Common Installer Data/YOS%20Today%20Note.receipt.json','{}');
+  if(mode==='offline')local.files.set('/local/YOS Today Note.js',before);
+  const result=await run({id:todayPin.id,cloud:mode==='offline'?{documentsDirectory(){throw Error('iCloud offline')}}:cloud,local,choices:mode==='cancel'?[-1]:[0,-1],sources:{...fixtures,[todayPin.id]:todayNew}});
+  assert.equal(cloud.files.get(todayTarget),before);assert.equal(cloud.files.has(todayReceipt),false);assert.equal(cloud.files.has(todayPending),false);assert.equal(result.opened.length,0);
+  if(mode==='offline')assert.equal(local.files.get('/local/YOS Today Note.js'),before);
+ }
+});
+test('Morning interrupted migration rolls back exact original, but foreign pending or wrong receipt storage stays protected',async()=>{
+ for(const mode of ['valid','cross','wrong storage']){
+  const cloud=fm('/icloud'),local=fm('/local'),oldHash=hash(todayOld),backup=todayBase+'backups/YOS%20Today%20Note-'+oldHash+'.txt';cloud.createDirectory(todayBase+'backups');cloud.files.set(backup,todayOld);cloud.files.set(todayTarget,todayNew);cloud.files.set(todayReceipt,JSON.stringify({schema:1,name:todayPin.name,id:todayPin.id,path:todayPin.path,sha256:todayPin.sha256,storage:mode==='wrong storage'?'local':'iCloud',commit:todayPin.commit}));cloud.files.set(todayPending,JSON.stringify({schema:1,name:todayPin.name,oldHash,newHash:todayPin.sha256,backup,receiptFile:todayReceipt,oldReceipt:null}));if(mode==='cross')local.files.set('/local/YOS Common Installer Data/YOS%20Today%20Note.pending.json','{}');
+  await run({id:todayPin.id,cloud,local,choices:[-1],sources:{...fixtures,[todayPin.id]:todayNew}});assert.equal(cloud.files.get(todayTarget),mode==='valid'?todayOld:todayNew);assert.equal(cloud.files.has(todayReceipt),mode!=='valid');assert.equal(cloud.files.has(todayPending),mode!=='valid');
+ }
+});
