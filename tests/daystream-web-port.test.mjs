@@ -236,3 +236,30 @@ test('DAYSTREAM daily review separates planned time, recorded intervals and unkn
  assert.match(html,/const updated=\{\.\.\.current,version:1,days,/);
  assert.match(html,/予定時間の合計/);
 });
+
+test('DAYSTREAM day type policy bounds optional batch placement without changing confirmed plans',()=>{
+ const slot=html.slice(html.indexOf('function yosFindSlot('),html.indexOf('// YOS_UNIFIED_SLOT_END'));
+ const source=html.slice(html.indexOf('// YOS_UNIFIED_BATCH_START'),html.indexOf('// YOS_UNIFIED_BATCH_END'));
+ const {plan,policy}=vm.runInNewContext(slot+'\n'+source+'\n;({plan:yosBatchPlan,policy:yosBatchPolicy})',{});
+ const day='2026-11-30',rows=[{s:600,d:45}],tasks=Array.from({length:5},(_,i)=>({id:String(i),title:'task'+i,status:'次にやる',priority:'P1',due:day}));
+ const original=JSON.stringify([tasks,rows]);
+ assert.equal(policy(null,1000).ok,false);
+ assert.equal(policy('疲労日',1000).ok,false);
+ assert.equal(policy('勤務日',null).ok,false);
+ assert.equal(policy('',null).ok,false);
+ assert.equal(policy('勤務日',1000).maxItems,3);
+ assert.equal(policy('休日',1000).maxItems,1);
+ assert.equal(policy('特別な日',1000).maxItems,1);
+ assert.equal(plan(tasks,rows,540,day,policy('勤務日',539)).length,0);
+ assert.equal(plan(tasks,rows,540,day,policy('勤務日',570)).length,0);
+ const work=plan(tasks,rows,540,day,policy('勤務日',1000));
+ assert.equal(work.length,3);
+ assert.ok(work.every(x=>x.at>=540&&x.at+x.d<=1000));
+ assert.ok(work.every(x=>x.at+x.d<=585||x.at>=660));
+ assert.equal(plan(tasks,rows,540,day,policy('休日',1000)).length,1);
+ assert.equal(plan(tasks,rows,540,day,policy('特別な日',1000)).length,1);
+ assert.equal(plan(tasks,rows,540,day,policy('疲労日',1000)).length,0);
+ assert.equal(JSON.stringify([tasks,rows]),original);
+ assert.match(html,/if\(!saved\)items=priorItems/);
+ assert.match(html,/currentPolicy\.end!==policy\.end/);
+});

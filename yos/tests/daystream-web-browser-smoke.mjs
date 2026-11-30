@@ -122,6 +122,34 @@ try{
   try{return {ok:web.setDayType(selectedDay,'休日'),same:localStorage.getItem(key)===old}}finally{Storage.prototype.setItem=original}
  });
  assert.deepEqual(failure,{ok:false,same:true});
+ // The existing task screen enforces the selected day type and an explicit end.
+ await page.locator('[data-tab="task"]').click();
+ await page.locator('#yosPlanAll').click();
+ assert.match(await page.locator('#yosPlanBox').textContent(),/疲労日/);
+ await page.locator('[data-tab="analysis"]').click();
+ await page.locator('#yosDayType').selectOption('休日');
+ await page.locator('[data-tab="task"]').click();
+ await page.locator('#yosPlanAll').click();
+ assert.match(await page.locator('#yosPlanBox').textContent(),/終了上限/);
+ await page.evaluate(()=>{
+  window.__batchOldTasks=sourceTasks;
+  sourceTasks=Array.from({length:3},(_,i)=>({id:'batch-test-'+i,title:'BATCH TEST '+i,status:'次にやる',priority:'P1',due:selectedDay,area:'テスト'}));
+ });
+ await page.locator('#yosStartFrom').fill('06:00');
+ await page.locator('#yosBatchUntil').fill('12:00');
+ await page.locator('#yosPlanAll').click();
+ assert.match(await page.locator('#yosPlanBox').textContent(),/上位1件/);
+ await page.locator('#yosBatchUntil').fill('11:30');
+ await page.getByRole('button',{name:'まとめてこの配置を採用'}).click();
+ assert.match(await page.locator('#yosPlanBox').textContent(),/再提案/);
+ await page.locator('#yosPlanAll').click();
+ const blockedBatch=await page.evaluate(()=>{
+  const web=window.YOS_DAYSTREAM_WEB,original=web.write,before=JSON.stringify(items),raw=localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1');
+  web.write=()=>false;
+  try{document.querySelector('#yosPlanBox button').click();return {sameItems:JSON.stringify(items)===before,sameStorage:localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1')===raw};}
+  finally{web.write=original;sourceTasks=window.__batchOldTasks;delete window.__batchOldTasks;}
+ });
+ assert.deepEqual(blockedBatch,{sameItems:true,sameStorage:true});
  await page.locator('[data-tab="timeline"]').click();
  const status=await page.evaluate(()=>{
   const day=new Date(),iso=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
