@@ -143,6 +143,6 @@ test('JOURNAL photo metadata requires visual approval, exact story identity and 
  assert.equal(fn.validMedia({...m,imageLicenseUrl:'https://evil.test/license'}),false);
  assert.equal(map.has(fn.mediaKey({...m,title:'別記事'})),false);
  const future={...m,date:'2026-12-01',title:'将来記事',link:'https://doi.org/10.1234/future'};
- const block={type:'code',code:{rich_text:[{plain_text:'YOS JOURNAL MEDIA v1\\n'+JSON.stringify([future])}]}};
+ const block={type:'code',code:{rich_text:[{plain_text:'YOS JOURNAL MEDIA v1\n'+JSON.stringify([future])}]}};
  assert.ok(fn.approvedMedia([block]).has(fn.mediaKey(future)));
 });
