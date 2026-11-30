@@ -52,6 +52,7 @@ function pageHTML(packet){
  
  /* Shared AION visual refinement. */
  header{padding:6px 16px;gap:8px;flex-wrap:nowrap}header strong{font-size:17px;letter-spacing:.15em;line-height:1.2}header strong small{display:block;font-size:10px;letter-spacing:.02em;font-weight:400;margin-top:3px}#settings{font-size:13px;color:var(--muted);border:0;background:transparent;padding:0 8px}#settingsPanel{flex:none;padding:4px 16px 8px;border-bottom:1px solid var(--line);display:flex;gap:4px;flex-wrap:wrap}#settingsPanel button{font-size:13px;flex:1}main{padding:18px 18px 16px}h1{font-size:1.4em;font-weight:700;line-height:1.32;letter-spacing:.005em;margin:5px 0 10px}.eyebrow{font-size:11px;font-weight:650;letter-spacing:.12em;color:var(--accent)}.summary{border-left:0;padding:0;line-height:var(--lh);margin:0 0 6px;font-size:1.08em}#viewToggle{border:0;background:transparent;padding:0;margin:0;color:var(--accent);font-size:13px}#sourceBox{margin:0}#sourceBox summary{font-size:13px;padding:11px 0}section{margin-top:12px;padding-top:10px}section h2{font-size:14px;color:var(--muted);font-weight:650;letter-spacing:.03em;margin:0 0 6px}#choices{border-top:1px solid var(--line);margin-bottom:10px}#choices button{display:flex;align-items:center;gap:10px;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0;padding:10px 2px;line-height:1.35}#choices button::before{content:'';flex:0 0 17px;width:17px;height:17px;border:1.5px solid var(--muted);border-radius:50%;box-sizing:border-box}#choices button[aria-pressed="true"]{box-shadow:none;color:var(--accent);font-weight:650}#choices button[aria-pressed="true"]::before{border:5px solid var(--accent)}#followLabel{font-size:13px;color:var(--muted)}textarea{display:block;margin:4px 0 6px;min-height:64px;border-radius:12px;padding:10px 12px}.row{gap:4px}.row button{font-size:13px;border:0;background:transparent;color:var(--accent);padding:6px 8px}.row button[aria-pressed="true"]{border:1px solid var(--accent);border-radius:8px}.note{font-size:12px}.confirmbar{padding:7px 16px calc(8px + env(safe-area-inset-bottom));}#status{font-size:12px;line-height:1.4;margin:0 auto 5px;max-width:760px;min-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.footerRow{display:flex;gap:8px;max-width:760px;margin:auto}#jump{font-size:13px;flex:0 0 84px;color:var(--accent);background:transparent}#send{flex:1;min-width:0;font-size:16px;border:0;border-radius:12px;letter-spacing:.05em}#send:active,#jump:active{opacity:.8}button:active{opacity:.8}@media(max-height:340px){header{padding:0 12px}main{padding:8px 12px}.confirmbar{padding:3px 12px}#status{-webkit-line-clamp:1}}
+ .callbackUI #follow{flex:1;min-width:0;width:auto;min-height:44px;max-height:112px;margin:0;resize:none;font-size:16px;padding:10px 12px}.callbackUI .footerRow{align-items:flex-end}.callbackUI #send{flex:0 0 64px;width:64px;margin:0;min-height:44px}.callbackUI #jump{flex:0 0 60px;font-size:12px}.callbackUI .confirmbar>.row{max-width:760px;margin:auto;justify-content:flex-end}.callbackUI .confirmbar>.row button{min-height:32px}.callbackUI #status{min-height:0;margin-bottom:3px}.callbackUI #followLabel{display:none}
  </style></head><body><header><strong>AION <small>OUTPUT · v4</small></strong><button id="settings" type="button" aria-expanded="false" aria-controls="settingsPanel">表示設定</button></header><div id="settingsPanel" hidden><button id="density" aria-label="行間切替">行間</button><button id="minus" aria-label="文字を小さく">A−</button><button id="plus" aria-label="文字を大きく">A＋</button><button id="theme" aria-label="配色切替">配色</button></div><main id="scroll"><div id="demoNote" hidden>表示テスト：GPTやNotionには接続しません。</div><p class="eyebrow" id="mode"></p><h1 id="title"></h1><div id="summary" class="summary" hidden></div><button id="viewToggle" type="button" hidden>全文を表示</button><article id="answer"></article><details id="sourceBox" hidden><summary>参考情報・出典</summary><div id="sources"></div></details><section id="actions"><h2>次の操作</h2><div id="choices"></div><label id="followLabel" for="follow">追加質問・自由入力</label><textarea id="follow" maxlength="4000" placeholder="続きを入力"></textarea><div class="row"><button id="standard">標準対話へ</button><button id="save">保存を依頼</button><button id="finish">終了</button></div><p class="note">保存・実行は次の処理で確認します。</p></section></main><footer class="confirmbar"><p id="status" role="status" class="note">選択または入力して確定してください。</p><div class="footerRow"><button id="jump" type="button">操作へ ↓</button><button id="send" type="button">確定</button></div></footer><script>
  const packet=${data};const $=id=>document.getElementById(id);let size=16,theme=0,pending=null,spacious=false;window.aionResult=null;
  const answer=$("answer"),meta=packet.display||{mode:"read",title:"回答",summary:"",sources:[]};
@@ -86,15 +87,31 @@ function pageHTML(packet){
  function change(delta){size=Math.min(24,Math.max(11,size+delta));document.documentElement.style.setProperty("--fs",size+"px");$("minus").disabled=size===11;$("plus").disabled=size===24}
  $("minus").onclick=()=>change(-1);$("plus").onclick=()=>change(1);
  $("theme").onclick=()=>{theme=(theme+1)%3;document.documentElement.dataset.theme=["","dark","light"][theme]};
- const controls=[];
- function choose(event,label,button){pending={event,label};window.aionResult=null;for(const c of controls){if(c.setAttribute)c.setAttribute("aria-pressed",c===button?"true":"false")} $("send").textContent="確定";$("status").textContent=label+"（未確定）";if($("status").setAttribute)$("status").setAttribute("title",label);}
+ const controls=[];let delivered=false;
+ if(packet.liveCallback===true){
+  document.body.classList.add("callbackUI");
+  const footer=$("send").closest("footer"), row=$("send").parentElement;
+  row.insertBefore($("follow"),$("send"));$("follow").placeholder="追加質問・自由入力";$("follow").rows=1;
+  $("jump").hidden=!packet.choices.length;
+  footer.insertBefore($("actions").querySelector(".row"),$("status"));
+  $("send").textContent="送信";$("status").textContent="";
+ }
+ function choose(event,label,button){if(delivered)return;pending={event,label};window.aionResult=null;for(const c of controls){if(c.setAttribute)c.setAttribute("aria-pressed",c===button?"true":"false")} $("send").textContent=packet.liveCallback?"送信":"確定";$("status").textContent=label+"（未確定）";if($("status").setAttribute)$("status").setAttribute("title",label);}
  packet.choices.forEach((choice,index)=>{const button=document.createElement("button");button.type="button";button.textContent=choice;controls.push(button);button.onclick=()=>choose({action:"choice",index},"選択 "+(index+1)+"："+choice,button);$("choices").appendChild(button)});
  $("follow").oninput=()=>{const text=$("follow").value;choose(text.trim()?{action:"text",text}:null,text.trim()?"追加質問":"入力なし",null)};
  $("send").onclick=()=>{
+  if(delivered)return;
   if(!pending?.event){window.aionResult=null;$("status").textContent="選択または入力してください。";return}
   const event=pending.event;
   if(event.action==="text"&&(!event.text.trim()||event.text.length>4000)){window.aionResult=null;$("status").textContent="入力内容を確認してください。";return}
-  window.aionResult={confirmed:true,...event};$("send").textContent="確定済み";$("status").textContent=(packet.demo?"テスト成功：":"確定済み：")+pending.label+"。画面の完了／閉じるで戻ります。";
+  window.aionResult={confirmed:true,...event};
+  if(packet.liveCallback===true){
+   delivered=true;$("send").disabled=true;$("follow").disabled=true;for(const c of controls)c.disabled=true;
+   $("send").textContent="送信済";$("status").textContent="送信受付。自動で戻らない場合は左上の×で戻ってください。";
+   if(typeof window.aionDeliver==="function")window.aionDeliver();
+   return;
+  }
+  $("send").textContent="確定済み";$("status").textContent=(packet.demo?"テスト成功：":"確定済み：")+pending.label+"。画面の完了／閉じるで戻ります。";
  };
  for(const [id,action,label] of [["standard","standard","標準対話"],["save","save","保存依頼"],["finish","finish","終了"]]){
   const button=$(id);controls.push(button);if(id==="save")button.hidden=!packet.canSave;
@@ -240,6 +257,25 @@ async function diagnosticEntry(input,runsInApp,WebView,fm,clock,nonce){
 }
 
 
+async function aionLiveMain(input,WebView){
+ const packet=parseOutput(input);
+ const held=reason=>({status:"held",action:"standard",reason,answer:packet.ok?packet.answer:""});
+ if(!packet.ok)return held(packet.reason);
+ try{
+  const view=new WebView();
+  await view.loadHTML(pageHTML({...packet,display:displayMeta(input),demo:false,liveCallback:true}));
+  const bridge="window.aionDeliver=function(){const value=window.aionResult;if(value&&value.confirmed===true){window.aionDeliver=null;completion(JSON.stringify(value));}};if(window.aionResult)window.aionDeliver();";
+  const sent=Promise.resolve().then(()=>view.evaluateJavaScript(bridge,true)).then(value=>({kind:"sent",value}),()=>({kind:"unavailable"}));
+  const closed=Promise.resolve().then(()=>view.present(true)).then(()=>({kind:"closed"}));
+  const decode=value=>{try{const e=typeof value==="string"?JSON.parse(value):null;return e?.confirmed===true?decideOutput(packet,e):null}catch(_){return null}};
+  const first=await Promise.race([sent,closed]);
+  if(first.kind==="sent"){const result=decode(first.value);if(result)return result}
+  if(first.kind!=="closed")await closed;
+  const result=decode(await view.evaluateJavaScript("JSON.stringify(window.aionResult || null)",false));
+  return result||held("confirmed_event_missing");
+ }catch(_){return held("display_or_bridge_failed")}
+}
+
 // Explicit local Shortcuts URL transport, leaving #974's normal entry unchanged.
 // A callback URL is never accepted from a model answer or a normal shortcut parameter.
 async function aionCallback(query,runsInApp,WebView,open){
@@ -255,7 +291,7 @@ async function aionCallback(query,runsInApp,WebView,open){
    if(query.answer===undefined)result={status:"ok",action:"probe_pass"};
   }else if(typeof query.answer==="string"&&query.answer.trim()&&encodeURIComponent(query.answer).length<=16000){
    const packet={answer:query.answer,canSave:false};
-   const v=await main(packet,WebView);
+   const v=await aionLiveMain(packet,WebView);
    if(v?.status==="ok"&&v.action==="follow_up"&&v.inputKind==="text"&&typeof v.followUp==="string"&&v.followUp.trim()&&v.followUp.length<=4000&&encodeURIComponent(v.followUp).length<=12000)
     result={status:"ok",action:"follow_up",inputKind:"text",followUp:v.followUp};
    else if(v?.status==="ok"&&v.action==="finish")result={status:"ok",action:"finish"};
