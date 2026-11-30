@@ -46,7 +46,7 @@ for(const size of ['small','medium','large']){
  test('JOURNAL '+size+' reviewed issue and reader link',async()=>{
   const r=await render('YOS JOURNAL Widget.js',size);
   assert.equal(r.complete,1);assert.equal(r.req,1);
-  assert.equal(r.widget.url,'scriptable:///run?scriptName=YOS%20JOURNAL');
+  assert.equal(r.widget.url,'https://app.notion.com/p/4215ca882895816fbdd3c48c6cf700ae');
   const count=r.nodes.filter(x=>/^記事 \d/.test(x.text||'')).length;
   assert.equal(count,{small:1,medium:2,large:3}[size]);
  });
@@ -77,7 +77,7 @@ test('JOURNAL skips incompatible 11/30 layout and keeps 11/26 verified edition',
  const newer=fixture('2026.11.30');newer[3]=para('本人用の非公開読書版。異なる審査形式。');
  const older=fixture('2026.11.26');
  const result=await render('YOS JOURNAL Widget.js','medium',{blocks:[...newer,...older]});
- assert.ok(result.nodes.some(x=>x.text==='2026-11-26'));
+ assert.ok(result.nodes.some(x=>x.text?.startsWith('2026-11-26')));
  assert.ok(result.nodes.some(x=>x.text==='記事 1'));
 });
 test('JOURNAL rejects incomplete third story',async()=>{
@@ -91,4 +91,30 @@ test('both widget scripts are free from publication or data writes',async()=>{
   assert.doesNotMatch(code,/\br\.method\s*=\s*['"](?:POST|PATCH|DELETE)['"]/);
   assert.doesNotMatch(code,/\bKeychain\.set\s*\(/);
  }
+});
+
+// Approved compact reader format, synthetic content; no actual manuscript copied.
+function compactFixture(){
+ const b=[{type:'heading_2',heading_2:{rich_text:[r('YOS JOURNAL｜2026.11.30 MON')]}},para('見出し'),para("本人用の非公開読書版。17:16受付原稿を基に編集し、第3記事のみ既刊重複のため差し替えた。原典主要箇所確認済み。画像なし。外部公開なし。")];
+ for(let n=1;n<=3;n++){
+  const category=n===2?'WORLD':'CULTURE';
+  b.push({id:'12345678-1234-1234-1234-123456789ab'+n,type:'heading_3',heading_3:{rich_text:[r('0'+n+' / '+category+'｜新規記事 '+n)]}});
+  b.push(para('本文'),para('日常への視点：提案'));
+  if(n===2)b.push({type:'paragraph',paragraph:{rich_text:[{plain_text:'Guardian報道',href:'https://www.theguardian.com/science/2026/nov/29/example'},r(' ／ '),{plain_text:'ESA公式案内',href:'https://www.esa.int/events/example'}]}});
+  else b.push(para('研究の限界：注意'),para('原著｜例','https://doi.org/10.1234/compact'+n));
+ }
+ b.push({type:'divider'});return b;
+}
+test('JOURNAL large combines compact latest 3 and prior 2, private read-only links',async()=>{
+ const a=await render('YOS JOURNAL Widget.js','large',{blocks:[...compactFixture(),...fixture('2026.11.26')]});
+ assert.equal(a.complete,1);assert.equal(a.req,1);
+ assert.equal(a.nodes.filter(x=>/^(?:新規)?記事 \d$/.test(x.text||'')).length,5);
+ assert.equal(a.nodes.filter(x=>/^新規記事 \d$/.test(x.text||'')).length,3);
+ assert.ok(a.nodes.some(x=>x.url?.endsWith('#12345678123412341234123456789ab1')));
+ assert.ok(a.nodes.some(x=>x.text==='5記事の見出し'));
+});
+test('JOURNAL compact unsafe source remains rejected',async()=>{
+ const b=compactFixture();b.find(x=>x.paragraph?.rich_text?.[0]?.plain_text==='Guardian報道').paragraph.rich_text[0].href='https://www.theguardian.com.evil.test/science/2026/nov/29/example';
+ const a=await render('YOS JOURNAL Widget.js','large',{blocks:b});
+ assert.ok(a.nodes.some(x=>x.text==='記事の取得は未確認'));
 });
