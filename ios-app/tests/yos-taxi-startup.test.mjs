@@ -161,3 +161,27 @@ test('live pace updates without changing stored records or calling the network',
  assert.equal(fn(f,5000,40000,now).rate,5000);
  assert.equal(fn({...f,dutyV1:{...f.dutyV1,return:'yes',endStatus:'unconfirmed'}},5000,40000,now).rate,null);
 });
+
+
+test('widget families separate large dashboard and eight equal titleless medium buttons',()=>{
+ const kit=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');
+ class Stack{constructor(){this.children=[]}setPadding(...v){this.padding=v}addSpacer(){}addText(text){const t={text};this.children.push(t);return t}addStack(){const t=new Stack();this.children.push(t);return t}layoutHorizontally(){}layoutVertically(){}centerAlignContent(){}}
+ const api={ListWidget:Stack,Color:class{},Font:{semiboldSystemFont:x=>x},Size:class{constructor(width,height){Object.assign(this,{width,height})}}};
+ const f={mode:'営業前'},day='2026-11-30',flat=x=>[x,...(x.children||[]).flatMap(flat)];
+ const m=flat(kit.widget(f,day,api,'medium',402)),buttons=m.filter(x=>x.url?.includes('taxiSlot=')),labels=m.filter(x=>x.text);
+ assert.equal(buttons.length,8);assert.equal(labels.length,8);assert.equal(new Set(buttons.map(b=>b.url)).size,8);
+ assert.ok(buttons.every(b=>b.size.width>72&&b.size.height>45));assert.ok(labels.every(t=>t.font===16&&t.minimumScaleFactor===1));
+ assert.ok(buttons.every(b=>kit.route(f,day,Object.fromEntries(b.url.split('?')[1].split('&').map(p=>p.split('=').map(decodeURIComponent))))!==null));
+ const large=flat(kit.widget(f,day,api,'large',402,{sales:10000,goal:40000,monthSales:20000}));
+ assert.ok(large.some(x=>x.text==='本日の売上'));assert.ok(large.some(x=>x.text==='¥10,000'));assert.ok(!large.some(x=>x.url?.includes('taxiSlot=')));
+ assert.ok(!flat(kit.widget(f,day,api,'small',402)).some(x=>x.url?.includes('taxiSlot=')));
+});
+
+test('widget summary keeps missing records unknown and distinguishes current sales from cached month',()=>{
+ const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
+ const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetSummary');
+ const now=Date.parse('2026-11-30T20:00:00+09:00'),day='2026-11-30',plan={target:null,days:{}};
+ const empty=fn({}, {rows:[],at:'未取得'},plan,day,now);assert.equal(empty.sales,null);assert.equal(empty.monthSales,null);assert.equal(empty.rate,null);
+ const v=fn({localSales:5000,goal:40000,start:now-3600000,dutyV1:{departure:new Date(now-3600000).toISOString()}},{rows:[],at:'未取得'},plan,day,now);
+ assert.equal(v.rate,5000);assert.equal(v.left,660);assert.equal(v.remaining,35000);assert.equal(v.monthSales,null);
+});
