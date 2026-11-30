@@ -259,7 +259,7 @@ test('six HOME widget pages use a single script, small widgets only open the pag
  function urls(w){return [...(w.url?[w.url]:[]),...(w.children||[]).flatMap(urls)]}
  for(const [p,commands] of [['home',0],['tv',4],['light',4],['ac',4],['floor',2],['settings',0]]){
   const w=render(p,'medium'),small=render(p,'small');
-  assert.match(w.url,/scriptName=YOS%20Remote%20Hub%20Quick%20TEST/);
+  assert.match(w.url,/\/run\/YOS%20Remote%20Hub%20Quick%20TEST\?/);
   assert.ok(w.url.endsWith('widgetPage='+p));
   assert.equal(urls(w).filter(x=>x.includes('widgetAction=')).length,commands);
   assert.equal(urls(small).filter(x=>x.includes('widgetAction=')).length,0);
@@ -351,7 +351,7 @@ test('HOME extra-large variants preserve the six original widget routes and expo
  const links=w=>[...(w.url?[w.url]:[]),...(w.children||[]).flatMap(links)];
  const render=new Function('ListWidget','Color','Font',prefix+';return renderHomeWidget')(Stack,function(){},Font);
  for(const family of ['extraLargePortrait','extraLarge','large','medium','small'])for(const page of ['home','tv','devices','light','ac','floor','settings']){
-  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run?scriptName=YOS%20Remote%20Hub%20Quick%20TEST')));
+  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?')));
   if(family==='extraLargePortrait'&&page==='home')assert.equal(links(w).filter(u=>u.includes('widgetAction=scene-')).length,9);
   if(family==='extraLargePortrait'&&page==='devices')assert.ok(links(w).filter(u=>u.endsWith('widgetPage=devices')).length>=3);
   if(family==='small')assert.equal(links(w).filter(u=>u.includes('widgetAction=')).length,0);
@@ -361,4 +361,27 @@ test('HOME extra-large variants preserve the six original widget routes and expo
  const q=(device,action,label='',n='1')=>({device,action,label,slot:'',n});
  for(const v of [q('homeRead','floor'),q('light','bright'),q('floor','brightness','73'),q('floor','temp','2700'),q('floor','color','240')])assert.equal(guard(v),true);
  for(const v of [q('home','run'),q('floor','configure'),q('floor','brightness','101'),q('floor','brightness','0'),q('floor','brightness','1.5'),q('light','on','','0')])assert.equal(guard(v),false);
+});
+
+ test('XL widget uses documented URL path and allowlisted native action IDs',()=>{
+ const p=source.slice(0,source.indexOf('const CONFIG = {'));const {widgetURL,homeXLNativeAction}=new Function(p+';return {widgetURL,homeXLNativeAction}')();
+ assert.equal(widgetURL('tv','volumeUp'),'scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?widgetPage=tv&widgetAction=volumeUp');
+ assert.deepEqual(homeXLNativeAction({id:'yos-home:tv:volumeUp'},'tv','extraLargePortrait'),{page:'tv',action:'volumeUp'});
+ assert.deepEqual(homeXLNativeAction({id:'yos-home:floor:on'},'devices','extraLargePortrait'),{page:'floor',action:'on'});
+ for(const id of ['yos-home:floor:configure','yos-home:home:scene-sleep','yos-home:tv:power','__proto__'])assert.equal(homeXLNativeAction({id},'devices','extraLargePortrait'),null);
+});
+
+test('XL native tiles keep separate navigation targets and enlarge the actual rendered icons',()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ class Stack{constructor(){this.children=[]}addStack(){const s=new Stack();this.children.push(s);return s}addText(text){const e={text};this.children.push(e);return e}addImage(){const e={};this.children.push(e);return e}addSpacer(){}layoutVertically(){}centerAlignContent(){}setPadding(){}setAction(label,opts){this.action=opts.id}}
+ const Font={boldSystemFont:()=>1,mediumSystemFont:()=>1,systemFont:()=>1};
+ const render=new Function('ListWidget','Color','Font','Size','SFSymbol',prefix+';return renderHomeWidget')(Stack,function(){},Font,function(w,h){this.width=w;this.height=h},{named:()=>({image:{}})});
+ for(const [page,count,size] of [['home',8,38],['tv',16,29],['devices',13,25]]){
+  const w=render(page,'extraLargePortrait'),nodes=[w];for(let j=0;j<nodes.length;j++)nodes.push(...(nodes[j].children||[]));
+  const actions=nodes.filter(x=>x.action),links=nodes.filter(x=>x.url);
+  assert.equal(actions.length,count);assert.ok(actions.every(x=>!x.url));assert.equal(new Set(actions.map(x=>x.action)).size,count);
+  assert.ok(links.every(x=>x.url.startsWith('scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?')));
+  assert.ok(nodes.filter(x=>x.imageSize).every(x=>x.imageSize.width===size));
+  if(page==='home'){assert.ok(links.some(x=>x.url.endsWith('widgetAction=scene-sleep')));for(const p of ['tv','devices','settings'])assert.ok(links.some(x=>x.url.endsWith('widgetPage='+p)))}
+ }
 });
