@@ -190,7 +190,7 @@ test('large widget summary remains stable between updates and keeps unrecorded d
 
 test('weighted monthly targets reconcile the exact remaining budget, holidays and days off',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
- const fn=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('function targetAllocation()'))+';({taxiGoalWeight,taxiMonthlyTargets})');
+ const fn=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('let calendarMonth='))+';({taxiGoalWeight,taxiMonthlyTargets})');
  const p={target:50000,days:{'2026-12-02':{off:true,target:null},'2026-12-04':{off:false,target:60000}}};
  const a=fn.taxiMonthlyTargets('2026-12','2026-12-01',p,[],null);
  assert.equal(Object.values(a.targets).reduce((s,v)=>s+(v??0),0),1000000);
@@ -210,4 +210,35 @@ test('second tap undoes only the last duty action and protects actual rides',()=
  assert.equal(k.undo(ret,d,'return',at+3603000).field.mode,'空車');
  assert.equal(k.undo(leave,d,'leave',at+3606000).field.dutyV1.return,ret.dutyV1.return);
  assert.equal(k.undo(leave,d,'return',at+3606000).ok,false);
+});
+
+
+test('calendar navigation, explicit work/rest/unset and full-month official listings',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const h=vm.runInNewContext(html.slice(html.indexOf('function validCalendarMonth('),html.indexOf('function calendarData('))+';({validCalendarMonth,shiftCalendarMonth,calendarDays,planStatus,cyclePlanDay})');
+ assert.equal(h.shiftCalendarMonth('2026-12',1),'2027-01');assert.equal(h.shiftCalendarMonth('2026-01',-1),'2025-12');assert.equal(h.calendarDays('2028-02').length,29);
+ assert.equal(h.validCalendarMonth('2026-13'),false);assert.equal(h.planStatus(undefined),'未設定');assert.equal(h.planStatus({off:false}),'勤務');assert.equal(h.planStatus({off:true}),'休日');assert.equal(h.planStatus({off:true},true),'実績');
+ assert.equal(h.cyclePlanDay(undefined).off,false);assert.equal(h.cyclePlanDay({off:false,event:'memo'}).off,true);assert.equal(h.cyclePlanDay({off:true,target:30000}).off,null);assert.equal(h.cyclePlanDay({off:true,target:30000}).target,30000);
+ const p=vm.runInNewContext(src.slice(src.indexOf('const sourceSpec='),src.indexOf('const planPath='))+';({parseEventTable,validCalendarEvents})');
+ const fixture='<h1>2026年12月のイベント一覧</h1><table><tr><th>期日</th><th>催事名</th><th>会場</th><th>時間</th></tr><tr><td>5日(土)</td><td>模擬催事</td><td>会議場</td><td>18:00</td></tr><tr><td>20日(日)</td><td>模擬公演</td><td>劇場</td><td>17:00</td></tr></table>';
+ const now=Date.parse('2026-11-30T09:00:00+09:00'),monthly=p.parseEventTable(fixture,2026,12,now,true);
+ assert.equal(monthly.items.length,2);assert.equal(p.parseEventTable(fixture,2026,12,now).items.length,0);
+ assert.equal(p.validCalendarEvents({month:'2026-12',at:new Date(now).toISOString(),items:monthly.items},'2026-12'),true);
+ assert.equal(p.validCalendarEvents({month:'2026-11',at:new Date(now).toISOString(),items:monthly.items},'2026-11'),false);
+});
+
+
+test('calendar view switches month without changing active month sales, and escapes official event text',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]).replace('__PAYLOAD__',JSON.stringify({month:'2026-11',today:'2026-11-30',calendarToday:'2026-11-30',at:'未取得',status:'未同期',rows:[],field:null,native:true,plan:{target:null,days:{'2026-12-03':{off:true,target:null,event:'memo'}}}})).replace('__CORE__',()=>JSON.parse(src.match(/^const CORE=(.*);$/m)[1]));
+ const nodes=new Map(),listeners={};const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',addEventListener(type,fn){listeners[id+type]=fn}});return nodes.get(id)};
+ const document={getElementById:get,addEventListener(type,fn){(listeners[type]??=[]).push(fn)}},window={addEventListener(){}};
+ get('sheet').showModal=()=>{get('sheet').open=true};get('sheet').close=()=>{get('sheet').open=false};
+ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInNewContext(m[1],{window,document,setInterval(){}});
+ listeners.navclick({target:{closest:()=>({dataset:{tab:'カレンダー'}})}});
+ const click=dataset=>{for(const fn of listeners.click||[])fn({target:{closest:()=>({dataset})}})};
+ click({act:'calNext'});assert.match(get('screen').innerHTML,/2026年12月/);assert.match(get('screen').innerHTML,/休日/);
+ window.yosCalendar({month:'2026-12',events:{at:'2026-11-30T00:00:00Z',items:[{date:'2026-12-03',title:'<script>bad</script>',time:'18:00'}]},snapshot:null});
+ assert.match(get('screen').innerHTML,/&lt;script&gt;bad/);assert.doesNotMatch(get('screen').innerHTML,/<script>bad/);
+ click({day:'2026-12-03'});assert.match(get('sheetTitle').textContent,/2026-12-03/);assert.match(get('sheetBody').innerHTML,/memo/);
+ click({act:'calToday'});assert.match(get('screen').innerHTML,/2026年11月/);assert.ok(window.yosTake().actions.some(x=>x.type==='calendarMonth'&&x.value.month==='2026-12'));
 });
