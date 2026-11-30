@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T23:44:03+09:00",
+  "updated_at": "2026-12-01T00:03:59+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -23,14 +23,14 @@
       "updated_at": "2026-11-30T08:27:14Z"
     },
     {
-      "id": "github-pr-1026",
-      "title": "PR #1026 YOS JOURNAL Widget｜実機成功版の写真連携",
+      "id": "github-pr-981",
+      "title": "PR #981 Restore AION OUTPUT v4.1 and its verified installer pin",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1026",
-      "updated_at": "2026-11-30T14:42:58Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/981",
+      "updated_at": "2026-11-25T16:42:29Z"
     },
     {
       "id": "github-pr-1001",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-46b051edca6c",
+      "title": "YOS JOURNAL Widget: reviewed article photographs",
+      "completed_at": "2026-11-30T15:03:04Z",
+      "result": "GitHub mainへ反映（46b051e）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/46b051edca6c4f3164555bb941992121a0e6ea8d"
+    },
+    {
       "id": "github-commit-9e8b4643fd8f",
       "title": "YOS JOURNAL Widget: extra large portrait layout",
       "completed_at": "2026-11-30T14:21:38Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/04f97da8db24d5f539adf102fb943ac5ee0fe412"
     },
     {
-      "id": "github-commit-3b0ffebe9614",
-      "title": "Merge pull request #1023 from yskn0008-bot/fix/yos-money-widget-device-preview-f324ec07",
-      "completed_at": "2026-11-30T13:41:42Z",
-      "result": "GitHub mainへ反映（3b0ffeb）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3b0ffebe961491c3b2c7c7f1c010095ace156a56"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1026をレビューして公開判断する",
+      "next_action": "PR #1014をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T23:44:03+09:00",
+      "last_update": "2026-12-01T00:03:59+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 90件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T23:44:03+09:00",
+      "last_update": "2026-12-01T00:03:59+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1026をレビューして公開判断する",
+      "next_action": "PR #1014をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T23:44:03+09:00",
+      "last_update": "2026-12-01T00:03:59+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "c726c8e6d68afc11cda35efba1e8e776906c732efa7a210995b84aefb29c80d2"
+  "github_snapshot_hash": "33b5a8ac84d46d65f789c41859e5d3f2280867b15a287a7ac94193eaccfd43c0"
 }
