@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T15:38:00+09:00",
+  "updated_at": "2026-11-30T15:40:40+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -73,6 +73,16 @@
       "updated_at": "2026-11-30T05:48:06Z"
     },
     {
+      "id": "github-pr-1009",
+      "title": "PR #1009 Fix Morning actual installer format rejection",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1009",
+      "updated_at": "2026-11-30T06:40:09Z"
+    },
+    {
       "id": "github-pr-973",
       "title": "PR #973 feat(home): approved Glass M layout for existing remote TEST",
       "type": "GitHub PR",
@@ -81,16 +91,6 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/973",
       "updated_at": "2026-11-25T16:32:41Z"
-    },
-    {
-      "id": "github-pr-979",
-      "title": "PR #979 YOS AI: limit automatic Vercel deployments to final-stage branches",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/979",
-      "updated_at": "2026-11-25T15:51:09Z"
     },
     {
       "id": "github-pr-980",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T15:38:00+09:00",
+      "last_update": "2026-11-30T15:40:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 86件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 87件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T15:38:00+09:00",
+      "last_update": "2026-11-30T15:40:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T15:38:00+09:00",
+      "last_update": "2026-11-30T15:40:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "492dbb59bfc557e4c466e5d371a1b4c38ce4ee0c0a1c46593064698b46737719"
+  "github_snapshot_hash": "5a073b66f1209bbb6987e8094060446ebf2072de2f2b972348a881e9dfc5d4dd"
 }
