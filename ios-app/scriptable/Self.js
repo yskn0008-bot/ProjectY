@@ -47,10 +47,14 @@ function selfCaptureKind(raw){
     if(suffix&&(!/^Clarity Share$/i.test(source)||!/^·\s*source=(?:text|url|webpage|richtext|image|pdf)$/i.test(suffix)))valid=false;
     let j=i+1,parts=[];
     for(;j<blocks.length;j++){
-     const next=blocks[j];if(next.type==='divider')break;if(next.type!=='paragraph'){valid=false;break}
-     const v=txt(next.paragraph?.rich_text);if(looksHeader(v.trim())){valid=false;break}parts.push(v);if(parts.length>9){valid=false;break}
+     const next=blocks[j];if(next.type==='divider')break;
+     if(next.type!=='paragraph'){valid=false;continue}
+     const v=txt(next.paragraph?.rich_text);
+     // Never parse a possible nested header as a new capture inside this envelope.
+     if(looksHeader(v.trim())||parts.length>=9){valid=false;continue}parts.push(v);
     }
     if(j>=blocks.length||blocks[j].type!=='divider'||!parts.length)valid=false;
+    i=j; // Skip the entire envelope, including invalid or incomplete payloads.
     raw=parts.join(''); // Bridge chunks are consecutive slices, not separate lines.
    }else{
     // Legacy inline headers and single-paragraph bodies retain the old trimmed representation.
