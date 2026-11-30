@@ -391,11 +391,10 @@ function parseEventTable(raw,year,month,now,fullMonth=false){
  return {items,recognized}
 }
 async function getEvents(){
- const now=Date.now(),d=new Date(now+9*3600000),y=d.getUTCFullYear(),m=d.getUTCMonth()+1;
- const url='https://www.oki-conven.jp/eventprint/?eventMonth='+m+'&eventYear='+y;
- const result=parseEventTable(await publicText(url),y,m,now);
- // A listing may be updated without a publication timestamp; never report fresh confirmed event demand.
- return {...sourceResult('events','unknown','対象月の公式掲載予定 '+result.items.length+'件（発表時刻・開催状況未確認）。',Date.now(),null,result.items.slice(0,4)),via:'公式予定表直接・鮮度未確認',url}
+ const now=Date.now(),d=new Date(now+9*3600000),m=d.toISOString().slice(0,7),ep=fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json'),old=readLocal(ep,v=>validCalendarEvents(v,m));
+ const r=await fetchMonthlyEvents(m,old);if(!r.value)throw Error('公式予定表未取得');const v=r.value;if(!validCalendarEvents(v,m))throw Error('予定形式未確認');try{if(!fm.fileExists(ep+'.pending')&&(!fm.fileExists(ep)||old))writeLocal(ep,v,x=>validCalendarEvents(x,m))}catch{}
+ const items=v.items.filter(x=>{const t=Date.parse(x.date+'T00:00:00+09:00');return t+86400000>now&&t<=now+48*3600000}).slice(0,6);
+ return {...sourceResult('events','unknown','直近48時間の掲載予定 '+items.length+'件'+(r.error?'・一部取得失敗':'')+'（開催・終了時刻未確認）',Date.now(),null,items),via:'公式複数予定表・全催事網羅なし',url:'https://www.oki-conven.jp/allevent/'};
 }
 
 async function collectResearch(){
@@ -431,13 +430,26 @@ function parseVenueListing(raw,year,month){
  for(let d=1;d<=new Date(Date.UTC(year,month,0)).getUTCDate();d++){const ts=Date.UTC(year,month-1,d);if(ts>=start&&ts<=end)items.push({date:new Date(ts).toISOString().slice(0,10),title:(title+'｜沖縄コンベンションセンター '+rows['会場']).slice(0,120),time:(rows['時間']||'時刻未確認').slice(0,60),kind:'掲載予定・開催未確認'})}}
  if(!recognized)throw Error('通常予定表形式未確認');return {items,recognized};
 }
+function tourismCalendarURL(m){if(!validCalendarMonth(m))throw Error('年月不正');const [y,n]=m.split('-').map(Number),last=new Date(Date.UTC(y,n,0)).getUTCDate();return 'https://www.okinawastory.jp/event/list?from='+m+'-01&to='+m+'-'+last}
+function parseTourismCalendar(raw,year,month){
+ if(typeof raw!=='string'||!htmlCell(raw).includes('沖縄のイベント'))throw Error('観光予定表未確認');
+ const safe=raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
+ const headings=[...safe.matchAll(/<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/gi)],items=[];let recognized=0;
+ for(let i=0;i<headings.length;i++){const h=headings[i],title=htmlCell(h[1]);if(!/\/event\/\d+/.test(h[1])||!title)continue;const end=h.index+h[0].length,body=htmlCell(safe.slice(end,headings[i+1]?.index??end+2000)),before=htmlCell(safe.slice(Math.max(0,h.index-600),h.index)),date=body.match(/(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日(?:[（(][日月火水木金土][）)])?(?:\s*[〜～~－–-]\s*(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日(?:[（(][日月火水木金土][）)])?)?/);
+ if(!date)continue;const d=(y,m,k)=>m>=1&&m<=12&&k>=1&&k<=new Date(Date.UTC(y,m,0)).getUTCDate()?Date.UTC(y,m-1,k):NaN,start=d(+date[1],+date[2],+date[3]),finish=date[4]?d(+date[4],+date[5],+date[6]):start;if(!Number.isFinite(start)||!Number.isFinite(finish)||finish<start)continue;recognized++;
+ if(finish-start>7*86400000||!/マラソン|大会|試合|祭|フェス|ライブ|コンサート|公演|花火|展示会|学会|集会|見本市|音楽|演舞|ウォーキング|選手権|イベント/.test(title))continue;
+ const venue=body.slice(date.index+date[0].length).trim().split(/本島(?:北部|中部|南部)|離島|宮古島|石垣島|八重山|開催日順/)[0].trim().slice(0,70);
+ if(!venue||!/本島(?:北部|中部|南部)|那覇|宜野湾|沖縄市|浦添|豊見城|糸満|北谷|うるま|名護|読谷|恩納|南城|与那原|八重瀬|南風原|西原|本部|国立劇場おきなわ|奥武山|県庁前/.test(before.slice(-100)+' '+venue))continue;
+ for(let day=1;day<=new Date(Date.UTC(year,month,0)).getUTCDate();day++){const ts=Date.UTC(year,month-1,day);if(ts>=start&&ts<=finish)items.push({date:new Date(ts).toISOString().slice(0,10),title:(title+'｜'+venue).slice(0,120),time:'時刻未確認',kind:'掲載予定・開催未確認'})}}
+ if(!recognized)throw Error('観光日程形式未確認');return {items,recognized};
+}
 function combineCalendarEvents(old,results,m,now){
  const ok=results.filter(x=>x.ok);if(!ok.length)return null;const failed=results.filter(x=>!x.ok).map(x=>x.name),retained=failed.length?(old?.items||[]).filter(x=>!x.source||failed.includes(x.source)):[];
  const seen=new Set(),items=[];for(const x of [...ok.flatMap(x=>x.items),...retained]){const key=x.date+'|'+x.title.split('｜')[0].replace(/\s/g,'');if(seen.has(key))continue;seen.add(key);items.push(x)}
  return {month:m,at:new Date(now).toISOString(),items:items.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,500),partial:failed.length>0};
 }
 async function fetchMonthlyEvents(m,old){
- const [y,n]=m.split('-').map(Number),sources=[{name:'沖縄コンベンションセンター',run:async()=>{try{return parseEventTable(await publicText(calendarURL(m)),y,n,Date.now(),true)}catch{return parseVenueListing(await publicText('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y),y,n)}}},{name:'沖縄MICEネットワーク',run:async()=>parseMiceCalendar(await publicText(miceCalendarURL(m)),y,n)}];
+ const [y,n]=m.split('-').map(Number),sources=[{name:'沖縄コンベンションセンター',run:async()=>{try{return parseEventTable(await publicText(calendarURL(m)),y,n,Date.now(),true)}catch{return parseVenueListing(await publicText('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y),y,n)}}},{name:'沖縄MICEネットワーク',run:async()=>parseMiceCalendar(await publicText(miceCalendarURL(m)),y,n)},{name:'おきなわ物語',run:async()=>parseTourismCalendar(await publicText(tourismCalendarURL(m)),y,n)}];
  const results=await Promise.all(sources.map(async x=>{try{const parsed=await x.run();return {ok:true,name:x.name,items:parsed.items.map(e=>({...e,source:x.name}))}}catch{return {ok:false,name:x.name,items:[]}}}));
  return {value:combineCalendarEvents(old,results,m,Date.now()),error:results.some(x=>!x.ok)};
 }
@@ -490,7 +502,7 @@ async function main(){
   const result=await evalUI('JSON.stringify(window.yosTake())');if(closed)break;
   const pack=JSON.parse(result);if(pack){
    if(Number.isInteger(pack.rev)&&pack.rev>lastRev){try{if(!validField(pack.state))throw Error('入力形式不正');commitOldField(pack.state);lastRev=pack.rev;await evalUI('window.yosAck('+lastRev+',true)')}catch{lastRev=pack.rev;await evalUI('window.yosDutyUpdate('+safeJSON(field)+',"保存失敗・保存済み状態に戻しました。再起動して確認してください")');await Promise.race([shown,delay()]);continue}}
-   for(const a of (Array.isArray(pack.actions)?pack.actions:[])){if(closed)break;try{if(a.type==='taxiDuty'||a.type==='taxiSwap'){let msg;try{msg=commandTaxi(a.type,a.value)}catch(e){msg=String(e.message||'保存失敗')};await evalUI('window.yosDutyUpdate('+safeJSON(field)+','+safeJSON(msg)+')');if(a.type==='taxiDuty'&&a.value==='return')void refresh()}else if(a.type==='sync')void refresh();else if(a.type==='research'&&!researchBusy){researchBusy=true;void collectResearch().then(v=>{saveResearchCache(v);pendingResearch=v;if(calendarQueue.length<24)calendarQueue.push({month,force:true})}).catch(()=>{pendingResearch={at:Date.now(),sources:sourceSpec.map(x=>sourceResult(x.id,'error','取得失敗',Date.now()))}}).finally(()=>{researchBusy=false})}else if(a.type==='calendarMonth'){const v=a.value;if(v&&validCalendarMonth(v.month)&&typeof v.force==='boolean'&&calendarQueue.length<24){if(v.force&&v.month===month)void refresh();calendarQueue.push(v)}}else if(a.type==='calendarSource'){if(validCalendarMonth(a.value)){const [y,n]=a.value.split('-').map(Number);Safari.open('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y)}}else if(a.type==='plan'){try{if(!validPlan(a.value))throw Error('予定形式不正');writeLocal(planPath,a.value,validPlan);plan=a.value;await evalUI('window.yosPlanAck(true,'+safeJSON(plan)+')')}catch{await evalUI('window.yosPlanAck(false)')}}else if(a.type==='source'){const url=sourceSpec.find(x=>x.id===a.value)?.url||sources[a.value];if(url)Safari.open(url)}else if((a.type==='copy'&&typeof a.value==='string'&&a.value.length<5000)||(a.type==='taxiCopy'&&typeof a.value==='string'&&a.value.length<=10000)){Pasteboard.copyString(a.value);await evalUI('window.yosAck('+lastRev+',true,"相談文コピー済み")');}else if(a.type==='photo'){const photo=await Photos.fromLibrary();if(photo)await ShareSheet.present([photo]);}}catch{await evalUI('window.yosAck('+lastRev+',false,"操作を中止・未完了")')}}
+   for(const a of (Array.isArray(pack.actions)?pack.actions:[])){if(closed)break;try{if(a.type==='taxiDuty'||a.type==='taxiSwap'){let msg;try{msg=commandTaxi(a.type,a.value)}catch(e){msg=String(e.message||'保存失敗')};await evalUI('window.yosDutyUpdate('+safeJSON(field)+','+safeJSON(msg)+')');if(a.type==='taxiDuty'&&a.value==='return')void refresh()}else if(a.type==='sync')void refresh();else if(a.type==='research'&&!researchBusy){researchBusy=true;void collectResearch().then(v=>{saveResearchCache(v);pendingResearch=v;if(calendarQueue.length<24)calendarQueue.push({month,force:false})}).catch(()=>{pendingResearch={at:Date.now(),sources:sourceSpec.map(x=>sourceResult(x.id,'error','取得失敗',Date.now()))}}).finally(()=>{researchBusy=false})}else if(a.type==='calendarMonth'){const v=a.value;if(v&&validCalendarMonth(v.month)&&typeof v.force==='boolean'&&calendarQueue.length<24){if(v.force&&v.month===month)void refresh();calendarQueue.push(v)}}else if(a.type==='calendarSource'){if(validCalendarMonth(a.value)){const [y,n]=a.value.split('-').map(Number);Safari.open('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y)}}else if(a.type==='plan'){try{if(!validPlan(a.value))throw Error('予定形式不正');writeLocal(planPath,a.value,validPlan);plan=a.value;await evalUI('window.yosPlanAck(true,'+safeJSON(plan)+')')}catch{await evalUI('window.yosPlanAck(false)')}}else if(a.type==='source'){const url=sourceSpec.find(x=>x.id===a.value)?.url||sources[a.value];if(url)Safari.open(url)}else if((a.type==='copy'&&typeof a.value==='string'&&a.value.length<5000)||(a.type==='taxiCopy'&&typeof a.value==='string'&&a.value.length<=10000)){Pasteboard.copyString(a.value);await evalUI('window.yosAck('+lastRev+',true,"相談文コピー済み")');}else if(a.type==='photo'){const photo=await Photos.fromLibrary();if(photo)await ShareSheet.present([photo]);}}catch{await evalUI('window.yosAck('+lastRev+',false,"操作を中止・未完了")')}}
   }
   if(pendingDuty.length){const v=pendingDuty.shift();try{const before=field.dutyV1;if(reconcileTaxi(v)&&before!==field.dutyV1)await evalUI('window.yosDutySettled('+safeJSON(field)+')')}catch{status+='｜勤務補完未完了'}}
   if(await Promise.race([shown,delay()])==='closed')break;
