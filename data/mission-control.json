@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T15:43:23+09:00",
+  "updated_at": "2026-11-30T15:44:41+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,16 +12,6 @@
     ]
   },
   "inbox": [
-    {
-      "id": "github-pr-1009",
-      "title": "PR #1009 Fix Morning actual installer format rejection",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1009",
-      "updated_at": "2026-11-30T06:42:25Z"
-    },
     {
       "id": "github-pr-976",
       "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
@@ -93,6 +83,16 @@
       "updated_at": "2026-11-25T16:32:41Z"
     },
     {
+      "id": "github-pr-979",
+      "title": "PR #979 YOS AI: limit automatic Vercel deployments to final-stage branches",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/979",
+      "updated_at": "2026-11-25T15:51:09Z"
+    },
+    {
       "id": "github-pr-980",
       "title": "PR #980 TEST ONLY — native CI scope probe — DO NOT MERGE",
       "type": "GitHub PR",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T06:40:27Z"
+      "updated_at": "2026-11-30T06:42:55Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-9c8aa12a78ac",
+      "title": "Fix Morning actual installer format rejection (#1009)",
+      "completed_at": "2026-11-30T06:43:54Z",
+      "result": "GitHub mainへ反映（9c8aa12）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9c8aa12a78ac2d4411319ab01563ecfeb251328c"
+    },
+    {
       "id": "github-commit-3e0df2f9679f",
       "title": "YOS Morning: connect installed Self and TAXI safely (#1008)",
       "completed_at": "2026-11-30T06:37:01Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a0485fbbe37ba9dd5e6ec6d75fdf5e63d908e17a"
     },
     {
-      "id": "github-commit-f1d87bed290d",
-      "title": "YOS TAXI: full widgets and twelve-month calendar (#1000)",
-      "completed_at": "2026-11-30T05:06:19Z",
-      "result": "GitHub mainへ反映（f1d87be）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f1d87bed290d99ffa3f8f067569bccfde9c52da0"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1009をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T15:43:23+09:00",
+      "last_update": "2026-11-30T15:44:41+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 87件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 86件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T15:43:23+09:00",
+      "last_update": "2026-11-30T15:44:41+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1009をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T15:43:23+09:00",
+      "last_update": "2026-11-30T15:44:41+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "db6ca638249c966ed632f04fc6b44bb3bccdd03184e0f09033d62156ca8141f1"
+  "github_snapshot_hash": "7996db07a4e3a18ff99c37a690ce3389e3b9eca53affe61af2d2518e34299367"
 }
