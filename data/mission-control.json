@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:30:30+09:00",
+  "updated_at": "2026-11-30T09:34:44+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -43,6 +43,16 @@
       "updated_at": "2026-11-25T16:42:29Z"
     },
     {
+      "id": "github-pr-990",
+      "title": "PR #990 YOS TAXI｜月切替・勤務休日・イベントカレンダー",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/990",
+      "updated_at": "2026-11-30T00:33:44Z"
+    },
+    {
       "id": "github-pr-832",
       "title": "PR #832 YOS Shortcut Factory Revival｜安全な汎用ビルド・検証・署名ゲート",
       "type": "GitHub PR",
@@ -51,16 +61,6 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/832",
       "updated_at": "2026-11-25T07:25:34Z"
-    },
-    {
-      "id": "github-pr-953",
-      "title": "PR #953 YOS DISCOVERY｜自動研究コア・非公開保存契約・Factory実行検証候補",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/953",
-      "updated_at": "2026-11-24T16:22:26Z"
     },
     {
       "id": "github-pr-961",
@@ -103,14 +103,14 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-989",
-      "title": "PR #989 AION OUTPUT: fixed composer and one-shot live callback",
+      "id": "github-pr-991",
+      "title": "PR #991 Self: daily mission persistence and whole-row toggle",
       "type": "GitHub PR",
       "status": "draft",
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/989",
-      "updated_at": "2026-11-30T00:29:51Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/991",
+      "updated_at": "2026-11-30T00:33:26Z"
     },
     {
       "id": "github-issue-10",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:29:58Z"
+      "updated_at": "2026-11-30T00:33:45Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-e0298ac7a8de",
+      "title": "AION OUTPUT: fixed composer and one-shot live callback (#989)",
+      "completed_at": "2026-11-30T00:33:57Z",
+      "result": "GitHub mainへ反映（e0298ac）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/e0298ac7a8de103efa0c7d176e2bb6b09c0490d7"
+    },
+    {
       "id": "github-commit-7c9383932b4d",
       "title": "Merge PR #986: DAYSTREAM bounded day-type planning",
       "completed_at": "2026-11-30T00:29:16Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5ddd5fdc65fb1cb0c9a109f4bd59d0fb4cc87910"
     },
     {
-      "id": "github-commit-8be5ce8aaf44",
-      "title": "chore(daystream): pin bounded planning release candidate",
-      "completed_at": "2026-11-29T23:56:06Z",
-      "result": "GitHub mainへ反映（8be5ce8）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/8be5ce8aaf4425c2b9080b21d89de88ee9eaeff7"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #990をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:30:30+09:00",
+      "last_update": "2026-11-30T09:34:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 82件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:30:30+09:00",
+      "last_update": "2026-11-30T09:34:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #990をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:30:30+09:00",
+      "last_update": "2026-11-30T09:34:44+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "da5757ef8ce8428001695292020a865c87f2a527d865030521b8893f3370930d"
+  "github_snapshot_hash": "87259662b647dc2c207ca45e3514c6b3a4c63ed01a0bdd3db6bc2b4f998b9c92"
 }

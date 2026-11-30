@@ -115,7 +115,8 @@ async function callbackExercise(source){
  check(returned.followUp===event.text&&returned.status==="ok"&&returned.action==="follow_up","encoded fields intact");
  check(!Object.hasOwn(returned,"answer")&&!urls.at(-1).includes(encodeURIComponent(q.answer)),"answer not returned");
  event={confirmed:true,action:"save"};check((await fn(q,true,WV,open)).status==="held","save denied");
- event=null;check((await fn(q,true,WV,open)).action==="finish","dismiss finish");
+ event=null;check((await fn(q,true,WV,open)).status==="held","missing confirmed callback held");
+ event={confirmed:true,action:"finish"};check((await fn(q,true,WV,open)).action==="finish","explicit finish");
  let before=calls;check((await fn({...q,answer:""},true,WV,open)).status==="held"&&calls===before,"empty held");
  check((await fn({...q,answer:"長".repeat(2000)},true,WV,open)).status==="held"&&calls===before,"oversize held");
  event={confirmed:true,action:"text",text:"a".repeat(4001)};check((await fn(q,true,WV,open)).status==="held","oversize followup held");
@@ -128,4 +129,33 @@ async function callbackExercise(source){
  return passed;
 }
 test('AION explicit local callback and synthetic no-data probe',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await callbackExercise(source);console.log(passed.length+' callback checks: '+passed.join(', '));});
+
+
+async function liveCallbackExercise(source){
+ const {aionLiveMain,pageHTML,parseOutput}=new Function(source.slice(0,source.indexOf("\nlet result;"))+";return {aionLiveMain,pageHTML,parseOutput}")();
+ const passed=[];const check=(v,n)=>{if(!v)throw Error(n);passed.push(n)};
+ const packet={...parseOutput({answer:"架空回答",canSave:false}),liveCallback:true};
+ const nodes=new Map(),make=(tag="div")=>({tag,children:[],textContent:"",value:"",hidden:false,disabled:false,appendChild(x){this.children.push(x)},insertBefore(x,y){const j=this.children.indexOf(y);this.children.splice(j<0?0:j,0,x);x.parentElement=this;}});
+ const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)},createElement:make,documentElement:{style:{setProperty(){}},dataset:{}},body:{classList:{add(c){doc.bodyClass=c}}}};
+ const get=id=>doc.getElementById(id),footer=make("footer"),row=make("div"),actionsRow=make("div");
+ get("send").parentElement=row;get("send").closest=()=>footer;row.children=[get("jump"),get("send")];footer.children=[get("status"),row];get("actions").querySelector=()=>actionsRow;
+ const w={};new Function("document","window",pageHTML(packet).match(/<script>([\s\S]+?)<\/script>/)[1])(doc,w);
+ check(doc.bodyClass==="callbackUI"&&row.children.includes(get("follow")),"fixed composer in footer");
+ check(get("jump").hidden&&get("send").textContent==="送信","compact footer");
+ let delivered=0;w.aionDeliver=()=>delivered++;
+ get("send").onclick();check(delivered===0,"empty blocked");
+ get("follow").value="追加質問 & 日本語";get("follow").oninput();get("send").onclick();
+ check(delivered===1&&w.aionResult.text==="追加質問 & 日本語"&&get("send").disabled,"one tap captures");
+ get("send").onclick();get("follow").value="changed";get("follow").oninput();check(delivered===1&&w.aionResult.text==="追加質問 & 日本語","duplicate and mutation blocked");
+ const event={confirmed:true,action:"text",text:"次へ"};
+ let reads=0;
+ class Early{async loadHTML(){}present(){return new Promise(()=>{})}async evaluateJavaScript(c,b){reads++;if(!b)throw Error("late");return JSON.stringify(event)}}
+ check((await aionLiveMain("answer",Early)).followUp==="次へ"&&reads===1,"result before dismiss");
+ class Missing{async loadHTML(){}async present(){}evaluateJavaScript(c,b){return b?new Promise(()=>{}):Promise.resolve("null")}}
+ const missing=await aionLiveMain("answer",Missing);check(missing.status==="held"&&missing.reason==="confirmed_event_missing","missing event safe");
+ class Fallback{async loadHTML(){}async present(){}async evaluateJavaScript(c,b){if(b)throw Error("unavailable");return JSON.stringify(event)}}
+ check((await aionLiveMain("answer",Fallback)).followUp==="次へ","legacy read fallback");
+ return passed;
+}
+test('AION fixed composer and one-shot live callback',async()=>{const source=await readFile(new URL('../scriptable/YOS AION OUTPUT.js',import.meta.url),'utf8');const passed=await liveCallbackExercise(source);console.log(passed.length+' live checks: '+passed.join(', '));});
 
