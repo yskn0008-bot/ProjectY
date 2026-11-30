@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T14:35:39+09:00",
+  "updated_at": "2026-11-30T14:37:14+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -20,7 +20,7 @@
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1004",
-      "updated_at": "2026-11-30T05:35:12Z"
+      "updated_at": "2026-11-30T05:35:59Z"
     },
     {
       "id": "github-pr-976",
@@ -63,14 +63,14 @@
       "updated_at": "2026-11-30T04:56:09Z"
     },
     {
-      "id": "github-pr-832",
-      "title": "PR #832 YOS Shortcut Factory Revival｜安全な汎用ビルド・検証・署名ゲート",
+      "id": "github-pr-1005",
+      "title": "PR #1005 YOS JOURNAL｜75仕様を保持した78アクション署名検証（統合禁止）",
       "type": "GitHub PR",
       "status": "draft",
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/832",
-      "updated_at": "2026-11-25T07:25:34Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1005",
+      "updated_at": "2026-11-30T05:36:31Z"
     },
     {
       "id": "github-pr-973",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T05:28:39Z"
+      "updated_at": "2026-11-30T05:36:33Z"
     },
     {
       "id": "github-issue-234",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T14:35:39+09:00",
+      "last_update": "2026-11-30T14:37:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 85件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 86件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T14:35:39+09:00",
+      "last_update": "2026-11-30T14:37:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T14:35:39+09:00",
+      "last_update": "2026-11-30T14:37:14+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "b17e706f97a381c0b136d91f95b38863f3c35912f667d61e0914a711d241f024"
+  "github_snapshot_hash": "70f7808a8cbe650777d22b9e2dd06740f4cbedfc8cccdfe329cdd7b8c3b50900"
 }
