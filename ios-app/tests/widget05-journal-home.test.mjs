@@ -17,9 +17,9 @@ const Size=function(width,height){this.width=width;this.height=height};
 const Font={systemFont:n=>({normal:n}),boldSystemFont:n=>({bold:n})};
 const r=s=>({plain_text:s});
 const para=(s,href)=>({type:'paragraph',paragraph:{rich_text:[href?{plain_text:s,href}:r(s)]}});
-function fixture(){
+function fixture(date='2026.11.30'){
  const blocks=[
-  {type:'heading_2',heading_2:{rich_text:[r('YOS JOURNAL｜2026.11.30')]}},
+  {type:'heading_2',heading_2:{rich_text:[r('YOS JOURNAL｜'+date)]}},
   para('特集'),para('紹介'),
   para('本人用の非公開読書版。原著の主要箇所と照合済み。外部公開・配信は行っていない。')
  ];
@@ -72,6 +72,13 @@ test('JOURNAL rejects unreviewed article and retains reader fallback',async()=>{
  const blocks=fixture();blocks[3]=para('未審査の文章');
  const r=await render('YOS JOURNAL Widget.js','medium',{blocks});
  assert.ok(r.nodes.some(x=>x.text==='記事の取得は未確認'));
+});
+test('JOURNAL skips incompatible 11/30 layout and keeps 11/26 verified edition',async()=>{
+ const newer=fixture('2026.11.30');newer[3]=para('本人用の非公開読書版。異なる審査形式。');
+ const older=fixture('2026.11.26');
+ const result=await render('YOS JOURNAL Widget.js','medium',{blocks:[...newer,...older]});
+ assert.ok(result.nodes.some(x=>x.text==='2026-11-26'));
+ assert.ok(result.nodes.some(x=>x.text==='記事 1'));
 });
 test('JOURNAL rejects incomplete third story',async()=>{
  const blocks=fixture().slice(0,-6);
