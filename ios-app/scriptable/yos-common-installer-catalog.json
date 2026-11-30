@@ -248,6 +248,13 @@
       "path": "ios-app/scriptable/YOS 操作 診断 TEST.js",
       "commit": "a7f0426142ab769189519c82582b0763ddde205b",
       "sha256": "1002105e1a506fbff746cb9977cc2ae5cd7752ee1c0eb48c5534c29ef2aa8f3b"
+    },
+    {
+      "id": "morning-today-note",
+      "name": "YOS Today Note",
+      "path": "ios-app/scriptable/YOS Today Note.js",
+      "commit": "07363b965b13f38de44f55f8667f4cfbb30d6581",
+      "sha256": "36dabddaee9572783c2e603eef1acd05d291f784a80df393ef0f7f5600715f56"
     }
   ]
 }
