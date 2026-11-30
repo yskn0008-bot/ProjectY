@@ -145,6 +145,58 @@ async function reviewedEdition(){
   }
   throw Error('READ_LIMIT');
 }
+
+// Article-specific media: reviewed separately, never used to validate editorial text.
+// Existing journal-v2 media fields; optional registry on existing development page.
+const MEDIA_PAGE='40d5ca88-2895-81fc-8709-f07d9750aa32';
+const MEDIA_PREFIX='YOS JOURNAL MEDIA v1\n';
+const FIXED_MEDIA=[{"date":"2026-11-30","link":"https://doi.org/10.1371/journal.pone.0352101","title":"良い会話は、始まり方にヒントがある？","image":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/CSIRO_ScienceImage_2241_A_man_and_woman_chatting_outside_a_cafe.jpg/330px-CSIRO_ScienceImage_2241_A_man_and_woman_chatting_outside_a_cafe.jpg","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2241_A_man_and_woman_chatting_outside_a_cafe.jpg","imageLicenseUrl":"https://creativecommons.org/licenses/by/3.0/","credit":"CSIRO / CC BY 3.0","visualVerified":true,"reference":true},{"date":"2026-11-26","link":"https://doi.org/10.1371/journal.pone.0361148","title":"詳しくなるほど、未知のものを見落とす？","image":"https://upload.wikimedia.org/wikipedia/commons/2/2d/Birdwatchers_taking_a_closer_look_through_their_binoculars.jpg","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Birdwatchers_taking_a_closer_look_through_their_binoculars.jpg","imageLicenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/","credit":"Jackson Elizabeth / USFWS","visualVerified":true,"reference":true}];
+function validMedia(m){
+ return !!m&&m.visualVerified===true&&m.reference===true&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||'')&&typeof m.title==='string'&&m.title.length>0&&m.title.length<=200&&typeof m.link==='string'&&m.link.length<=500&&typeof m.credit==='string'&&m.credit.length>0&&m.credit.length<=80&&typeof m.image==='string'&&m.image.length<=700&&/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/([0-9a-f]{2})\/[^?#\s]+\.(?:jpe?g|png)$/i.test(m.image)&&typeof m.imageSourceUrl==='string'&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#\s]+$/i.test(m.imageSourceUrl)&&m.imageSourceUrl.length<=700&&/^https:\/\/creativecommons\.org\/(?:licenses\/by(?:-sa)?\/[234]\.0\/|publicdomain\/(?:zero|mark)\/1\.0\/)$/i.test(m.imageLicenseUrl||'');
+}
+function mediaKey(x){return [x.date,x.link.toLowerCase(),x.title].join('|')}
+function approvedMedia(blocks){
+ const map=new Map(FIXED_MEDIA.filter(validMedia).map(m=>[mediaKey(m),m])),seen=new Set();
+ for(const b of blocks||[]){
+  if(b?.type!=='code')continue;
+  const s=plain(b);
+  if(!s.startsWith(MEDIA_PREFIX)||s.length>16000)continue;
+  try{const list=JSON.parse(s.slice(MEDIA_PREFIX.length));if(!Array.isArray(list)||list.length>20)continue;
+   for(const m of list){if(!validMedia(m))continue;const key=mediaKey(m);if(seen.has(key))continue;seen.add(key);map.set(key,m)}
+  }catch(_){}
+ }
+ return map;
+}
+async function readMediaRegistry(){
+ try{
+  if(!Keychain.contains(TOKEN_KEY))return [];
+  const token=Keychain.get(TOKEN_KEY);if(typeof token!=='string'||token.length<10)return [];
+  const r=new Request('https://api.notion.com/v1/blocks/'+MEDIA_PAGE+'/children?page_size=100');
+  r.method='GET';r.timeoutInterval=3;r.onRedirect=()=>null;r.headers={Authorization:'Bearer '+token,'Notion-Version':'2025-09-03',Accept:'application/json'};
+  const x=await r.loadJSON();return r.response?.statusCode===200&&Array.isArray(x?.results)?x.results:[];
+ }catch(_){return []}
+}
+async function loadMedia(issue,family){
+ if(!issue||family==='small'||typeof DrawContext==='undefined')return;
+ const map=approvedMedia(await readMediaRegistry());
+ const entries=issue.articles.slice(0,family==='medium'?2:5);
+ // Fetch in sequence to limit widget memory; short deadline; no Notion token sent.
+ const deadline=Date.now()+9000;
+ for(const a of entries){
+  const m=map.get(mediaKey(a));if(!m||Date.now()>deadline)continue;
+  try{
+   const r=new Request(m.image);r.method='GET';r.timeoutInterval=Math.min(3,Math.max(1,(deadline-Date.now())/1000));r.onRedirect=()=>null;
+   const image=await r.loadImage();
+   if(r.response?.statusCode!==200||!image||!image.size||image.size.width<1||image.size.height<1||image.size.width*image.size.height>14000000)continue;
+   const width=312,height=234,scale=Math.max(width/image.size.width,height/image.size.height);
+   const dw=image.size.width*scale,dh=image.size.height*scale;
+   const d=new DrawContext();d.size=new Size(width,height);d.opaque=true;d.respectScreenScale=false;
+   d.drawImageInRect(image,new Rect((width-dw)/2,(height-dh)/2,dw,dh));
+   const thumb=d.getImage();if(thumb){a.media={...m,thumbnail:thumb}}
+  }catch(_){}
+ }
+}
+
 function text(parent,label,size=12,bold=false,color='#202020',lines=1){
   const x=parent.addText(label);
   x.font=bold?Font.boldSystemFont(size):Font.systemFont(size);
@@ -156,12 +208,13 @@ function line(parent){const x=parent.addStack();x.size=new Size(0,1);x.backgroun
 function story(parent,entry,index,compact,xl=false){
  const row=parent.addStack();row.layoutHorizontally();row.centerAlignContent();row.url=entry.url||NOTION_READER;
  const photo=row.addStack();photo.size=new Size(xl?104:compact?49:80,xl?78:compact?40:46);
- photo.backgroundColor=new Color('#EEEEEE');photo.layoutHorizontally();photo.centerAlignContent();photo.addSpacer();
- text(photo,entry.category,xl?11:compact?8:9,false,'#858585');photo.addSpacer();
+ photo.backgroundColor=new Color('#EEEEEE');photo.layoutHorizontally();photo.centerAlignContent();
+ if(entry.media?.thumbnail){photo.backgroundImage=entry.media.thumbnail;photo.url=entry.media.imageSourceUrl;}else{photo.addSpacer();text(photo,entry.category,xl?11:compact?8:9,false,'#858585');photo.addSpacer();}
  row.addSpacer(xl?14:10);
  const col=row.addStack();col.layoutVertically();col.addSpacer();
  text(col,entry.date+'  |  '+entry.category,xl?12:compact?9:10,false,'#777777');col.addSpacer(2);
- text(col,entry.title,xl?17:compact?11:13,true,'#202020',xl?3:2);col.addSpacer();
+ text(col,entry.title,xl?17:compact?11:13,true,'#202020',xl?3:2);
+ if(entry.media){const credit=text(col,'参考写真：'+entry.media.credit+'（切り抜き）',xl?8:7,false,'#777777',1);credit.url=entry.media.imageLicenseUrl;}col.addSpacer();
 }
 function draw(issue,family,error){
  const xl=family==='extraLargePortrait';
@@ -183,6 +236,7 @@ async function main(){
   let issue=null,error='';
   try{issue=await reviewedEdition()}catch(e){error=String(e?.message||'READ_FAILED')}
   const family=['small','medium','large','extraLargePortrait'].includes(config.widgetFamily)?config.widgetFamily:(config.runsInWidget?'medium':(typeof ListWidget.prototype?.presentExtraLargePortrait==='function'?'extraLargePortrait':'large'));
+  await loadMedia(issue,family);
   const widget=draw(issue,family,error);
   if(config.runsInWidget){Script.setWidget(widget);Script.complete();return}
   if(family==='small')await widget.presentSmall();
