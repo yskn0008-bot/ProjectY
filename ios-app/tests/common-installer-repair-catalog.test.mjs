@@ -39,7 +39,9 @@ function store(root,initial={}){
 
 async function execute({script=legacy,place='cloud',duplicate=false,missing=false,latestAlternative=false,
  pictureContent='USER-SAVED-PICTURE',cloudPictureReceipt='receipt-stays-untouched',consent=true,
- failRaw=false,failAPI=false,race=false,failWrite=false,extraHeader=false}={}){
+ failRaw=false,failAPI=false,race=false,failWrite=false,extraHeader=false,repairTwo=false}={}){
+ const name=repairTwo?'YOS Common Installer 2.js':'YOS Common Installer.js';
+ const official=repairTwo?fs.readFileSync(new URL('../scriptable/YOS Common Installer 2.js',import.meta.url),'utf8'):fs.readFileSync(new URL('../scriptable/YOS Common Installer.js',import.meta.url),'utf8');
  const cloud=store('/cloud'),local=store('/local'),alerts=[],requests=[],completes=[];
  const chosen=place==='cloud'?cloud:local;
  if(!missing)chosen.files.set(chosen.root+'/'+name,(extraHeader?
@@ -83,16 +85,16 @@ async function execute({script=legacy,place='cloud',duplicate=false,missing=fals
  }
  const Data={fromBase64String:(value)=>({toRawString:()=>Buffer.from(value,'base64').toString('utf8')})};
  const Script={complete:()=>completes.push(true)};
- const ctx={FileManager,Request,Alert,Data,Script,console};
+ const ctx={FileManager,Request,Alert,Data,Script,console,args:{queryParameters:repairTwo?{repair:'installer-2'}:{}}};
  const code=new vm.Script('(async()=>{\n'+runtime+'\n})()');
  await code.runInNewContext(ctx,{timeout:6000});
  return {cloud,local,chosen,alerts,requests,completes};
 }
 
 test('runtime and historical fixture are immutable official SHA-256 releases',()=>{
- assert.equal(sha(official),'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863');
+ assert.equal(sha(official),'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9');
  assert.equal(sha(legacy),'069c2a556fbdc5eb72ef9dfda5f545e41bb252baa45b59637a4f5d9f6d1ce547');
- assert.match(runtime,/14f6ed6f87ee5197b82178210144b9ff40ca831f/);
+ assert.match(runtime,/06275de4ac4604ec6aa8447d4317e9fccda1773e/);
 });
 
 test('unknown user-modified code fails closed, without network or local changes',async()=>{
@@ -181,9 +183,9 @@ test('one-time repair is packaged for existing Scriptable installer and never ru
  assert.ok(entry);
  assert.equal(entry.name,'YOS Common Installer 修復');
  assert.equal(entry.path,'ios-app/scriptable/YOS Common Installer 修復.js');
- assert.equal(entry.commit,'e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0');
+ assert.equal(entry.commit,'94aaeb89cf513e1dcc5d83c71f2326ee5e3d0893');
  assert.equal(sha(runtime),entry.sha256);
- assert.equal(sha(official),'c89ad29d0dcd5b1531656cd1752dfe5ad30d04e5c1c3f425ef065934fb0b3863');
+ assert.equal(sha(official),'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9');
 });
 test('all existing installer catalog registrations remain present with unique identities',()=>{
  const catalog=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-catalog.json',import.meta.url),'utf8'));
@@ -211,7 +213,7 @@ test('actual historical Common Installer accepts new pinned helper through the e
   async loadString(){
    requests.push(this.url);
    if(this.url.endsWith('yos-common-installer-catalog.json'))return catalog;
-   if(this.url.includes('e52f4a151d26ca9c0bd46fbe92fb034dcfcdb1a0')&&this.url.includes('Common%20Installer%20'))return runtime;
+   if(this.url.includes('94aaeb89cf513e1dcc5d83c71f2326ee5e3d0893')&&this.url.includes('Common%20Installer%20'))return runtime;
    this.response.statusCode=404;
    return 'unapproved resource';
   }
@@ -372,3 +374,6 @@ test('remote TEST recovery restores only a verified missing body and preserves i
  }
 });
 
+
+test('second installer repair refuses unknown code and preserves other installers',async()=>{const r=await execute({repairTwo:true,script:'PRIVATE SECOND',latestAlternative:true});assert.equal(r.cloud.files.get('/cloud/YOS Common Installer 2.js'),'PRIVATE SECOND');assert.equal(r.cloud.files.get('/cloud/YOS Common Installer 最新版.js'),'alt-protected');assert.equal(r.requests.length,0);assert.equal(r.cloud.writes.length,0);});
+test('second installer repair recognizes exact current release without writing',async()=>{const current=fs.readFileSync(new URL('../scriptable/YOS Common Installer 2.js',import.meta.url),'utf8');const r=await execute({repairTwo:true,script:current});assert.equal(r.requests.length,0);assert.equal(r.cloud.writes.length,0);assert.match(r.alerts.at(-1).title,/最新版/);});
