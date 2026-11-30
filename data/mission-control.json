@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T13:14:19+09:00",
+  "updated_at": "2026-11-30T13:41:34+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -43,14 +43,14 @@
       "updated_at": "2026-11-25T16:42:29Z"
     },
     {
-      "id": "github-pr-997",
-      "title": "PR #997 YOS JOURNAL｜制作ステージの中断復旧と既存保存保護",
+      "id": "github-pr-998",
+      "title": "PR #998 fix(home): native XL widget actions and documented launch paths",
       "type": "GitHub PR",
       "status": "review",
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/997",
-      "updated_at": "2026-11-30T04:03:33Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/998",
+      "updated_at": "2026-11-30T04:41:02Z"
     },
     {
       "id": "github-pr-832",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T04:13:36Z"
+      "updated_at": "2026-11-30T04:40:45Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-12a27bd7564a",
+      "title": "YOS JOURNAL｜制作ステージの中断復旧と既存保存保護 (#997)",
+      "completed_at": "2026-11-30T04:40:47Z",
+      "result": "GitHub mainへ反映（12a27bd）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/12a27bd7564a106081795ded9bd8ad84aa90853c"
+    },
+    {
       "id": "github-commit-c5e0876f57ca",
       "title": "Merge PR #995: HOME remote recovery and three extra-large widgets",
       "completed_at": "2026-11-30T04:13:44Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/d6199850cc7ebd441e8729507954d0aed6e8b01d"
     },
     {
-      "id": "github-commit-fc177a476898",
-      "title": "feat(home): integrate portrait XL widgets and protected three-device sliders; retain latest main",
-      "completed_at": "2026-11-30T04:04:13Z",
-      "result": "GitHub mainへ反映（fc177a4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/fc177a476898936b7f9c138d2e4e3cdaae77a777"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #997をレビューして公開判断する",
+      "next_action": "PR #998をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T13:14:19+09:00",
+      "last_update": "2026-11-30T13:41:34+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T13:14:19+09:00",
+      "last_update": "2026-11-30T13:41:34+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #997をレビューして公開判断する",
+      "next_action": "PR #998をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T13:14:19+09:00",
+      "last_update": "2026-11-30T13:41:34+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "95dd1716cc93dc98e825d5bbf50d7c2a1c2bf20ee5bb58ad07ba850044b58dfa"
+  "github_snapshot_hash": "552235071f2e8d6d386c0656e5a0425b40514dbf4c55869bc785fc17aa03e997"
 }
