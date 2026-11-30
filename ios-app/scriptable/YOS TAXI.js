@@ -300,7 +300,7 @@ function taxiKit(taxiDuty){
   const pad=6,gap=5,width=Math.floor((outer-pad*2-gap*3)/4),height=Math.floor((Math.floor(outer*.46)-pad*2-gap)/2),font=Math.max(12,Math.min(16,Math.floor((width-6)/4)));
   w.setPadding(pad,pad,pad,pad);w.spacing=gap;
   for(let r=0;r<2;r++){const row=w.addStack();row.layoutHorizontally();row.spacing=gap;row.centerAlignContent();
-   for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=row.addStack();b.layoutHorizontally();b.centerAlignContent();b.setPadding(0,0,0,0);b.size=new api.Size(width,height);b.cornerRadius=10;b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);bindWidgetAction(b,f,day,i,open);b.addSpacer();text(b,summary?.widgetNotice&&act==="research"&&summary.widgetNotice==="リサーチ結果を保存"?"調査済":label(act),font);b.addSpacer()}
+   for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=row.addStack();b.layoutHorizontally();b.centerAlignContent();b.setPadding(0,0,0,0);b.size=new api.Size(width,height);b.cornerRadius=10;b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);bindWidgetAction(b,f,day,i,open);b.addSpacer();text(b,summary?.widgetNotice&&act==="research"&&summary.widgetNotice.startsWith("リサーチ・")?"調査済":label(act),font);b.addSpacer()}
   }return w;
  }
  return {actions,label,slots,key,validDuty,initial,date,apply,undo,settle,swap,route,widget,widgetMode,widgetRoute,widgetCalendarMonth,nativeActionId,nativeActionRoute,controlPace,parseControlSales,controlSalesAllowed,confirmedEvidence};
@@ -435,11 +435,31 @@ function parseEventTable(raw,year,month,now,fullMonth=false){
  if(!recognized)throw Error('日別予定の形式未確認');
  return {items,recognized}
 }
+function researchCalendarMonths(now=Date.now()){
+ const m=new Date(now+32400000).toISOString().slice(0,7),[y,n]=m.split('-').map(Number);
+ return [-1,0,1].map(d=>new Date(Date.UTC(y,n-1+d,1)).toISOString().slice(0,7)).filter(validCalendarMonth);
+}
+function calendarEventPath(m){return fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json')}
+async function refreshCalendarEvents(m,force=false){
+ if(!validCalendarMonth(m))throw Error('年月不正');
+ const ep=calendarEventPath(m),read=()=>readLocal(ep,v=>validCalendarEvents(v,m)),old=read(),now=Date.now();
+ if(!force&&old&&!old.partial&&Date.parse(old.at)<=now&&now-Date.parse(old.at)<12*3600000)return {month:m,events:old,error:false,updated:false};
+ if(fm.fileExists(ep+'.pending')||(fm.fileExists(ep)&&!old))return {month:m,events:old,error:true,updated:false};
+ try{
+  const r=await fetchMonthlyEvents(m,old),v=r.value,latest=read();
+  if(fm.fileExists(ep+'.pending')||(fm.fileExists(ep)&&!latest)||!same(old,latest))return {month:m,events:latest,error:true,updated:false};
+  if(!validCalendarEvents(v,m))return {month:m,events:latest,error:true,updated:false};
+  writeLocal(ep,v,x=>validCalendarEvents(x,m));const saved=read();
+  if(!same(saved,v))return {month:m,events:saved,error:true,updated:false};
+  return {month:m,events:saved,error:!!r.error,updated:true};
+ }catch{return {month:m,events:read(),error:true,updated:false}}
+}
 async function getEvents(){
- const now=Date.now(),d=new Date(now+9*3600000),m=d.toISOString().slice(0,7),ep=fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json'),old=readLocal(ep,v=>validCalendarEvents(v,m));
- const r=await fetchMonthlyEvents(m,old);if(!r.value)throw Error('公式予定表未取得');const v=r.value;if(!validCalendarEvents(v,m))throw Error('予定形式未確認');try{if(!fm.fileExists(ep+'.pending')&&(!fm.fileExists(ep)||old))writeLocal(ep,v,x=>validCalendarEvents(x,m))}catch{}
- const items=v.items.filter(x=>{const t=Date.parse(x.date+'T00:00:00+09:00');return t+86400000>now&&t<=now+48*3600000}).slice(0,6);
- return {...sourceResult('events','unknown','直近48時間の掲載予定 '+items.length+'件'+(r.error?'・一部取得失敗':'')+'（開催・終了時刻未確認）',Date.now(),null,items),via:'公式複数予定表・全催事網羅なし',url:'https://www.oki-conven.jp/allevent/'};
+ const now=Date.now(),months=researchCalendarMonths(now),results=await Promise.all(months.map(m=>refreshCalendarEvents(m,true))),rows=results.flatMap(x=>x.events?.items||[]);
+ const seen=new Set(),items=rows.filter(x=>{const t=Date.parse(x.date+'T00:00:00+09:00'),key=x.date+'|'+x.title;if(seen.has(key)||!(t+86400000>now&&t<=now+48*3600000))return false;seen.add(key);return true}).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+ const calendarMonths=results.map(x=>({month:x.month,status:!x.events?'unavailable':!x.updated?'retained':x.error?'partial':'saved',count:x.events?.items?.length??null,at:x.events?.at??null}));
+ const good=results.filter(x=>x.updated&&!x.error).length,updated=results.filter(x=>x.updated).length,summary=calendarMonths.map(x=>x.month.slice(5)+'月 '+(x.status==='saved'?x.count+'件':x.status==='partial'?'一部 '+x.count+'件':x.status==='retained'?'旧情報保持':'未取得')).join('／');
+ return {...sourceResult('events',updated||results.some(x=>x.events)?'unknown':'error','前・今・来月 '+summary+'｜48時間内 '+items.length+'件（開催未確認）',Date.now(),null,items),calendarMonths,calendarSaved:updated,calendarComplete:good,via:'公式複数予定表・全催事網羅なし',url:'https://www.oki-conven.jp/allevent/'};
 }
 
 async function collectResearch(){
@@ -503,9 +523,8 @@ async function getCalendarPacket(m,force,activeMonth,activeSnapshot,activeDay){
  if(!validCalendarMonth(m))throw Error('年月不正');
  const ep=fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json'),sp=fm.joinPath(fm.libraryDirectory(),'yos-taxi-readonly-'+m+'.json');
  let events=readLocal(ep,v=>validCalendarEvents(v,m)),snapshot=m===activeMonth?(validSnapshot(activeSnapshot,m)?activeSnapshot:null):readLocal(sp,v=>validSnapshot(v,m)),eventError=false,snapshotError=false;
- const epSafe=!fm.fileExists(ep+'.pending')&&(!fm.fileExists(ep)||!!events);
  const spSafe=!fm.fileExists(sp+'.pending')&&(!fm.fileExists(sp)||!!snapshot);
- const eventTask=(async()=>{if(!force&&events&&!events.partial&&Date.now()-Date.parse(events.at)<12*3600000)return;try{const r=await fetchMonthlyEvents(m,events);eventError=r.error;const v=r.value;if(v&&validCalendarEvents(v,m)){if(epSafe)writeLocal(ep,v,x=>validCalendarEvents(x,m));events=v}}catch{eventError=true}})();
+ const eventTask=(async()=>{try{const r=await refreshCalendarEvents(m,force);events=r.events;eventError=r.error}catch{eventError=true}})();
  const snapTask=(async()=>{if(m===activeMonth||m>activeDay.slice(0,7)||(!force&&snapshot))return;try{const live=await sync(m);if(!validSnapshot(live,m)||(snapshot?.rows.length&&!live.rows.length))throw Error('実績未確認');if(spSafe)writeLocal(sp,live,x=>validSnapshot(x,m));snapshot=live}catch{snapshotError=true}})();
  await Promise.all([eventTask,snapTask]);return {month:m,events,snapshot,eventError,snapshotError};
 }
@@ -541,7 +560,7 @@ async function runNativeWidgetAction(event){
    const v=await collectResearch(),latest=readLocal(researchCachePath(),validResearchCache);
    if(latest&&latest.at>v.at)return '新しい調査結果を保持';
    if(!saveResearchCache(v))return '調査結果保存失敗・本体で確認';
-   return 'リサーチ結果を保存';
+   const e=v.sources.find(x=>x.id==='events');return e?.calendarSaved===3&&e?.calendarComplete===3?'リサーチ・3か月催事保存':e?.calendarSaved>0?'リサーチ・催事一部保存':'リサーチ保存・催事未更新';
   }
   const message=commandTaxi('taxiDuty',act,Date.now(),true);
   if(act==='return'&&field.dutyV1?.return){try{const live=await sync(month);if(validSnapshot(live,month)&&(!snap.rows.length||live.rows.length)){reconcileTaxi(live);snap=live;writeLocal(cachePath,live,x=>validSnapshot(x,month))}}catch{}}
@@ -577,7 +596,7 @@ async function main(){
   const result=await evalUI('JSON.stringify(window.yosTake())');if(closed)break;
   const pack=JSON.parse(result);if(pack){
    if(Number.isInteger(pack.rev)&&pack.rev>lastRev){try{if(!validField(pack.state))throw Error('入力形式不正');commitOldField(pack.state);lastRev=pack.rev;await evalUI('window.yosAck('+lastRev+',true)')}catch{lastRev=pack.rev;await evalUI('window.yosDutyUpdate('+safeJSON(field)+',"保存失敗・保存済み状態に戻しました。再起動して確認してください")');await Promise.race([shown,delay()]);continue}}
-   for(const a of (Array.isArray(pack.actions)?pack.actions:[])){if(closed)break;try{if(a.type==='taxiDuty'||a.type==='taxiSwap'){let msg;try{msg=commandTaxi(a.type,a.value)}catch(e){msg=String(e.message||'保存失敗')};await evalUI('window.yosDutyUpdate('+safeJSON(field)+','+safeJSON(msg)+')');if(a.type==='taxiDuty'&&a.value==='return')void refresh()}else if(a.type==='sync')void refresh();else if(a.type==='research'&&!researchBusy){researchBusy=true;void collectResearch().then(v=>{saveResearchCache(v);pendingResearch=v;if(calendarQueue.length<24)calendarQueue.push({month,force:false})}).catch(()=>{pendingResearch={at:Date.now(),sources:sourceSpec.map(x=>sourceResult(x.id,'error','取得失敗',Date.now()))}}).finally(()=>{researchBusy=false})}else if(a.type==='calendarMonth'){const v=a.value;if(v&&validCalendarMonth(v.month)&&typeof v.force==='boolean'&&calendarQueue.length<24){if(v.force&&v.month===month)void refresh();calendarQueue.push(v)}}else if(a.type==='calendarSource'){if(validCalendarMonth(a.value)){const [y,n]=a.value.split('-').map(Number);Safari.open('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y)}}else if(a.type==='plan'){try{if(!validPlan(a.value))throw Error('予定形式不正');writeLocal(planPath,a.value,validPlan);plan=a.value;await evalUI('window.yosPlanAck(true,'+safeJSON(plan)+')')}catch{await evalUI('window.yosPlanAck(false)')}}else if(a.type==='source'){const url=sourceSpec.find(x=>x.id===a.value)?.url||sources[a.value];if(url)Safari.open(url)}else if((a.type==='copy'&&typeof a.value==='string'&&a.value.length<5000)||(a.type==='taxiCopy'&&typeof a.value==='string'&&a.value.length<=10000)){Pasteboard.copyString(a.value);await evalUI('window.yosAck('+lastRev+',true,"相談文コピー済み")');}else if(a.type==='photo'){const photo=await Photos.fromLibrary();if(photo)await ShareSheet.present([photo]);}}catch{await evalUI('window.yosAck('+lastRev+',false,"操作を中止・未完了")')}}
+   for(const a of (Array.isArray(pack.actions)?pack.actions:[])){if(closed)break;try{if(a.type==='taxiDuty'||a.type==='taxiSwap'){let msg;try{msg=commandTaxi(a.type,a.value)}catch(e){msg=String(e.message||'保存失敗')};await evalUI('window.yosDutyUpdate('+safeJSON(field)+','+safeJSON(msg)+')');if(a.type==='taxiDuty'&&a.value==='return')void refresh()}else if(a.type==='sync')void refresh();else if(a.type==='research'&&!researchBusy){researchBusy=true;void collectResearch().then(v=>{saveResearchCache(v);pendingResearch=v;for(const m of researchCalendarMonths(v.at)){const events=readLocal(calendarEventPath(m),x=>validCalendarEvents(x,m)),sp=fm.joinPath(fm.libraryDirectory(),'yos-taxi-readonly-'+m+'.json'),snapshot=m===month?snap:readLocal(sp,x=>validSnapshot(x,m));pendingCalendar.push({month:m,events,snapshot,eventError:v.sources.find(x=>x.id==='events')?.calendarMonths?.find(x=>x.month===m)?.status!=='saved',snapshotError:false});if(m<currentBusinessDay.slice(0,7)&&!snapshot&&calendarQueue.length<24)calendarQueue.push({month:m,force:false})}}).catch(()=>{pendingResearch={at:Date.now(),sources:sourceSpec.map(x=>sourceResult(x.id,'error','取得失敗',Date.now()))}}).finally(()=>{researchBusy=false})}else if(a.type==='calendarMonth'){const v=a.value;if(v&&validCalendarMonth(v.month)&&typeof v.force==='boolean'&&calendarQueue.length<24){if(v.force&&v.month===month)void refresh();calendarQueue.push(v)}}else if(a.type==='calendarSource'){if(validCalendarMonth(a.value)){const [y,n]=a.value.split('-').map(Number);Safari.open('https://www.oki-conven.jp/allevent/?eventMonth='+n+'&eventYear='+y)}}else if(a.type==='plan'){try{if(!validPlan(a.value))throw Error('予定形式不正');writeLocal(planPath,a.value,validPlan);plan=a.value;await evalUI('window.yosPlanAck(true,'+safeJSON(plan)+')')}catch{await evalUI('window.yosPlanAck(false)')}}else if(a.type==='source'){const url=sourceSpec.find(x=>x.id===a.value)?.url||sources[a.value];if(url)Safari.open(url)}else if((a.type==='copy'&&typeof a.value==='string'&&a.value.length<5000)||(a.type==='taxiCopy'&&typeof a.value==='string'&&a.value.length<=10000)){Pasteboard.copyString(a.value);await evalUI('window.yosAck('+lastRev+',true,"相談文コピー済み")');}else if(a.type==='photo'){const photo=await Photos.fromLibrary();if(photo)await ShareSheet.present([photo]);}}catch{await evalUI('window.yosAck('+lastRev+',false,"操作を中止・未完了")')}}
   }
   if(pendingDuty.length){const v=pendingDuty.shift();try{const before=field.dutyV1;if(reconcileTaxi(v)&&before!==field.dutyV1)await evalUI('window.yosDutySettled('+safeJSON(field)+')')}catch{status+='｜勤務補完未完了'}}
   if(await Promise.race([shown,delay()])==='closed')break;
@@ -593,7 +612,7 @@ function taxiWidgetSummary(f,snapshot,p,day,now=Date.now()){
 function taxiWidgetDetails(f,snapshot,p,day,events,goals={},research=null,displayMonth=day.slice(0,7),targets={}){
  const base=taxiWidgetSummary(f,snapshot,p,day),d=new Function(CORE+";return calculate")()(snapshot.rows),month=displayMonth,[y,m]=month.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),days=p.days||{};
  const calendar=Array.from({length:n},(_,i)=>{const key=month+"-"+String(i+1).padStart(2,"0"),v=days[key],r=d.days.find(x=>x.day===key),ev=events?.items?.find(x=>x.date===key),goal=goals[key]??v?.target,sales=r&&Number.isFinite(r.amount)?r.amount:null;return {day:key,state:r?"actual":v?.off===true?"off":v?.off===false?"work":"unset",event:!!(ev||v?.event),eventTitle:String(ev?.title||v?.event||"").slice(0,40),sales,target:targets[key]??v?.target??null,missed:key<day&&sales!==null&&Number.isFinite(goal)&&goal>0&&sales<goal}});
- const at=Date.parse(events?.at),eventFreshness=Number.isFinite(at)?"催事 "+new Date(at+32400000).toISOString().slice(5,16).replace("T"," ")+(events.partial?"・一部失敗":"")+"・開催未確認":"公式催事未取得・本体で取得";
+ const at=Date.parse(events?.at),eventFreshness=Number.isFinite(at)?"催事 "+new Date(at+32400000).toISOString().slice(5,16).replace("T"," ")+(events.partial?"・一部失敗":"")+"・開催未確認":"公式催事未取得・リサーチで取得";
  const future=calendar.filter(x=>x.day>=day&&x.state!=="actual"),work=future.filter(x=>x.state==="work").length,unset=future.some(x=>x.state==="unset"),requiredDaily=base.monthRemaining!==null&&!unset&&work?Math.ceil(base.monthRemaining/work):null;
  return {...base,average:d.average,fare:d.fare,rideCount:d.rideCount,timeRate:d.timeRate,hourly:d.hourly,calendar,eventFreshness,requiredDaily,research,calendarMonth:month,calendarEvents:events?.items||[]};
 }
