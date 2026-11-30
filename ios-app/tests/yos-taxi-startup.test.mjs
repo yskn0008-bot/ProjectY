@@ -211,3 +211,18 @@ test('second tap undoes only the last duty action and protects actual rides',()=
  assert.equal(k.undo(leave,d,'leave',at+3606000).field.dutyV1.return,ret.dutyV1.return);
  assert.equal(k.undo(leave,d,'return',at+3606000).ok,false);
 });
+
+
+test('calendar navigation, explicit work/rest/unset and full-month official listings',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const h=vm.runInNewContext(html.slice(html.indexOf('function validCalendarMonth('),html.indexOf('function calendarData('))+';({validCalendarMonth,shiftCalendarMonth,calendarDays,planStatus,cyclePlanDay})');
+ assert.equal(h.shiftCalendarMonth('2026-12',1),'2027-01');assert.equal(h.shiftCalendarMonth('2026-01',-1),'2025-12');assert.equal(h.calendarDays('2028-02').length,29);
+ assert.equal(h.validCalendarMonth('2026-13'),false);assert.equal(h.planStatus(undefined),'未設定');assert.equal(h.planStatus({off:false}),'勤務');assert.equal(h.planStatus({off:true}),'休日');assert.equal(h.planStatus({off:true},true),'実績');
+ assert.equal(h.cyclePlanDay(undefined).off,false);assert.equal(h.cyclePlanDay({off:false,event:'memo'}).off,true);assert.equal(h.cyclePlanDay({off:true,target:30000}).off,null);assert.equal(h.cyclePlanDay({off:true,target:30000}).target,30000);
+ const p=vm.runInNewContext(src.slice(src.indexOf('const sourceSpec='),src.indexOf('const planPath='))+';({parseEventTable,validCalendarEvents})');
+ const fixture='<h1>2026年12月のイベント一覧</h1><table><tr><th>期日</th><th>催事名</th><th>会場</th><th>時間</th></tr><tr><td>5日(土)</td><td>模擬催事</td><td>会議場</td><td>18:00</td></tr><tr><td>20日(日)</td><td>模擬公演</td><td>劇場</td><td>17:00</td></tr></table>';
+ const now=Date.parse('2026-11-30T09:00:00+09:00'),monthly=p.parseEventTable(fixture,2026,12,now,true);
+ assert.equal(monthly.items.length,2);assert.equal(p.parseEventTable(fixture,2026,12,now).items.length,0);
+ assert.equal(p.validCalendarEvents({month:'2026-12',at:new Date(now).toISOString(),items:monthly.items},'2026-12'),true);
+ assert.equal(p.validCalendarEvents({month:'2026-11',at:new Date(now).toISOString(),items:monthly.items},'2026-11'),false);
+});
