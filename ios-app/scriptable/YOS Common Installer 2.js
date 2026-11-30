@@ -93,10 +93,13 @@ function scriptName(entry,code){
   if(name!==entry.name||!name||name.length>60||name===SELF||name.startsWith('Untitled Script')||/[\\/:*?"<>|\r\n]/.test(name)||name==='.'||name==='..')throw Error('正式名称が一致しません');
   return name;
 }
-function validateCatalog(data,allowEmpty=false){
+function validateCatalog(data,allowEmpty=false,allowAdditional=false){
   if(!data||data.schema!==1||!Array.isArray(data.targets)||data.targets.length<(allowEmpty?0:1)||data.targets.length>30)throw Error('配布一覧が無効です');
+  const additional=data.additional_targets===undefined?[]:data.additional_targets;
+  if(!Array.isArray(additional)||additional.length>30||(!allowAdditional&&additional.length))throw Error('追加配布一覧が無効です');
+  const targets=[...data.targets,...additional];
   const ids=new Set(),names=new Set();
-  for(const t of data.targets){
+  for(const t of targets){
     if(typeof t.id!=='string'||!/^[a-z][a-z0-9-]{1,39}$/.test(t.id)||ids.has(t.id))throw Error('配布IDが無効です');
     if(typeof t.name!=='string'||!t.name||t.name.length>60||t.name===SELF||names.has(t.name)||/[\\/:*?"<>|\r\n]/.test(t.name))throw Error('配布名が無効です');
     if(typeof t.path!=='string'||!t.path.startsWith('ios-app/scriptable/')||!t.path.endsWith('.js')||/[\\?#%]/.test(t.path)||t.path.split('/').some(s=>!s||s==='.'||s==='..'))throw Error('配布先が無効です');
@@ -104,7 +107,7 @@ function validateCatalog(data,allowEmpty=false){
     if((t.id===REMOTE_ID||t.name===REMOTE_NAME||t.path===REMOTE_PATH)&&!isRemoteEntry(t))throw Error('日本語リモコン配布定義が不正です');
     ids.add(t.id);names.add(t.name);
   }
-  return data.targets;
+  return targets;
 }
 async function get(url){
   const request=new Request(url);request.timeoutInterval=30;
@@ -130,7 +133,7 @@ async function verifiedSource(entry,url){
     req.headers={'Accept':'application/vnd.github+json','User-Agent':'YOS-Common-Installer'};
     const payload=await req.loadJSON();
     if(req.response?.statusCode!==200||payload.encoding!=='base64'||typeof payload.content!=='string'||payload.size>1200000)throw Error('GitHub API応答が不正');
-    const bytes=Data.fromBase64String(payload.content.replace(/\\s/g,''));
+    const bytes=Data.fromBase64String(payload.content.replace(/\s/g,''));
     if(!bytes)throw Error('Base64データの復元に失敗');
     const candidate=bytes.toRawString();
     const actual=digest(candidate);
@@ -390,7 +393,7 @@ async function install(entry){
 try{
   const primaryData=JSON.parse(await get(PRIMARY_CATALOG));
   const secondaryData=JSON.parse(await get(CATALOG));
-  const primary=validateCatalog(primaryData);
+  const primary=validateCatalog(primaryData,false,true);
   const targets=validateCatalog(secondaryData,true);
   if(primaryData.repository!==OWNER||secondaryData.repository!==OWNER)throw Error('配布元が一致しません');
   const ids=new Set(primary.map(t=>t.id)),names=new Set(primary.map(t=>t.name)),paths=new Set(primary.map(t=>t.path));
