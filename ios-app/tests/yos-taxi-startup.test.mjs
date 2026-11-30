@@ -317,16 +317,16 @@ test('control widget handles Nov 30 18:00 to Dec 1 06:00 and predeparture refere
  const now=Date.parse('2026-11-30T18:25:00+09:00');
  const p=pace({mode:'営業前'},'2026-11-30',null,28000,now);
  assert.equal(p.pending,true);
- assert.equal(p.end,Date.parse('2026-12-01T06:00:00+09:00'));
- assert.equal(p.left,695*60000);
+ assert.equal(p.end,Date.parse('2026-12-01T05:30:00+09:00'));
+ assert.equal(p.left,665*60000);
  assert.equal(p.remaining,28000);
- assert.equal(p.rate,2418);
+ assert.equal(p.rate,2527);
  assert.equal(p.sales,null,'unrecorded sales remain unknown');
  assert.equal(p.plannedBreak,null,'rest must not be guessed');
  const duty={mode:'空車',dutyV1:{attendance:'2026-11-30T18:00:00+09:00',departure:'2026-11-30T19:00:00+09:00'}};
  const after=Date.parse('2026-11-30T20:00:00+09:00');
- assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1800);
- assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2000);
+ assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1895);
+ assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2118);
  assert.equal(pace({...duty,mode:'休憩中'},'2026-11-30',10000,28000,after).state,'休憩中','existing break-state label remains');
  assert.equal(pace({mode:'営業前'},'2026-11-29',null,28000,now).left,null,'no invented plan on other dates');
  assert.equal(pace({mode:'終了',dutyV1:{return:'2026-11-30T23:00:00+09:00'}},'2026-11-30',10000,28000,now).state,'営業終了');
@@ -340,3 +340,5 @@ test('control widget keeps native eight operations and separates month data in U
  assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
  assert.match(kit,/休憩未設定・時給は控除前/);
 });
+
+test('custom shift return buffer preserves overnight and same-day schedules',()=>{const pace=vm.runInNewContext(src.slice(src.indexOf(' function controlPace('),src.indexOf(' function parseControlSales('))+';controlPace');const day='2026-12-02',now=Date.parse(day+'T19:00:00+09:00');const p=pace({},day,0,28000,now,{shiftStart:'19:00',shiftEnd:'07:00'});assert.equal(p.end,Date.parse('2026-12-03T06:30:00+09:00'));assert.equal(p.rate,2435);const q=pace({},day,0,28000,Date.parse(day+'T08:00:00+09:00'),{shiftStart:'08:00',shiftEnd:'17:00'});assert.equal(q.left,510*60000);assert.equal(pace({},day,0,28000,now,{off:true,shiftStart:'19:00',shiftEnd:'07:00'}).pending,false)});
