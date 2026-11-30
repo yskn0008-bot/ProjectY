@@ -92,7 +92,7 @@ test('notion credentials and local user preferences remain outside the preview p
 });
 
 test('Scriptable uses published DAYSTREAM HTML and a stable HTTPS storage origin',()=>{
- assert.match(script,/const UI_REF='ea94aaf7fe43460988aa91ee8941270fc856955f'/);
+ assert.match(script,/const UI_REF='a9883242df35a3ec83c65fe3c9607c678e2f67bc'/);
  assert.match(script,/const UI_BASE_URL='https:\/\/yskn0008-bot\.github\.io\/ProjectY\/yos\/daystream\/'/);
  assert.match(script,/WebView\.loadHTML\(output,UI_BASE_URL,null,true\)/);
  assert.match(script,/getElementById\('yosTimelineSync'\)/);

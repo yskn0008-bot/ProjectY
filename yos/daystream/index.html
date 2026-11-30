@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#eff1f5"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#4f545b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="DAYSTREAM"><link rel="manifest" href="./manifest.webmanifest"><title>DAYSTREAM｜YOS Web</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#eff1f5"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14191f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="DAYSTREAM"><link rel="manifest" href="./manifest.webmanifest"><title>DAYSTREAM｜YOS Web</title><style>
 .yos-web-port{position:relative;z-index:300;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 8px) 16px 12px;background:#262c35;color:#f5f7fb;border-bottom:1px solid #667080;font:12px -apple-system,BlinkMacSystemFont,sans-serif;filter:none;-webkit-filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:1;box-shadow:none}
 .yos-web-port a,.yos-web-port button{color:#f3f6ff;border:1px solid #778395;border-radius:9px;background:#414958;padding:8px 11px;text-decoration:none;font-weight:650;opacity:1;filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 .yos-web-port strong{font-size:12px;margin-right:auto;letter-spacing:.05em}
@@ -601,6 +601,52 @@ body.yos-daystream-web.flow-editing .top::before{display:none}
 .timeline .card.yos-foreground.drag-neighbor{transition:translate 145ms cubic-bezier(.2,.8,.25,1);will-change:translate}
 .timeline .card.yos-foreground:not(.drag-preview):not(.settling){will-change:auto}
 @media(prefers-reduced-motion:reduce){.timeline .card.yos-foreground.drag-neighbor{transition:none}}
+
+/* DAYSTREAM approved chic design: geometry continues to be calculated by the existing time map. */
+body.yos-daystream-web{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+#gestureHelp[hidden]{display:none!important}
+.flow-editing :is(#yosChicOverview,#yosHiddenRestore,#yosCompatPanel){display:none!important}
+#yosChicOverview{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:0;margin:5px 16px 8px;padding:10px 6px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);color:var(--text)}
+#yosChicOverview[hidden]{display:none!important}
+#yosChicOverview>div{min-width:0;text-align:center;padding:0 5px;display:grid;align-content:center;gap:4px}
+#yosChicOverview>div+div{border-left:1px solid var(--line)}
+#yosChicOverview small{font-size:10px;color:var(--muted)}
+#yosChicOverview strong{font-size:clamp(13px,4vw,19px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){#yosChicOverview{background:linear-gradient(115deg,#203531,#1e2931 65%,#222731)}}
+#yosTimelineSync{font-size:0}#yosTimelineSync::before{content:"↻";font-size:23px}
+#yosCompatPanel:not([data-conflict="1"]):not([open])>summary{min-height:30px}
+
+body.yos-daystream-web .top::before{display:none}
+.native-tools,.flow-tools{margin-block:2px;padding-block:0}
+.native-tools>summary,.flow-tools>summary{font-size:11px;min-height:44px;display:flex;align-items:center;padding-inline:12px}
+#yosTimelineSync{min-width:44px;min-height:44px;display:grid;place-items:center}
+#gestureHelp{display:none}
+.flow-tools[open] ~ #gestureHelp{display:block}
+#yosHiddenRestore{margin:4px 16px;min-height:44px;background:var(--control);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#yosHiddenRestore[hidden],#yosCompatPanel[hidden]{display:none!important}
+#yosCompatPanel{margin:4px 16px}
+#yosCompatPanel>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+#yosCompatPanel[data-conflict="1"]>summary{color:#bd5268}
+#yosCompatPanel #compatStatus{margin:0}
+.timeline[data-density] .card.yos-foreground[data-flow-tone]{border-radius:8px;padding-block:5px}
+.timeline[data-density] .card.yos-foreground:not(.parallel-card) :is(.task-copy,.event-copy) b{font-size:16px;line-height:20px;font-weight:650}
+.timeline[data-density] .card.yos-foreground:not(.parallel-card) .task-meta small{font-size:12px;line-height:15px}
+.timeline[data-density] .card.yos-foreground:not(.parallel-card) .task-drag-grip{width:44px;min-width:44px;flex-basis:44px;height:44px;min-height:44px;align-self:center}
+.timeline[data-density] .card.yos-foreground.parallel-card :is(.task-copy,.event-copy) b{font-size:13px;line-height:17px;padding-right:44px}
+.timeline[data-density] .card.yos-foreground.parallel-card .task-meta small{font-size:11px;line-height:14px}
+.timeline[data-density] .card.yos-foreground.parallel-card .task-drag-grip{width:44px;min-width:44px;height:44px;min-height:44px}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#14191f;--bg2:#1b2229;--text:#edf0f2;--muted:#aebac6;--line:#3a454f;--surface:#222b34;--control:#29343e;--accent:#a6c5d5;--accent-ink:#172630;--nav:#1c232a;--card-text:#edf0f2;--card-meta:#c3cbd3}
+ html body.yos-daystream-web{background-color:var(--bg);background-image:radial-gradient(ellipse at 80% 0%,#26364066,transparent 54%);background-repeat:no-repeat}
+ [data-flow-tone=blue]{--tone-fill:#253747;--tone-zone:#202e3a;--flow-ink:#a5c6e0;--card-edge:#59778d}
+ [data-flow-tone=mint]{--tone-fill:#253c38;--tone-zone:#22322f;--flow-ink:#a9d2c2;--card-edge:#52776b}
+ [data-flow-tone=violet]{--tone-fill:#382f43;--tone-zone:#302b3a;--flow-ink:#c9b5d8;--card-edge:#746283}
+ [data-flow-tone=peach]{--tone-fill:#3b332e;--tone-zone:#332c28;--flow-ink:#dbc0a8;--card-edge:#806b59}
+ .timeline .card[data-flow-tone].yos-foreground:not(.drag-preview){background-image:linear-gradient(155deg,#ffffff09,transparent 65%)}
+ .timeline .card.compat-danger .layer-status{background:#a34e65;color:#fff}
+ #yosCompatPanel[data-conflict="1"]>summary{color:#efa6b5}
+ .move-sheet-content{background:var(--bg2);border-color:var(--line)}
+}
 </style><script src="./source-adapters.js"></script><script src="../../life/calendar/native-bridge.js"></script></head><body class="yos-daystream-web">
 <div class="app">
   <div class="top">
@@ -616,7 +662,8 @@ body.yos-daystream-web.flow-editing .top::before{display:none}
       <p class="coverage" id="monthCoverage"></p>
     </section>
   </div>
-  <div class="calendar-modes" id="calendarModes" role="group" aria-label="DAYSTREAM表示切替"><button type="button" data-view="day" aria-pressed="true">24時間</button><button type="button" data-view="week" aria-pressed="false">週</button><button type="button" data-view="month" aria-pressed="false">月</button><a id="yosTimelineSync" href="scriptable:///run?scriptName=YOS%20DAYSTREAM%20Notion" title="iPhoneのScriptableでNotionを取得してタイムラインを開く">YOS Tasksを同期</a></div>
+  <section id="yosChicOverview" aria-label="表示日の概要"><div><small>一日のタイプ</small><strong id="yosChicType">—</strong></div><div><small>次の予定まで</small><strong id="yosChicNext">—</strong></div><div><small>進捗</small><strong id="yosChicProgress">—</strong></div></section>
+  <div class="calendar-modes" id="calendarModes" role="group" aria-label="DAYSTREAM表示切替"><button type="button" data-view="day" aria-pressed="true">日</button><button type="button" data-view="week" aria-pressed="false">週</button><button type="button" data-view="month" aria-pressed="false">月</button><a id="yosTimelineSync" aria-label="Notion同期" href="scriptable:///run?scriptName=YOS%20DAYSTREAM%20Notion" title="iPhoneのScriptableでNotionを取得してタイムラインを開く">YOS Tasksを同期</a></div>
   
   <details class="native-tools"><summary>接続・データ</summary><div class="yos-web-port" role="navigation" aria-label="DAYSTREAM Web版">
 <a href="../">YOS</a><strong>DAYSTREAM · WEB</strong>
@@ -645,7 +692,7 @@ body.yos-daystream-web.flow-editing .top::before{display:none}
   <section class="week-overview" id="weekOverview" hidden aria-label="週の予定"><div class="week-overview-head"><button id="weekPrev" type="button" aria-label="前週">‹</button><strong id="weekCaption"></strong><button id="weekNext" type="button" aria-label="翌週">›</button></div><div id="weekAgenda"></div><p class="coverage" id="weekCoverage"></p></section>
   <button class="iconbtn flow-add" id="addBtn" aria-label="予定を追加"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></button>
   <div class="yos-history-actions" role="group" aria-label="操作の取り消しとやり直し"><button id="yosUndoBtn" class="yos-history-button" type="button" aria-label="操作を戻す" title="操作を戻す" disabled>↶</button><button id="yosRedoBtn" class="yos-history-button" type="button" aria-label="操作を進める" title="操作を進める" disabled>↷</button></div>
-  <div class="compat-status" id="compatStatus" aria-live="polite">相性を判定中</div>
+  <button id="yosHiddenRestore" type="button" hidden>非表示を戻す</button><details id="yosCompatPanel"><summary id="yosCompatSummary">配置の確認</summary><div class="compat-status" id="compatStatus" aria-live="polite">相性を判定中</div></details>
   <div id="gestureHelp">
   <div class="timeline-legend" aria-label="カードの種類"><span class="legend-fixed">固定予定</span><span class="legend-habit">習慣</span><span class="legend-local">タスク</span></div>
   <p class="gesture-help">上下にスワイプでスクロール · ⠿ または長押しからドラッグで時刻移動</p>
@@ -1406,27 +1453,27 @@ function yosElasticAxis(rows,baseScale){
 
 /* The readable axis and proportional view share the same saved times. */
 function yosTaskDurationHeight(duration){
- if(duration<=5)return 50;
- if(duration<=15)return 52;
- if(duration<=30)return 54;
- if(duration<=60)return 58;
- if(duration<=120)return 62;
- return 64;
+ if(duration<=5)return 60;
+ if(duration<=15)return 62;
+ if(duration<=30)return 64;
+ if(duration<=60)return 66;
+ if(duration<=120)return 68;
+ return 70;
 }
 function yosReadableTaskHeight(item){
  const available=Math.max(100,Math.min(610,window.innerWidth)-160);
- const approxChars=Math.max(5,Math.floor(available/14));
+ const approxChars=Math.max(5,Math.floor(available/16));
  const lines=Math.max(1,Math.ceil([...String(item.t||'')].length/approxChars));
- return Math.max(yosTaskDurationHeight(item.d),18*lines+25);
+ return Math.max(yosTaskDurationHeight(item.d),20*lines+31);
 }
 function yosOverviewCard(item,width=window.innerWidth){
- const base=item.d<=5?26:item.d<=15?28:item.d<=30?30:item.d<=60?32:item.d<=120?34:36;
+ const base=item.d<=5?60:item.d<=15?62:item.d<=30?64:item.d<=60?66:item.d<=120?68:70;
  // Conservative space budget includes the timeline gutter, icon, grip, collision
  // indicator and a possible long-window inset. Wide Japanese glyphs count fully.
- const usable=Math.max(96,Math.min(610,width)-174);
- const titlePixels=[...String(item.t||'')].reduce((sum,c)=>sum+(/[\x00-\x7F]/.test(c)?7.5:13),0);
+ const usable=Math.max(80,Math.min(610,width)-182);
+ const titlePixels=[...String(item.t||'')].reduce((sum,c)=>sum+(/[\x00-\x7F]/.test(c)?9:16),0);
  const inline=titlePixels+98<=usable;
- return {inline,height:inline?base:Math.max(base,16*Math.max(1,Math.ceil(titlePixels/(usable-6)))+22)};
+ return {inline,height:inline?base:Math.max(base,20*Math.max(1,Math.ceil(titlePixels/(usable-6)))+31)};
 }
 function yosReadableCardHeight(item){
  return density==='overview'?yosOverviewCard(item).height:yosReadableTaskHeight(item);
@@ -1507,8 +1554,8 @@ function yosParallelPlan(rows,backdrops,width=window.innerWidth,mode='overview')
    const col=lane%count;
    const normal=mode==='overview'?yosOverviewCard(item,width):{height:yosReadableTaskHeight(item),inline:false};
    const laneWidth=(Math.min(610,width)-80-(count-1)*6)/count;
-   const titlePixels=[...String(item.t||'')].reduce((a,ch)=>a+(/[\x00-\x7F]/.test(ch)?7.5:12),0);
-   const height=count===1?normal.height:Math.max(44,15*Math.max(1,Math.ceil(titlePixels/Math.max(36,laneWidth-48)))+32);
+   const titlePixels=[...String(item.t||'')].reduce((a,ch)=>a+(/[\x00-\x7F]/.test(ch)?7.5:13),0);
+   const height=count===1?normal.height:Math.max(64,17*Math.max(1,Math.ceil(titlePixels/Math.max(30,laneWidth-58)))+38);
    const map=byLane[col];
    const offset=map.get(item.s)||0;
    map.set(item.s,offset+height+yosCardGap);
@@ -1809,6 +1856,8 @@ function yosRenderCompatibility(){
  const status=document.getElementById('compatStatus');
  status.textContent='';
  const windows=yosOverlapWindows(items);
+ const panel=document.getElementById('yosCompatPanel'),label=document.getElementById('yosCompatSummary');
+ panel.dataset.conflict=windows.length?'1':'0';label.textContent=windows.length?'! '+windows.length+' 件の重複':'配置の確認';
  const summary=document.createElement('strong');
  summary.textContent=windows.length?'時間の重複：'+windows.length+'か所':'時間の重複なし';
  status.append(summary);
@@ -1847,11 +1896,14 @@ document.getElementById('yosDayType').onchange=()=>{
  const web=window.YOS_DAYSTREAM_WEB,select=document.getElementById('yosDayType');
  let before=null;try{before=yosHistorySnapshot()}catch{}
  const ok=!!before&&web.setDayType(selectedDay,select.value);
- if(ok){yosHistoryRecord(before);yosRefreshDayReview()}else{yosRefreshDayReview();document.getElementById('yosDayTypeStatus').textContent='保存できませんでした。元の予定は変更しません。';}
+ if(ok){yosHistoryRecord(before);yosRefreshDayReview();yosChicRefresh()}else{yosRefreshDayReview();document.getElementById('yosDayTypeStatus').textContent='保存できませんでした。元の予定は変更しません。';}
 };
 function updateReview(){yosRefreshDayReview();yosRenderCompatibility();const done=items.filter(x=>x.done),pending=items.filter(x=>!x.done),movable=items.filter(x=>!x.f),completed=movable.filter(x=>x.done);const pct=movable.length?Math.round(completed.length/movable.length*100):0;const used=done.reduce((n,x)=>n+x.d,0);let summary=done.length?'完了記録は'+done.length+'件（予定時間の合計'+Math.round(used/60*10)/10+'時間・重複含む）。可動タスクの達成率は'+pct+'%。':'完了記録がまだありません。予定の配置だけでは実行できたか判断できません。';const overlaps=[];const sorted=[...items].sort((a,b)=>a.s-b.s);for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length&&sorted[j].s<sorted[i].s+sorted[i].d;j++)if(sorted[i].kind===sorted[j].kind&&sorted[i].kind!=='schedule')overlaps.push([sorted[i],sorted[j]]);const pair=overlaps[0];const tip=pair?'改善候補：「'+pair[0].t+'」と「'+pair[1].t+'」は時間が重なっています。同じ種類の作業としてまとめられるか確認すると、切り替えの手間を減らせる可能性があります。':'改善候補：タスクの統合を提案する根拠がまだ不足しています。完了状況と実際の所要時間を記録すると、翌日の改善案を具体化できます。';document.getElementById('reviewText').textContent=summary+' '+(pending.length?'未完了・未確認は'+pending.length+'件。予定の変更と完了は区別して評価します。':'全項目に完了記録があります。');document.getElementById('reviewTip').textContent=tip;updateOverview();renderLists();}document.getElementById('reviewBtn').onclick=updateReview;document.getElementById('startActualBtn').onclick=()=>{const x=items.find(x=>x.id===selectedId);if(!x||x.f||x.kind!=='task'||x.done)return;const ok=window.YOS_DAYSTREAM_WEB.markStarted({id:x.id,day:selectedDay});note.textContent=ok?'「'+x.t+'」の開始をこの端末で記録した':'開始を記録できませんでした';fi.textContent=note.textContent;};document.getElementById('doneBtn').onclick=()=>{const x=items.find(x=>x.id===selectedId);if(!x)return;if(x.f){note.textContent='固定予定は元カレンダーで管理してください';return}if(String(x.sourceRef||'').startsWith('notion:')){void yosCompleteSource(x);return}const prior=x.done;x.done=!x.done;const saved=persist();if(!saved)x.done=prior;document.getElementById('doneBtn').textContent=x.done?'未完了に戻す':'完了にする';if(saved&&x.kind==='task'){if(x.done)window.YOS_DAYSTREAM_WEB.logCompletion({id:x.id,title:x.t,sourceRef:x.sourceRef||'',at:new Date().toISOString(),day:selectedDay,plannedStart:x.s});else window.YOS_DAYSTREAM_WEB.undoCompletion({id:x.id,day:selectedDay});yosHistoryAfterCompletion()};note.textContent=x.t+(x.done?'を端末内で仮完了':'の端末内の完了を解除')+(saved?'（保存処理中）':'（保存処理失敗）');fi.textContent=note.textContent;smoothRender();updateReview()};
 
+document.getElementById('yosHiddenRestore').onclick=()=>{if(!(hiddenCalendar[selectedDay]||[]).length)return;restorePendingDay=selectedDay;document.getElementById('moreBtn').click();};
 function updateOverview(){
+ yosChicRefresh();
+ const restore=document.getElementById('yosHiddenRestore'),hiddenCount=(hiddenCalendar[selectedDay]||[]).length;restore.hidden=!hiddenCount;restore.textContent='非表示 '+hiddenCount+'件 ↶ 戻す';
  const movable=items.filter(x=>!x.f),done=movable.filter(x=>x.done),pct=movable.length?Math.round(done.length/movable.length*100):0;
  document.getElementById('progressRing').style.setProperty('--pct',pct+'%');
  document.getElementById('todayProgress').textContent=pct+'%';
@@ -1932,7 +1984,18 @@ document.getElementById('dateBtn').onclick=()=>{
 document.getElementById('prevMonth').onclick=()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()-1,1,12);renderMonth()};
 document.getElementById('nextMonth').onclick=()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()+1,1,12);renderMonth()};
 document.getElementById('monthToday').onclick=()=>{setCalendarMode('day');showDay(localISO(new Date()))};
+function yosChicRefresh(){
+ const type=window.YOS_DAYSTREAM_WEB?.dayType(selectedDay);
+ document.getElementById('yosChicType').textContent=type||'未設定';
+ const movable=items.filter(x=>!x.f),done=movable.filter(x=>x.done);
+ document.getElementById('yosChicProgress').textContent=movable.length?Math.round(done.length/movable.length*100)+'%':'—';
+ const now=new Date(),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ const next=selectedDay===localISO(now)?items.filter(x=>!x.done&&!x.isTest&&Number.isFinite(x.s)&&x.s>m).sort((a,b)=>a.s-b.s)[0]:null;
+ const remain=next?Math.ceil(next.s-m):null;
+ document.getElementById('yosChicNext').textContent=remain===null?'—':String(Math.floor(remain/60)).padStart(2,'0')+'時間'+String(remain%60).padStart(2,'0')+'分';
+}
 function updateNow(){
+ yosChicRefresh();
  const el=document.getElementById('nowLine');if(selectedDay!==localISO(new Date())){el.hidden=true;return;}
  const d=new Date(),m=d.getHours()*60+d.getMinutes();el.hidden=false;el.style.top=yFor(m)+'px';document.getElementById('nowBadge').textContent=fmt(m);
 }
@@ -2004,6 +2067,7 @@ function setTab(name){
  document.getElementById('gestureHelp').hidden=name!=='timeline'||calendarMode!=='day';
  for(const b of document.querySelectorAll('[data-tab]')){b.classList.toggle('active',b.dataset.tab===name);b.setAttribute('aria-current',b.dataset.tab===name?'page':'false');}
  document.getElementById('calendarModes').hidden=name!=='timeline';
+ document.getElementById('yosChicOverview').hidden=name!=='timeline'||calendarMode!=='day';
  document.getElementById('timelinePanel').style.display=name==='timeline'&&calendarMode==='day'?'block':'none';
  document.getElementById('weekOverview').hidden=name!=='timeline'||calendarMode!=='week';
  if(name!=='timeline')hideMonthPicker();
@@ -2622,7 +2686,7 @@ yosDefaultStart();yosRefreshTestToggle();renderWeek();render();renderDayAllDay()
 window.addEventListener('resize',scheduleOverviewFit);
 if(typeof ResizeObserver==='function'){
  const observer=new ResizeObserver(scheduleOverviewFit);
- for(const selector of ['.top','.calendar-modes','.native-tools','.flow-tools','#dayAllDay','#compatStatus','#gestureHelp','.dock']){
+ for(const selector of ['.top','.calendar-modes','.native-tools','.flow-tools','#dayAllDay','#yosChicOverview','#yosCompatPanel','#yosHiddenRestore','#gestureHelp','.dock']){
   const node=document.querySelector(selector);if(node)observer.observe(node);
  }
 }
