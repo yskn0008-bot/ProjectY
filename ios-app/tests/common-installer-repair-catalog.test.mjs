@@ -92,9 +92,9 @@ async function execute({script=legacy,place='cloud',duplicate=false,missing=fals
 }
 
 test('runtime and historical fixture are immutable official SHA-256 releases',()=>{
- assert.equal(sha(official),'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9');
+ assert.equal(sha(official),'0af0363c341fa315b128ece75a9a9a052bd3da5a6e35eb4a323d7d78744f1ea2');
  assert.equal(sha(legacy),'069c2a556fbdc5eb72ef9dfda5f545e41bb252baa45b59637a4f5d9f6d1ce547');
- assert.match(runtime,/06275de4ac4604ec6aa8447d4317e9fccda1773e/);
+ assert.match(runtime,/18c1d312e558c93b37dc9a846356b6b243b2f58f/);
 });
 
 test('unknown user-modified code fails closed, without network or local changes',async()=>{
@@ -183,9 +183,9 @@ test('one-time repair is packaged for existing Scriptable installer and never ru
  assert.ok(entry);
  assert.equal(entry.name,'YOS Common Installer 修復');
  assert.equal(entry.path,'ios-app/scriptable/YOS Common Installer 修復.js');
- assert.equal(entry.commit,'a88be1a64805ad6642efd72462b208cf2eddf238');
+ assert.equal(entry.commit,'0671f1e46d39cde5eea40d65577d7fda57f8c206');
  assert.equal(sha(runtime),entry.sha256);
- assert.equal(sha(official),'3d060e578424543a0cb263d988c0a04358c9955f900128cf40471f6971a1edd9');
+ assert.equal(sha(official),'0af0363c341fa315b128ece75a9a9a052bd3da5a6e35eb4a323d7d78744f1ea2');
 });
 test('all existing installer catalog registrations remain present with unique identities',()=>{
  const catalog=JSON.parse(fs.readFileSync(new URL('../scriptable/yos-common-installer-catalog.json',import.meta.url),'utf8'));
@@ -213,7 +213,7 @@ test('actual historical Common Installer accepts new pinned helper through the e
   async loadString(){
    requests.push(this.url);
    if(this.url.endsWith('yos-common-installer-catalog.json'))return catalog;
-   if(this.url.includes('a88be1a64805ad6642efd72462b208cf2eddf238')&&this.url.includes('Common%20Installer%20'))return runtime;
+   if(this.url.includes('0671f1e46d39cde5eea40d65577d7fda57f8c206')&&this.url.includes('Common%20Installer%20'))return runtime;
    this.response.statusCode=404;
    return 'unapproved resource';
   }
