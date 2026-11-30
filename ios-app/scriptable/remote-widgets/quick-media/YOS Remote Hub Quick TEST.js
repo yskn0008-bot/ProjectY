@@ -1034,7 +1034,7 @@ function nativeResult(result){
   if(result&&Object.prototype.hasOwnProperty.call(result,"ac"))setACState(result.ac)
   if(result&&Object.prototype.hasOwnProperty.call(result,"floor"))setFloorState(result.floor)
 }
-function requestMode(){if(!discoveryPending)nativeAction("system","refreshMode","")}function requestAC(){if(!discoveryPending)nativeAction("system","refreshAC","")}
+function requestMode(){if(!discoveryPending&&!document.getElementById("homeFlickPad")?.dataset.m2Hold)nativeAction("system","refreshMode","")}function requestAC(){if(!discoveryPending)nativeAction("system","refreshAC","")}
 function sendMenu(e){e.preventDefault();e.stopPropagation();nativeAction("tv","menu","MENU")}
 function sendTVShortcut(e,action,label){e.preventDefault();e.stopPropagation();nativeAction("tv",action,label)}
 function sendOther(e,device,action,label){e.preventDefault();e.stopPropagation();nativeAction(device,action,label)}
@@ -1161,9 +1161,10 @@ const yosRemoteGesture = function(s){
  }
  return null;
 };
+let homeCancelFlick=()=>{};
 let homeCustomFlick=(role,m)=>nativeAction("homeFlick",role,"",m);
 function installHomeFlick(){
- const pad=document.getElementById("homeFlickPad"),surface=document.getElementById("homePageSwitch");let p=null;
+ const pad=document.getElementById("homeFlickPad"),surface=document.getElementById("homePageSwitch");let p=null;homeCancelFlick=()=>{p=null};
  const pages=["tv","light","ac","floor"];
  function sync(){const brand=document.getElementById("homeTVBrand"),head=document.getElementById("homeTVHead");surface.classList.toggle("glass-tv-page",activePanel==="tv");if(brand&&head&&brand.parentNode){if(activePanel==="tv"&&brand.parentNode!==surface)surface.append(brand);else if(activePanel!=="tv"&&brand.parentNode!==head)head.insertBefore(brand,head.firstChild)}surface.querySelector("output").textContent=homeDevices[activePanel]+" "+(pages.indexOf(activePanel)+1)+"/4";surface.querySelector("[data-prev]").disabled=activePanel==="tv";surface.querySelector("[data-next]").disabled=activePanel==="floor"}
  function change(panel){if(pages.includes(panel)&&!homeBusy&&homeView==="remote")setPanel(panel)}
@@ -1322,14 +1323,13 @@ function installGlassM2(){
  if(selectors.length>=3){for(const [el,label] of [[selectors[0],"操作の種類"],[selectors[1],"登録する操作"],[selectors[2],"アイコン"]]){const l=document.createElement("label");l.className="m2FieldLabel";l.textContent=label;el.id=el.id||("m2-edit-"+label);l.htmlFor=el.id;el.before(l)}}
  const hint=editor.querySelector("p");if(hint)hint.textContent="変更する枠をタップ → 操作・アイコンを選択 → 選択枠へ登録 → 変更を保存。長押しでも編集できます。";
  const text=pad.querySelector("span"),normal=text?text.textContent:"フリック・タップ操作";
- let p=null,clearing=false;
+ let p=null;
  const allowed=()=>homeView==="remote"&&activePanel==="tv"&&!homeBusy&&!homeLayoutEditing&&!document.hidden;
- const contextOK=q=>homeView==="remote"&&activePanel==="tv"&&!homeLayoutEditing&&!document.hidden&&mode===q.mode;
- function cancelOriginal(id){clearing=true;try{pad.dispatchEvent(new PointerEvent("pointercancel",{pointerId:id,bubbles:true}))}finally{clearing=false}}
- function end(e){if(clearing||!p||(e&&e.pointerId!==undefined&&e.pointerId!==p.id))return;const q=p;p=null;clearTimeout(q.timer);clearInterval(q.watch);if(q.started){nativeAction("tvHoldStop","","");if(text)text.textContent=normal;delete pad.dataset.m2Hold}}
- function arm(q){if(!p||p!==q||!q.dir||!allowed()||!contextOK(q))return;cancelOriginal(q.id);q.started=true;pad.dataset.m2Hold=q.dir;if(text)text.textContent=q.dir==="rewind"?"巻き戻し中":"早送り中";nativeAction("tvHoldStart",q.dir,q.dir==="rewind"?"巻き戻し":"早送り");q.watch=setInterval(()=>{if(!contextOK(q))end()},100)}
- pad.addEventListener("pointerdown",e=>{if(clearing)return;if(p){end();return}if(!e.isPrimary||!allowed())return;const r=pad.getBoundingClientRect(),fraction=(e.clientX-r.left)/r.width;const dir=fraction<.38?"rewind":fraction>.62?"fastForward":null;const q={id:e.pointerId,x:e.clientX,y:e.clientY,dir,mode,timer:null,watch:null,started:false};p=q;if(dir)q.timer=setTimeout(()=>arm(q),400)},true);
- pad.addEventListener("pointermove",e=>{if(clearing||!p||e.pointerId!==p.id)return;const q=p;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12&&!q.started){clearTimeout(q.timer);q.dir=null}if(q.started&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>40)end(e)},true);
+ const contextOK=()=>homeView==="remote"&&activePanel==="tv"&&!homeLayoutEditing&&!document.hidden;
+ function end(e){if(!p||(e&&e.pointerId!==undefined&&e.pointerId!==p.id))return;const q=p;p=null;clearTimeout(q.timer);clearInterval(q.watch);if(q.started){nativeAction("tvHoldStop","","");if(text)text.textContent=normal;delete pad.dataset.m2Hold}}
+ function arm(q){if(!p||p!==q||!q.dir||!allowed()||!contextOK(q))return;homeCancelFlick();q.started=true;pad.dataset.m2Hold=q.dir;if(text)text.textContent=q.dir==="rewind"?"巻き戻し中":"早送り中";nativeAction("tvHoldStart",q.dir,q.dir==="rewind"?"巻き戻し":"早送り");q.watch=setInterval(()=>{if(!contextOK()||homeBusy){end();return}nativeAction("tvHoldHeartbeat",q.dir,"")},170)}
+ pad.addEventListener("pointerdown",e=>{if(p){end();return}if(!e.isPrimary||!allowed())return;const r=pad.getBoundingClientRect(),fraction=(e.clientX-r.left)/r.width;const dir=fraction<.38?"rewind":fraction>.62?"fastForward":null;const q={id:e.pointerId,x:e.clientX,y:e.clientY,dir,mode,timer:null,watch:null,started:false};p=q;if(dir)q.timer=setTimeout(()=>arm(q),400)},true);
+ pad.addEventListener("pointermove",e=>{if(!p||e.pointerId!==p.id)return;const q=p;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12&&!q.started){clearTimeout(q.timer);q.dir=null}if(q.started&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>40)end(e)},true);
  for(const name of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(name,end,true);
  document.addEventListener("pointerdown",e=>{if(p&&e.pointerId!==p.id)end()},true);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)end()});
@@ -1769,7 +1769,7 @@ function startLightHold(action){
 }
 
 const FLOOR_HOST_KEY=CONFIG.floor.key
-let floorClient=null,floorConnectedHost=""
+let floorClient=null,floorConnectedHost="",floorEpoch=0
 function floorHost(){return Keychain.contains(FLOOR_HOST_KEY)?Keychain.get(FLOOR_HOST_KEY).trim():""}
 function validateFloorHost(host){
   if(!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host))throw new Error("電球のIPv4アドレスを入力してください")
@@ -1778,22 +1778,31 @@ function validateFloorHost(host){
   return host
 }
 async function floorTransport(){
-  const host=validateFloorHost(floorHost())
+  const host=validateFloorHost(floorHost()),epoch=floorEpoch
   if(floorClient&&floorConnectedHost===host)return floorClient
-  const tapo=importModule("YOS Tapo H110 Core")
-  const client=await tapo.clientForHost(host)
+  let tapo=null;
+  for(const name of ["YOS Tapo H110 Core","リモコン/内部/Tapo共通"]){try{const m=importModule(name);if(typeof m?.clientForHost==="function"){tapo=m;break}}catch(_){}}
+  if(!tapo)throw Error("ランプ接続モジュール未確認");
+  const client=await tapo.clientForHost(host);
+  if(!client||typeof client.query!=="function")throw Error("ランプ接続未確認");
+  if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");
   floorClient=client;floorConnectedHost=host
   return client
 }
 function floorData(raw){
   const r=raw&&raw.result||raw
-  if(!r||typeof r!=="object"||!Object.prototype.hasOwnProperty.call(r,"device_on"))throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
+  if(!r||typeof r!=="object"||typeof r.device_on!=="boolean")throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
   return {ready:true,on:!!r.device_on,brightness:Number(r.brightness)||1,hue:Number(r.hue)||0,colorTemp:Number(r.color_temp)||0,model:String(r.model||"")}
 }
+async function floorDeadline(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(6000,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(label))})})])}finally{if(timer)timer.invalidate()}}
+async function floorReadConnection(){
+ const host=validateFloorHost(floorHost()),epoch=floorEpoch;const reused=!!floorClient&&floorConnectedHost===host;
+ const read=async()=>{const client=await floorTransport();const data=floorData(await client.query({method:"get_device_info",params:null}));if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");return {client,data}};
+ try{return await read()}catch(e){if(epoch!==floorEpoch||floorHost()!==host)throw e;floorClient=null;floorConnectedHost="";if(!reused)throw e;return await read()}
+}
 async function readFloor(){
-  if(!floorHost())return{ready:false}
-  const client=await floorTransport()
-  return floorData(await client.query({method:"get_device_info",params:null}))
+ if(!floorHost())return{ready:false};
+ return (await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ")).data
 }
 async function configureFloor(){
   const alert=new Alert();alert.title="フロアランプ接続";alert.message="Tapoアプリのフロアランプ → 設定 → デバイス情報で確認できる自宅LANのIPアドレスを入力。既存のTapo認証情報を使います。";alert.addTextField("例: 192.168.1.20",floorHost());alert.addAction("接続テストして保存");alert.addCancelAction("キャンセル")
@@ -1809,7 +1818,9 @@ async function configureFloor(){
 async function controlFloor(action,value){
   if(action==="configure")return configureFloor()
   if(action==="refresh")return{ok:true,floor:await readFloor()}
-  const client=await floorTransport()
+  const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ");
+  if((action==="on"&&data.on)||(action==="off"&&!data.on))return {ok:true,floor:data};
+  if(homeClosed)throw Error("画面終了");
   const numeric=Number(value)
   let params
   if(action==="on")params={device_on:true}
@@ -1818,8 +1829,10 @@ async function controlFloor(action,value){
   else if(action==="temp")params={device_on:true,color_temp:Math.max(2500,Math.min(6500,Math.round(numeric)||2700))}
   else if(action==="color")params={device_on:true,hue:Math.max(0,Math.min(359,Math.round(numeric)||0)),saturation:100,color_temp:0}
   else throw new Error("未対応のランプ操作："+action)
-  await client.query({method:"set_device_info",params})
-  return{ok:true,floor:await readFloor()}
+  await floorDeadline(client.query({method:"set_device_info",params}),"ランプ送信結果未確認・自動再送なし");
+  const after=await readFloor();
+  if((action==="on"||action==="off")&&after.on!==(action==="on"))throw Error("ランプ状態未確認・自動再送なし");
+  return{ok:true,floor:after}
 }
 
 const homeScenes=(()=>{const PREF_KEY='yos.home-scenes.presets.v1';
@@ -2070,8 +2083,8 @@ function m3Walk(v,a=[]){if(Array.isArray(v))for(const x of v)m3Walk(x,a);else if
 async function m3Read(id){
  if(id==="light")return {state:"unknown",source:"赤外線・実状態未計測"};
  if(id==="tv"){const v=(await m3TV("getPowerStatus"))[0]?.status;if(v!=="active"&&v!=="standby"&&v!=="off")throw Error("テレビ状態不明");return {state:v==="active"?"on":"off",source:"実測"}}
+ if(id==="floor"){const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ");return {state:data.on?"on":"off",source:"実測",client}}
  const m=m3Module();
- if(id==="floor"){const client=await m.clientForHost(m3Host(m3KC("yos.tapo.floor.local-host")));const raw=await client.query({method:"get_device_info",params:null});const data=raw.result||raw;if(typeof data.device_on!=="boolean")throw Error("ランプ状態不明");return {state:data.device_on?"on":"off",source:"実測",client}}
  if(id!=="ac")throw Error("対象外");
  const map=m.getMap();if(!Array.isArray(map))throw Error("機器設定未確認");const matches=map.filter(r=>String(r.model||"").toUpperCase()==="AC"||/エアコン|air.?con/i.test(String(r.nickname||"")));if(matches.length!==1||!matches[0].device_id)throw Error("エアコンを一意に特定できません");
  const device=matches[0].device_id,client=await m.client();const raw=await client.query({method:"control_child",params:{device_id:device,requestData:{method:"get_device_info",params:null}}});const candidates=m3Walk(raw).filter(x=>typeof x.ac_status==="string");if(candidates.length!==1)throw Error("ハブ状態不明");
@@ -2102,7 +2115,7 @@ async function m3Change(id,want,seen){
  if(homeClosed)throw Error("画面終了");
  const on=target==="on";
  if(id==="tv")await m3TV("setPowerStatus",[{status:on}]);
- else if(id==="floor")await before.client.query({method:"set_device_info",params:{device_on:on}});
+ else if(id==="floor"){await floorDeadline(before.client.query({method:"set_device_info",params:{device_on:on}}),"ランプ送信結果未確認・自動再送なし");const after=await readFloor();if(!after.ready||after.on!==on)throw Error("ランプ状態未確認・自動再送なし")}
  else if(id==="ac"){const v=before.values;if(![v.M,v.T,v.S,v.D].every(Number.isInteger)||v.T<18||v.T>30||v.M<0||v.M>10||v.S<0||v.S>4||v.D<0||v.D>6)throw Error("エアコンの設定を保持できないため停止");await before.client.controlAc(before.device,{power:on,on,mode:v.M,temp:v.T,wind_speed:v.S,wind_direct:v.D})}
  else throw Error("対象外");
  return "指示送信・再取得";
