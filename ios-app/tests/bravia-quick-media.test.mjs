@@ -315,9 +315,9 @@ test('floor uses existing alternate module, retries only stale reads and verifie
  let clients=0,reads=0,writes=0,actual=false,failRead=false,ignoreWrite=false,invalid=false;
  const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
  const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);assert.equal(repeat,false);return{invalidate(){}}}};
- async function query(q){
+ async function query(q,retry){
   if(q.method==='get_device_info'){reads++;if(failRead){failRead=false;throw Error('stale')};return {result:{device_on:invalid?'false':actual}}}
-  assert.equal(q.method,'set_device_info');writes++;if(!ignoreWrite)actual=q.params.device_on;return {};
+  assert.equal(q.method,'set_device_info');assert.equal(retry,false);writes++;if(!ignoreWrite)actual=q.params.device_on;return {};
  }
  const importModule=name=>{
   if(name==='YOS Tapo H110 Core')return {};
