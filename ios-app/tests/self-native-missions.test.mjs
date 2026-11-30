@@ -72,3 +72,11 @@ test('Photo comparison uses distinct dated same-category originals; conditions r
  assert.equal(compare([...records,records[0]],'a','b',today).state,'unconfirmed');assert.equal(JSON.stringify(records),before);
  assert.ok(html.includes("本人が同条件を確認済み"));assert.ok(html.includes("比較だけに有効"));assert.ok(html.includes("comparisonReady[id]=key"));assert.ok(html.includes("comparisonLoads[id]===seq"));
 });
+
+test('Clarity modern envelope never interprets embedded headers as a second receipt',()=>{
+ const a=source.indexOf('function createSelfBridge('),b=source.indexOf('\nif(typeof module',a),bridge=new Function(source.slice(a,b)+'\nreturn createSelfBridge;')()(()=>{}, {tasks:[]});
+ const p=x=>({type:'paragraph',paragraph:{rich_text:[{plain_text:x}]}}),d={type:'divider'},at='2026-11-30T00:00:00.000Z';
+ const out=bridge.extract([p(at+' · Clarity Text · clarity:outer001'),p('洗顔'),p(at+' · Clarity Text · clarity:nested01'),p('髪型'),d,p(at+' · Clarity Text · clarity:valid001'),p('歯磨き'),d]);
+ assert.deepEqual(out.map(x=>x.id),['clarity:valid001']);
+ assert.equal(bridge.extract([p(at+' · Clarity Text · clarity:outer001'),p('洗顔'),p(at+' · Clarity.Text · clarity:nested01'),p('髪型')]).length,0);
+});
