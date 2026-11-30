@@ -179,6 +179,20 @@ function taxiKit(taxiDuty){
   const i=Number(q.taxiSlot);return a[i]===q.taxiAction?a[i]:null;
  }
 
+ function nativeActionId(f,day,i){
+  const a=slots(f);if(!a||!Number.isInteger(i)||i<0||i>=8||!actions.slice(0,6).includes(a[i]))return null;
+  const d=f?.dutyV1||{},state=[...actions.slice(0,4).map(k=>d[k]??null),f?.mode??null,f?.breakChangedAt??null,f?.widgetActionRev??0];
+  return JSON.stringify(["yos-taxi-v1",day,key(a),i,a[i],state]);
+ }
+ function nativeActionRoute(f,day,event){
+  if(!event||typeof event.id!=="string"||event.id.length>500)return null;
+  try{const p=JSON.parse(event.id);if(!Array.isArray(p)||p.length!==6||p[0]!=="yos-taxi-v1"||p[1]!==day||event.id!==nativeActionId(f,day,p[3]))return null;return route(f,day,{taxiDay:p[1],taxiLayout:p[2],taxiSlot:String(p[3]),taxiAction:p[4]})}catch{return null}
+ }
+ function bindWidgetAction(b,f,day,i,open){
+  const a=slots(f),act=a[i],id=nativeActionId(f,day,i);
+  if(id&&typeof b.setAction==="function"){try{b.setAction(label(act),{id});return}catch{}}
+  b.url=open+"&taxiDay="+encodeURIComponent(day)+"&taxiLayout="+encodeURIComponent(key(a))+"&taxiSlot="+i+"&taxiAction="+act;
+ }
  function widgetCalendarMonth(parameter,day){
   const p=String(parameter||"").trim().toLowerCase(),m=p.match(/^calendar:(20\d\d|2100)-(0[1-9]|1[0-2])$/);if(m)return m[1]+"-"+m[2];const offset=p.match(/^calendar(?:\+(0|[1-9]|1[01])|(-1))$/);if(offset){const [y,n]=day.slice(0,7).split("-").map(Number),result=new Date(Date.UTC(y,n-1+Number(offset[1]??offset[2]),1)).toISOString().slice(0,7);return /^(20\d\d|2100)-(0[1-9]|1[0-2])$/.test(result)?result:day.slice(0,7)}return day.slice(0,7);
  }
@@ -212,7 +226,7 @@ function taxiKit(taxiDuty){
   const row=p=>{const r=p.addStack();r.layoutHorizontally();r.centerAlignContent();r.spacing=gap;return r},link=(v,d)=>open+"&taxiView="+v+(d?"&taxiDate="+encodeURIComponent(d):"");
   const centered=(p,v,z,shade=gold)=>{const x=t(p,v,z,shade);if(typeof x.centerAlignText==="function")x.centerAlignText();return x};
   const img=(p,name,size)=>{try{const sym=api.SFSymbol?.named(name);if(!sym)return;sym.applyFont(api.Font.semiboldSystemFont(size));const i=p.addImage(sym.image);i.imageSize=new api.Size(size,size);i.tintColor=color(gold)}catch{}};
-  const drawActions=()=>{const a=slots(f),icons=["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"];if(a){const bw=Math.floor((width-gap*3)/4);for(let r=0;r<2;r++){const line=row(w);for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=line.addStack();b.layoutVertically();b.centerAlignContent();b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);b.cornerRadius=7;b.size=new api.Size(bw,tall?Math.floor(usable*.118):43);b.url=open+"&taxiDay="+encodeURIComponent(day)+"&taxiLayout="+encodeURIComponent(key(a))+"&taxiSlot="+i+"&taxiAction="+act;b.addSpacer();const ir=row(b);ir.addSpacer();img(ir,icons[actions.indexOf(act)],tall?25:15);ir.addSpacer();centered(b,label(act),tall?13:11);b.addSpacer()}if(!r)w.addSpacer(gap)}}};
+  const drawActions=()=>{const a=slots(f),icons=["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"];if(a){const bw=Math.floor((width-gap*3)/4);for(let r=0;r<2;r++){const line=row(w);for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=line.addStack();b.layoutVertically();b.centerAlignContent();b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);b.cornerRadius=7;b.size=new api.Size(bw,tall?Math.floor(usable*.118):43);bindWidgetAction(b,f,day,i,open);b.addSpacer();const ir=row(b);ir.addSpacer();img(ir,icons[actions.indexOf(act)],tall?25:15);ir.addSpacer();centered(b,label(act),tall?13:11);b.addSpacer()}if(!r)w.addSpacer(gap)}}};
   w.setPadding(8,8,8,8);w.spacing=0;const displayMonth=mode==="calendar"?(s.calendarMonth||day.slice(0,7)):day.slice(0,7);w.url=link(mode)+(mode==="calendar"?"&taxiMonth="+displayMonth:"");
   const head=row(w);t(head,mode==="calendar"?"勤務カレンダー":mode==="research"?"営業リサーチ":mode==="control"?"営業コントロール":"営業分析",tall?24:19);head.addSpacer();t(head,displayMonth.replace("-","."),16,muted);w.addSpacer(5);
   if(mode==="control"){
@@ -226,7 +240,7 @@ function taxiKit(taxiDuty){
    const track=w.addStack();track.layoutHorizontally();track.backgroundColor=color(bg);track.cornerRadius=4;track.size=new api.Size(width,6);if(p.progress>0){const fill=track.addStack();fill.backgroundColor=color("#CDB68F");fill.size=new api.Size(Math.max(1,Math.round(width*Math.min(1,p.progress/100))),6)}track.addSpacer();
    const meta=row(w);t(meta,Number.isFinite(p.progress)?p.progress.toFixed(1)+"%":"達成率 —",12);meta.addSpacer();t(meta,"計算 "+clock(p.at),11,muted);
    w.addSpacer(4);const b=w.addStack();b.layoutHorizontally();b.centerAlignContent();b.backgroundColor=color("#514838");b.cornerRadius=7;b.size=new api.Size(width,tall?Math.floor(usable*.082):30);b.url=p.active?update:link("sales");b.addSpacer();t(b,p.active?"現在売上を更新":"営業画面を開く",tall?18:14);b.addSpacer();
-   w.addSpacer();drawActions();w.addSpacer(5);t(w,"売上 "+clock(p.salesAt)+"｜時給は計算時点の参考",10,muted);t(w,"勤務予定の目安・法定上限ではない",10,muted);
+   w.addSpacer();drawActions();w.addSpacer(5);t(w,s.widgetNotice||"売上 "+clock(p.salesAt)+"｜時給は計算時点の参考",10,muted);t(w,"勤務予定の目安・法定上限ではない",10,muted);
   }else if(mode==="calendar"){
    const days=Array.isArray(s.calendar)?s.calendar:[],first=new Date(displayMonth+"-01T00:00:00Z").getUTCDay(),cell=Math.floor((width-gap*6)/7),weeks=Math.ceil((first+days.length)/7),h=Math.floor((usable-(tall?77:82)-gap*weeks)/Math.max(1,weeks));
    const weekdays=row(w);for(const [i,name] of ["日","月","火","水","木","金","土"].entries()){const c=weekdays.addStack();c.layoutVertically();c.centerAlignContent();c.size=new api.Size(cell,17);centered(c,name,13,i===0?"#F3A59C":i===6?"#9BC9EF":muted)}
@@ -245,7 +259,7 @@ function taxiKit(taxiDuty){
    const track=w.addStack();track.layoutHorizontally();track.backgroundColor=color(bg);track.cornerRadius=4;track.size=new api.Size(width,7);if(s.progress>0){const fill=track.addStack();fill.backgroundColor=color("#CDB68F");fill.size=new api.Size(Math.max(1,Math.round(width*Math.min(1,s.progress/100))),7)}track.addSpacer();w.addSpacer(5);
    const values=[["目標残額",yen(s.monthRemaining)],["必要日商",yen(s.requiredDaily)],["平均日商",yen(s.average)],["拘束売上時給",yen(s.hourly)],["平均運賃",yen(s.fare)],["乗車回数",num(s.rideCount)]];
    for(let i=0;i<values.length;i+=3){const r=row(w);for(const [name,value] of values.slice(i,i+3)){const b=r.addStack();b.layoutVertically();b.backgroundColor=color(bg);b.cornerRadius=7;b.setPadding(4,5,4,5);b.size=new api.Size(Math.floor((width-gap*2)/3),tall?Math.floor(usable*.116):38);t(b,name,tall?12:10,muted);t(b,value,tall?Math.floor(23*scale):16)}w.addSpacer(4)}
-   t(w,(s.shiftCount??"—")+"乗務｜"+(s.freshness||"記録未取得"),10,muted);t(w,"必要日商：予定確定時のみ｜税区分未確認",10,muted);if(tall){w.addSpacer(7);t(w,"直近7日間の記録売上",14,muted);const series=(s.calendar||[]).filter(x=>x.day<=day).slice(-7),peak=Math.max(1,...series.map(x=>Number.isFinite(x.sales)?x.sales:0));if(series.length){const r=row(w);r.bottomAlignContent?.();for(const x of series){const cell=r.addStack();cell.layoutVertically();cell.centerAlignContent();cell.size=new api.Size(Math.floor((width-gap*6)/7),Math.floor(usable*.13));cell.addSpacer();const bar=cell.addStack();bar.size=new api.Size(Math.floor((width-gap*6)/7)-10,Number.isFinite(x.sales)?Math.max(2,Math.floor(usable*.085*x.sales/peak)):2);bar.backgroundColor=color(Number.isFinite(x.sales)?"#CDB68F":"#444444");bar.cornerRadius=2;centered(cell,x.day.slice(-2),10,muted)}}else t(w,"記録未取得",13,muted)}w.addSpacer();
+   t(w,s.widgetNotice||(s.shiftCount??"—")+"乗務｜"+(s.freshness||"記録未取得"),10,muted);t(w,"必要日商：予定確定時のみ｜税区分未確認",10,muted);if(tall){w.addSpacer(7);t(w,"直近7日間の記録売上",14,muted);const series=(s.calendar||[]).filter(x=>x.day<=day).slice(-7),peak=Math.max(1,...series.map(x=>Number.isFinite(x.sales)?x.sales:0));if(series.length){const r=row(w);r.bottomAlignContent?.();for(const x of series){const cell=r.addStack();cell.layoutVertically();cell.centerAlignContent();cell.size=new api.Size(Math.floor((width-gap*6)/7),Math.floor(usable*.13));cell.addSpacer();const bar=cell.addStack();bar.size=new api.Size(Math.floor((width-gap*6)/7)-10,Number.isFinite(x.sales)?Math.max(2,Math.floor(usable*.085*x.sales/peak)):2);bar.backgroundColor=color(Number.isFinite(x.sales)?"#CDB68F":"#444444");bar.cornerRadius=2;centered(cell,x.day.slice(-2),10,muted)}}else t(w,"記録未取得",13,muted)}w.addSpacer();
    if(tall)drawActions();
   }
   return w;
@@ -286,10 +300,10 @@ function taxiKit(taxiDuty){
   const pad=6,gap=5,width=Math.floor((outer-pad*2-gap*3)/4),height=Math.floor((Math.floor(outer*.46)-pad*2-gap)/2),font=Math.max(12,Math.min(16,Math.floor((width-6)/4)));
   w.setPadding(pad,pad,pad,pad);w.spacing=gap;
   for(let r=0;r<2;r++){const row=w.addStack();row.layoutHorizontally();row.spacing=gap;row.centerAlignContent();
-   for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=row.addStack();b.layoutHorizontally();b.centerAlignContent();b.setPadding(0,0,0,0);b.size=new api.Size(width,height);b.cornerRadius=10;b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);b.url=open+"&taxiDay="+encodeURIComponent(day)+"&taxiLayout="+encodeURIComponent(key(a))+"&taxiSlot="+i+"&taxiAction="+act;b.addSpacer();text(b,label(act),font);b.addSpacer()}
+   for(let c=0;c<4;c++){const i=r*4+c,act=a[i],b=row.addStack();b.layoutHorizontally();b.centerAlignContent();b.setPadding(0,0,0,0);b.size=new api.Size(width,height);b.cornerRadius=10;b.backgroundColor=color(f?.dutyV1?.[act]?"#52483B":bg);bindWidgetAction(b,f,day,i,open);b.addSpacer();text(b,summary?.widgetNotice&&act==="research"&&summary.widgetNotice==="リサーチ結果を保存"?"調査済":label(act),font);b.addSpacer()}
   }return w;
  }
- return {actions,label,slots,key,validDuty,initial,date,apply,undo,settle,swap,route,widget,widgetMode,widgetRoute,widgetCalendarMonth,controlPace,parseControlSales,controlSalesAllowed,confirmedEvidence};
+ return {actions,label,slots,key,validDuty,initial,date,apply,undo,settle,swap,route,widget,widgetMode,widgetRoute,widgetCalendarMonth,nativeActionId,nativeActionRoute,controlPace,parseControlSales,controlSalesAllowed,confirmedEvidence};
 }
 const dutyKit=taxiKit(taxiDuty);
 const safeJSON=x=>JSON.stringify(x).replace(/</g,'\\u003c');
@@ -303,7 +317,7 @@ function pathFor(day){return fm.joinPath(fm.libraryDirectory(),'yos-taxi-field-v
 function taxiDefault(){return {start:null,mode:'営業前',wait:null,empty:null,area:'',method:'未確認',weather:'未確認',event:'',reports:[],observations:[],goal:null,breakMinutes:null,localSales:null}}
 function validTaxiField(s,day){
  if(!validField(s)||!dutyKit.slots(s))return false;
- if(s.breakChangedAt!==undefined&&!Number.isFinite(s.breakChangedAt))return false;if(s.localSalesUpdatedAt!==undefined&&s.localSalesUpdatedAt!==null&&(!Number.isFinite(s.localSalesUpdatedAt)||s.localSalesUpdatedAt<=0))return false;if(s.goalAtDeparture!==undefined&&s.goalAtDeparture!==null&&(!Number.isFinite(s.goalAtDeparture)||s.goalAtDeparture<0||s.goalAtDeparture>1000000))return false;
+ if(s.breakChangedAt!==undefined&&!Number.isFinite(s.breakChangedAt))return false;if(s.widgetActionRev!==undefined&&(!Number.isSafeInteger(s.widgetActionRev)||s.widgetActionRev<0))return false;if(s.localSalesUpdatedAt!==undefined&&s.localSalesUpdatedAt!==null&&(!Number.isFinite(s.localSalesUpdatedAt)||s.localSalesUpdatedAt<=0))return false;if(s.goalAtDeparture!==undefined&&s.goalAtDeparture!==null&&(!Number.isFinite(s.goalAtDeparture)||s.goalAtDeparture<0||s.goalAtDeparture>1000000))return false;
  if(s.dutyV1===undefined)return true;
  const d=s.dutyV1;if(!dutyKit.validDuty(d,day))return false;
  if(d.departure&&s.start!==Date.parse(d.departure))return false;
@@ -344,9 +358,10 @@ function commitTaxi(next){
 function commitOldField(next){
  if(!same(next.dutyV1,field.dutyV1)||!same(next.widgetSlots,field.widgetSlots))throw Error('古い表示・保存拒否');
  if(field.dutyV1&&next.start!==field.start)throw Error('乗務開始は出庫のみ');
- commitTaxi({...field,...next,localSalesUpdatedAt:next.localSales!==field.localSales?(next.localSales===null?null:Date.now()):field.localSalesUpdatedAt});
+ commitTaxi({...field,...next,widgetActionRev:field.widgetActionRev,localSalesUpdatedAt:next.localSales!==field.localSales?(next.localSales===null?null:Date.now()):field.localSalesUpdatedAt});
 }
-function commandTaxi(a,value,at=Date.now()){
+function commandTaxi(a,value,at=Date.now(),nativeWidget=false){
+ const stamp=next=>nativeWidget?{...next,widgetActionRev:(field.widgetActionRev??0)+1}:next;
  if(!same(readTaxiField(today),storedField))throw Error('別の起動で状態変更・再起動してください');
  if(a==='taxiSwap'){
   const next=Array.isArray(value)&&value.length===2?dutyKit.swap(field,value[0],value[1]):null;
@@ -358,11 +373,11 @@ function commandTaxi(a,value,at=Date.now()){
  if(dutyKit.actions.slice(0,4).includes(value)&&field.dutyV1?.[value]){
   const hasRecords=snap.rows.some(r=>r.day===today&&((r.kind==='乗車')||(r.kind==='乗務'&&(r.amount>0||r.rides>0))));
   const r=dutyKit.undo(field,today,value,at,hasRecords);if(!r.ok)throw Error(r.reason);
-  const next=value==='departure'?{...r.field,goalAtDeparture:null}:r.field;commitTaxi(next);return dutyKit.label(value)+'を取り消しました';
+  const next=value==='departure'?{...r.field,goalAtDeparture:null}:r.field;commitTaxi(stamp(next));return dutyKit.label(value)+'を取り消しました';
  }
  const r=dutyKit.apply(field,today,value,at);if(!r.ok)throw Error('勤務順序・状態を確認：'+r.reason);
  if(r.duplicate)return '既に記録済みです';
- commitTaxi(value==='break'?{...r.field,breakChangedAt:at}:value==='departure'?{...r.field,goalAtDeparture:departureGoal()}:r.field);
+ commitTaxi(stamp(value==='break'?{...r.field,breakChangedAt:at}:value==='departure'?{...r.field,goalAtDeparture:departureGoal()}:r.field));
  return value==='return'?'帰庫を保存・最終降車の照合待ち':dutyKit.label(value)+'を保存しました';
 }
 function reconcileTaxi(live){
@@ -517,6 +532,22 @@ async function updateWidgetSales(q){
  const r=currentControl(at),yen=v=>Number.isFinite(v)?'¥'+Math.round(v).toLocaleString('ja-JP'):'—';
  const b=new Alert();b.title='売上を保存しました';b.message='現在 '+yen(r.sales)+'\n目標 '+yen(r.goal)+'\n残り '+yen(r.remaining)+'\n必要時給 '+yen(r.rate)+'\nホーム表示はiOSの次回更新時に反映';b.addAction('閉じる');await b.presentAlert();
 }
+async function runNativeWidgetAction(event){
+ const act=dutyKit.nativeActionRoute(field,today,event);if(!act)return '古い操作・再表示後に確認';
+ try{
+  if(act==='research'){
+   const before=readLocal(researchCachePath(),validResearchCache);
+   if(before&&Date.now()-before.at>=0&&Date.now()-before.at<15000)return '直前の調査を保持';
+   const v=await collectResearch(),latest=readLocal(researchCachePath(),validResearchCache);
+   if(latest&&latest.at>v.at)return '新しい調査結果を保持';
+   if(!saveResearchCache(v))return '調査結果保存失敗・本体で確認';
+   return 'リサーチ結果を保存';
+  }
+  const message=commandTaxi('taxiDuty',act,Date.now(),true);
+  if(act==='return'&&field.dutyV1?.return){try{const live=await sync(month);if(validSnapshot(live,month)&&(!snap.rows.length||live.rows.length)){reconcileTaxi(live);snap=live;writeLocal(cachePath,live,x=>validSnapshot(x,month))}}catch{}}
+  return message;
+ }catch(e){return String(e.message||'操作未完了').slice(0,55)}
+}
 async function main(){
  const web=new WebView();let closed=false,lastRev=0,busy=false,pendingSnapshot=null,pendingResearch=null,researchBusy=false,pendingDuty=[],calendarBusy=false,calendarQueue=[],pendingCalendar=[];
  const data={...snap,today,calendarToday:currentBusinessDay,status,field,plan,goalHistory:historicalGoals(),research:readLocal(researchCachePath(),validResearchCache),native:true};
@@ -532,11 +563,11 @@ async function main(){
   catch(e){status=(snap.rows.length?'未同期・保存済み記録':'未同期・記録未取得')+'｜'+String(e.message||'接続失敗').slice(0,35)}
   finally{pendingSnapshot={...snap,status,today};try{if(!closed){const prev=scanTaxiDays().find(x=>x.day.slice(0,7)!==month&&x.field?.dutyV1?.endStatus==='unconfirmed');if(prev){const m=prev.day.slice(0,7),v=await sync(m);if(validSnapshot(v,m))pendingDuty.push(v)}}}catch{}busy=false}
  }
+ const q=args.queryParameters||{};if(q.taxiSlot!==undefined)await evalUI('window.yosWidget('+safeJSON(dutyKit.route(field,today,q))+')');else {const v=dutyKit.widgetRoute(q);if(v)await evalUI('window.yosOpenWidget('+safeJSON(v)+')')}
  const shown=web.present(false).then(()=>{closed=true;return 'closed';});
  // Avoid callback-based JavaScript evaluation racing initial presentation or refresh.
  const delay=()=>new Promise(resolve=>Timer.schedule(700,false,()=>resolve('tick')));
  if(await Promise.race([shown,delay()])==='closed')return;
- const q=args.queryParameters||{};if(q.taxiSlot!==undefined)await evalUI('window.yosWidget('+safeJSON(dutyKit.route(field,today,q))+')');else {const v=dutyKit.widgetRoute(q);if(v)await evalUI('window.yosOpenWidget('+safeJSON(v)+')')}
  void refresh();
  while(!closed){
   if(!calendarBusy&&calendarQueue.length){const q=calendarQueue.shift();calendarBusy=true;void getCalendarPacket(q.month,q.force,month,snap,currentBusinessDay).then(v=>pendingCalendar.push(v)).catch(()=>pendingCalendar.push({month:q.month,events:null,snapshot:null,eventError:true,snapshotError:true})).finally(()=>{calendarBusy=false})}
@@ -567,4 +598,4 @@ function taxiWidgetDetails(f,snapshot,p,day,events,goals={},research=null,displa
  return {...base,average:d.average,fare:d.fare,rideCount:d.rideCount,timeRate:d.timeRate,hourly:d.hourly,calendar,eventFreshness,requiredDaily,research,calendarMonth:month,calendarEvents:events?.items||[]};
 }
 
-if(config.runsInWidget){let width=393;try{const sz=Device.screenSize();if(Number.isFinite(sz.width)&&Number.isFinite(sz.height))width=Math.min(sz.width,sz.height)}catch{}const family=config.widgetFamily||"medium",parameter=args.widgetParameter||null,mode=dutyKit.widgetMode(family,parameter);let summary=null;if(mode){const m=mode==="calendar"?dutyKit.widgetCalendarMonth(parameter,new Date(Date.now()+32400000).toISOString().slice(0,10)):today.slice(0,7),ep=fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json'),events=readLocal(ep,v=>validCalendarEvents(v,m)),sp=fm.joinPath(fm.libraryDirectory(),'yos-taxi-readonly-'+m+'.json'),selectedSnap=m===month?snap:(readLocal(sp,v=>validSnapshot(v,m))||{month:m,rows:[],at:null});let targets={};if(mode==="calendar"){try{const calc=new Function(UI.slice(UI.indexOf('const taxiHolidays='),UI.indexOf('let calendarMonth='))+';return taxiMonthlyTargets')(),d=new Function(CORE+';return calculate')()(selectedSnap.rows);targets=calc(m,today,plan,d.days,m===month?field.goal:null).targets}catch{}}summary=taxiWidgetDetails(field,selectedSnap,plan,today,events,historicalGoals(),readLocal(researchCachePath(),validResearchCache),m,targets);if(mode==="control")summary.control=currentControl()}else if(family==="large")summary=taxiWidgetSummary(field,snap,plan,today);const w=dutyKit.widget(field,today,{ListWidget,Color,Font,Size,SFSymbol:typeof SFSymbol==='undefined'?null:SFSymbol},family,width,summary,parameter);Script.setWidget(w)}else if(args.queryParameters?.taxiView==="updateSales")await updateWidgetSales(args.queryParameters);else await main()}catch(e){if(config.runsInWidget){const w=new ListWidget();w.addText('YOS TAXI｜記録を保護');w.addText('アプリで状態を確認');w.url='scriptable:///run?scriptName=YOS%20TAXI';Script.setWidget(w)}else{const a=new Alert();a.title='YOS TAXI｜起動・接続エラー';a.message=String(e.message||'表示を確認できません').slice(0,200);a.addAction('閉じる');await a.presentAlert()}}finally{Script.complete()}
+if(config.runsInWidget||args.widgetAction!=null){const notice=args.widgetAction!=null?await runNativeWidgetAction(args.widgetAction):null;let width=393;try{const sz=Device.screenSize();if(Number.isFinite(sz.width)&&Number.isFinite(sz.height))width=Math.min(sz.width,sz.height)}catch{}const family=config.widgetFamily||"medium",parameter=args.widgetParameter||null,mode=dutyKit.widgetMode(family,parameter);let summary=null;if(mode){const m=mode==="calendar"?dutyKit.widgetCalendarMonth(parameter,new Date(Date.now()+32400000).toISOString().slice(0,10)):today.slice(0,7),ep=fm.joinPath(fm.libraryDirectory(),'yos-taxi-events-v1-'+m+'.json'),events=readLocal(ep,v=>validCalendarEvents(v,m)),sp=fm.joinPath(fm.libraryDirectory(),'yos-taxi-readonly-'+m+'.json'),selectedSnap=m===month?snap:(readLocal(sp,v=>validSnapshot(v,m))||{month:m,rows:[],at:null});let targets={};if(mode==="calendar"){try{const calc=new Function(UI.slice(UI.indexOf('const taxiHolidays='),UI.indexOf('let calendarMonth='))+';return taxiMonthlyTargets')(),d=new Function(CORE+';return calculate')()(selectedSnap.rows);targets=calc(m,today,plan,d.days,m===month?field.goal:null).targets}catch{}}summary=taxiWidgetDetails(field,selectedSnap,plan,today,events,historicalGoals(),readLocal(researchCachePath(),validResearchCache),m,targets);if(mode==="control")summary.control=currentControl()}else if(family==="large")summary=taxiWidgetSummary(field,snap,plan,today);if(notice)summary={...(summary||{}),widgetNotice:notice};const w=dutyKit.widget(field,today,{ListWidget,Color,Font,Size,SFSymbol:typeof SFSymbol==='undefined'?null:SFSymbol},family,width,summary,parameter);Script.setWidget(w)}else if(args.queryParameters?.taxiView==="updateSales")await updateWidgetSales(args.queryParameters);else await main()}catch(e){if(config.runsInWidget||args.widgetAction!=null){const w=new ListWidget();w.addText('YOS TAXI｜記録を保護');w.addText('アプリで状態を確認');w.url='scriptable:///run?scriptName=YOS%20TAXI';Script.setWidget(w)}else{const a=new Alert();a.title='YOS TAXI｜起動・接続エラー';a.message=String(e.message||'表示を確認できません').slice(0,200);a.addAction('閉じる');await a.presentAlert()}}finally{Script.complete()}
