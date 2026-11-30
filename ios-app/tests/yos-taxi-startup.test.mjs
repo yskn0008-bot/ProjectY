@@ -226,3 +226,19 @@ test('calendar navigation, explicit work/rest/unset and full-month official list
  assert.equal(p.validCalendarEvents({month:'2026-12',at:new Date(now).toISOString(),items:monthly.items},'2026-12'),true);
  assert.equal(p.validCalendarEvents({month:'2026-11',at:new Date(now).toISOString(),items:monthly.items},'2026-11'),false);
 });
+
+
+test('calendar view switches month without changing active month sales, and escapes official event text',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]).replace('__PAYLOAD__',JSON.stringify({month:'2026-11',today:'2026-11-30',calendarToday:'2026-11-30',at:'未取得',status:'未同期',rows:[],field:null,native:true,plan:{target:null,days:{'2026-12-03':{off:true,target:null,event:'memo'}}}})).replace('__CORE__',()=>JSON.parse(src.match(/^const CORE=(.*);$/m)[1]));
+ const nodes=new Map(),listeners={};const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',addEventListener(type,fn){listeners[id+type]=fn}});return nodes.get(id)};
+ const document={getElementById:get,addEventListener(type,fn){(listeners[type]??=[]).push(fn)}},window={addEventListener(){}};
+ get('sheet').showModal=()=>{get('sheet').open=true};get('sheet').close=()=>{get('sheet').open=false};
+ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInNewContext(m[1],{window,document,setInterval(){}});
+ listeners.navclick({target:{closest:()=>({dataset:{tab:'カレンダー'}})}});
+ const click=dataset=>{for(const fn of listeners.click||[])fn({target:{closest:()=>({dataset})}})};
+ click({act:'calNext'});assert.match(get('screen').innerHTML,/2026年12月/);assert.match(get('screen').innerHTML,/休日/);
+ window.yosCalendar({month:'2026-12',events:{at:'2026-11-30T00:00:00Z',items:[{date:'2026-12-03',title:'<script>bad</script>',time:'18:00'}]},snapshot:null});
+ assert.match(get('screen').innerHTML,/&lt;script&gt;bad/);assert.doesNotMatch(get('screen').innerHTML,/<script>bad/);
+ click({day:'2026-12-03'});assert.match(get('sheetTitle').textContent,/2026-12-03/);assert.match(get('sheetBody').innerHTML,/memo/);
+ click({act:'calToday'});assert.match(get('screen').innerHTML,/2026年11月/);assert.ok(window.yosTake().actions.some(x=>x.type==='calendarMonth'&&x.value.month==='2026-12'));
+});
