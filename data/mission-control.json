@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T17:13:16+09:00",
+  "updated_at": "2026-11-30T17:19:45+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,16 +12,6 @@
     ]
   },
   "inbox": [
-    {
-      "id": "github-pr-1013",
-      "title": "PR #1013 YOS TAXI｜リサーチから前月・今月・来月のイベントを一括取得",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1013",
-      "updated_at": "2026-11-30T08:12:23Z"
-    },
     {
       "id": "github-pr-976",
       "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
@@ -93,6 +83,16 @@
       "updated_at": "2026-11-25T16:32:41Z"
     },
     {
+      "id": "github-pr-979",
+      "title": "PR #979 YOS AI: limit automatic Vercel deployments to final-stage branches",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/979",
+      "updated_at": "2026-11-25T15:51:09Z"
+    },
+    {
       "id": "github-pr-980",
       "title": "PR #980 TEST ONLY — native CI scope probe — DO NOT MERGE",
       "type": "GitHub PR",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T08:12:34Z"
+      "updated_at": "2026-11-30T08:12:52Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-569595963f64",
+      "title": "YOS TAXI: three-month research calendar (#1013)",
+      "completed_at": "2026-11-30T08:19:10Z",
+      "result": "GitHub mainへ反映（5695959）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/569595963f645aa963b94ea11c27c042a073b4ab"
+    },
+    {
       "id": "github-commit-94f88bb44c17",
       "title": "Fix YOS Home floor lamp connection setup (#1012)",
       "completed_at": "2026-11-30T07:42:01Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f94b43879544aaca3774315a38cca15276f11e59"
     },
     {
-      "id": "github-commit-9a5680e2941c",
-      "title": "test(installer): verify updated scoped recovery pin",
-      "completed_at": "2026-11-30T07:28:44Z",
-      "result": "GitHub mainへ反映（9a5680e）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9a5680e2941ced3fc4890c62dd5ab66a0858c2b5"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1013をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T17:13:16+09:00",
+      "last_update": "2026-11-30T17:19:45+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 87件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 86件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T17:13:16+09:00",
+      "last_update": "2026-11-30T17:19:45+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1013をレビューして公開判断する",
+      "next_action": "PR #981をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T17:13:16+09:00",
+      "last_update": "2026-11-30T17:19:45+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "bbf74897562e7bffb7b05a1c5662300691a20eb05008f7ca80f3cbf0eef3fa43"
+  "github_snapshot_hash": "a42771da2acb994f65c0a95c6a3687a0ad3a2d3aaf417961c27912f748870e45"
 }
