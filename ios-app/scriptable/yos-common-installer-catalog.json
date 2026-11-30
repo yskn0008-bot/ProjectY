@@ -209,8 +209,8 @@
       "id": "self",
       "name": "Self",
       "path": "ios-app/scriptable/Self.js",
-      "commit": "09eb43ed0839b880a46c9da26927044e6c552cdb",
-      "sha256": "36a2bfbf9425ea62d534950143c5fecda9095399e85478d895f6f3058853bb09"
+      "commit": "219e6a7c48218a9a215c32ce74bb9aa3e17aa301",
+      "sha256": "215e6aac5867219a587e50d41be26d548211b83e67446c9b6495fcfd9feccb60"
     }
   ],
   "additional_targets": [
