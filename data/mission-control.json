@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T22:55:21+09:00",
+  "updated_at": "2026-11-30T23:05:37+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -33,14 +33,14 @@
       "updated_at": "2026-11-30T13:34:42Z"
     },
     {
-      "id": "github-pr-1025",
-      "title": "PR #1025 YOS Money: open dashboard directly without selection menu",
+      "id": "github-pr-1001",
+      "title": "PR #1001 Self: modern Clarity format compatibility and user-confirmed photo comparison",
       "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1025",
-      "updated_at": "2026-11-30T13:54:33Z"
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1001",
+      "updated_at": "2026-11-30T04:55:23Z"
     },
     {
       "id": "github-pr-1005",
@@ -215,6 +215,27 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-89b4ae6ffea7",
+      "title": "Merge pull request #1025 from yskn0008-bot/fix/yos-money-direct-ui-launch",
+      "completed_at": "2026-11-30T14:04:52Z",
+      "result": "GitHub mainへ反映（89b4ae6）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/89b4ae6ffea717bac2e0c32542cc3cd3af5688b2"
+    },
+    {
+      "id": "github-commit-6decad368567",
+      "title": "Pin direct Money launch in existing installer",
+      "completed_at": "2026-11-30T13:54:10Z",
+      "result": "GitHub mainへ反映（6decad3）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/6decad368567b244bd2476e39a725ef6184b0599"
+    },
+    {
+      "id": "github-commit-04f97da8db24",
+      "title": "Open Money dashboard directly; keep explicit preview mode",
+      "completed_at": "2026-11-30T13:54:07Z",
+      "result": "GitHub mainへ反映（04f97da）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/04f97da8db24d5f539adf102fb943ac5ee0fe412"
+    },
+    {
       "id": "github-commit-3b0ffebe9614",
       "title": "Merge pull request #1023 from yskn0008-bot/fix/yos-money-widget-device-preview-f324ec07",
       "completed_at": "2026-11-30T13:41:42Z",
@@ -227,27 +248,6 @@
       "completed_at": "2026-11-30T13:31:12Z",
       "result": "GitHub mainへ反映（91a5841）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/91a584151cda4b6390f93d18ec7a4d222964bcac"
-    },
-    {
-      "id": "github-commit-ad6a3f7c9696",
-      "title": "YOS WIDGET 05: JOURNAL v2 widget and safe installer registration",
-      "completed_at": "2026-11-30T13:29:26Z",
-      "result": "GitHub mainへ反映（ad6a3f7）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ad6a3f7c9696c12ce0dd5f8137dba57561e12356"
-    },
-    {
-      "id": "github-commit-52df774bc546",
-      "title": "Register Money preview in existing unified installer catalog",
-      "completed_at": "2026-11-30T13:28:18Z",
-      "result": "GitHub mainへ反映（52df774）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/52df774bc546a2b0a72e893756537860232b68cb"
-    },
-    {
-      "id": "github-commit-6b9f52f85741",
-      "title": "Add fixed Money UI and widget device-preview release",
-      "completed_at": "2026-11-30T13:28:16Z",
-      "result": "GitHub mainへ反映（6b9f52f）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/6b9f52f857419ade3d0ffc812da00da7524b2e37"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1025をレビューして公開判断する",
+      "next_action": "PR #1024をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T22:55:21+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T22:55:21+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1025をレビューして公開判断する",
+      "next_action": "PR #1024をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T22:55:21+09:00",
+      "last_update": "2026-11-30T23:05:37+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "3db7d2b3ba3cb7870cb0c30e71b8731c32e4ee42324c5a6ef1166ca91dbf9712"
+  "github_snapshot_hash": "0a34f68f7a7f436645033881218bae6ce45ee0a3a92938ff497f9b02d5f8fd6b"
 }
