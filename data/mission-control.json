@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T13:48:56+09:00",
+  "updated_at": "2026-11-30T13:50:43+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -21,16 +21,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1000",
       "updated_at": "2026-11-30T04:48:24Z"
-    },
-    {
-      "id": "github-pr-950",
-      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
-      "updated_at": "2026-11-24T18:25:55Z"
     },
     {
       "id": "github-pr-976",
@@ -61,6 +51,16 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
       "updated_at": "2026-11-30T04:46:41Z"
+    },
+    {
+      "id": "github-pr-1001",
+      "title": "PR #1001 Self: modern Clarity format compatibility and user-confirmed photo comparison",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1001",
+      "updated_at": "2026-11-30T04:49:55Z"
     },
     {
       "id": "github-pr-832",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T04:48:26Z"
+      "updated_at": "2026-11-30T04:48:47Z"
     },
     {
       "id": "github-issue-234",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T13:48:56+09:00",
+      "last_update": "2026-11-30T13:50:43+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T13:48:56+09:00",
+      "last_update": "2026-11-30T13:50:43+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T13:48:56+09:00",
+      "last_update": "2026-11-30T13:50:43+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "9da58b46811716b1c6fd5dd3c7b692b7b7f93b7b5c063b8e9023cb58fae847d7"
+  "github_snapshot_hash": "15fa33632dd47d677c57d20446d6617e38fe98ef8d85e86950a0f3e4661f861d"
 }
