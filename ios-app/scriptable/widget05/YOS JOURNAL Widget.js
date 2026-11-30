@@ -20,7 +20,8 @@ function parseEdition(blocks,today){
   const options=starts.map(i=>({i,date:HEAD.exec(plain(blocks[i])).slice(1).join('-')}));
   if(new Set(options.map(x=>x.date)).size!==options.length)throw Error('DUPLICATE_DATE');
   options.sort((a,b)=>b.date.localeCompare(a.date));
-  const {i:start,date}=options[0];
+  for(const {i:start,date} of options){
+  try{
   const dt=new Date(date+'T00:00:00Z');
   if(!Number.isFinite(+dt)||dt.toISOString().slice(0,10)!==date||date>today)throw Error('INVALID_DATE');
   const end=starts.filter(i=>i>start).sort((a,b)=>a-b)[0]??blocks.length;
@@ -41,6 +42,9 @@ function parseEdition(blocks,today){
   }
   if(issue[p]?.type!=='divider'||new Set(articles.map(x=>x.link.toLowerCase())).size!==3)throw Error('INVALID_BOUNDARY');
   return {date,headline:header[0],articles};
+  }catch(_){continue}
+  }
+  throw Error('NO_VALID_REVIEWED_ISSUE');
 }
 async function reviewedEdition(){
   if(!Keychain.contains(TOKEN_KEY))throw Error('NOT_CONNECTED');
