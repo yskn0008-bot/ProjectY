@@ -242,3 +242,23 @@ test('calendar view switches month without changing active month sales, and esca
  click({day:'2026-12-03'});assert.match(get('sheetTitle').textContent,/2026-12-03/);assert.match(get('sheetBody').innerHTML,/memo/);
  click({act:'calToday'});assert.match(get('screen').innerHTML,/2026年11月/);assert.ok(window.yosTake().actions.some(x=>x.type==='calendarMonth'&&x.value.month==='2026-12'));
 });
+
+
+test('tall widget panels keep all eight guarded actions and day links',()=>{
+ const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');
+ assert.equal(k.widgetMode('extraTall',null),'analysis');assert.equal(k.widgetMode('extraLarge','calendar'),'calendar');assert.equal(k.widgetMode('large',null),null);assert.equal(k.widgetMode('medium','calendar'),null);
+ class Stack{constructor(){this.children=[]}setPadding(){}addSpacer(){}addText(text){const t={text};this.children.push(t);return t}addImage(image){const t={image};this.children.push(t);return t}addStack(){const t=new Stack();this.children.push(t);return t}layoutHorizontally(){}layoutVertically(){}centerAlignContent(){}}
+ const api={ListWidget:Stack,Color:class{},Font:{semiboldSystemFont:x=>x},Size:class{constructor(width,height){Object.assign(this,{width,height})}}};
+ const day='2026-11-30',f={mode:'営業前'},flat=x=>[x,...(x.children||[]).flatMap(flat)],s={monthSales:10000,calendar:Array.from({length:30},(_,i)=>({day:'2026-11-'+String(i+1).padStart(2,'0'),state:'unset'}))};
+ const a=flat(k.widget(f,day,api,'extraTall',402,s,'analysis')),c=flat(k.widget(f,day,api,'extraTall',402,s,'calendar'));
+ assert.ok(a.some(n=>n.text==='営業分析'));assert.ok(a.some(n=>n.text==='¥10,000'));assert.equal(a.filter(n=>n.url?.includes('taxiSlot=')).length,8);assert.equal(c.filter(n=>n.url?.includes('taxiDate=')).length,30);assert.equal(c.filter(n=>n.url?.includes('taxiSlot=')).length,8);
+ assert.ok(a.filter(n=>n.url?.includes('taxiSlot=')).every(n=>k.route(f,day,Object.fromEntries(n.url.split('?')[1].split('&').map(v=>v.split('=').map(decodeURIComponent))))));
+ assert.equal(k.widgetRoute({taxiView:'calendar',taxiDate:day}).day,day);assert.equal(k.widgetRoute({taxiView:'calendar',taxiDate:'2026-11-31'}),null);assert.equal(k.widgetRoute({taxiView:'analysis',taxiSlot:'0'}),null);
+});
+test('widget calendar reuses existing cached plans, events and recorded duty',()=>{
+ const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
+ const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetDetails');
+ const day='2026-11-30',p={days:{'2026-11-03':{off:true},'2026-11-04':{off:false,event:'memo'}}};
+ const s=fn({}, {rows:[{kind:'乗務',day:'2026-11-29',amount:10000,rides:0}],at:'2026-11-30T00:00:00Z'},p,day,{at:'2026-11-30T00:00:00Z',items:[{date:'2026-11-20',title:'event'}]});
+ assert.equal(s.calendar.length,30);assert.equal(s.calendar[2].state,'off');assert.equal(s.calendar[3].state,'work');assert.equal(s.calendar[3].event,true);assert.equal(s.calendar[19].event,true);assert.equal(s.calendar[28].state,'actual');assert.match(s.eventFreshness,/開催未確認/);
+});
