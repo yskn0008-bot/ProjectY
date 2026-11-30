@@ -4,9 +4,9 @@
 const DOMAIN = "outing";
 const LINK = {taxi:"YOS TAXI",money:"YOS Money",outing:"YOS Today Note"}[DOMAIN];
 const PALETTE={
- taxi:["#151518","#343038","#EBD4AE","#F2F0EB"],
- money:["#F4EFFB","#ECE7FA","#6951A6","#392D51"],
- outing:["#EEF5F9","#E8F2F4","#3E7784","#2C4853"]
+ taxi:["#15181C","#22242B","#EBD4AE","#F2F0EB"],
+ money:["#F7F1FC","#ECE6F8","#6951A6","#392D51"],
+ outing:["#F7F2EB","#E7EEF8","#3E7784","#2C4853"]
 }[DOMAIN];
 function validNumber(x){return typeof x==="number"&&Number.isFinite(x)&&x>=0;}
 function formatYen(x){return validNumber(x)?"¥"+Math.round(x).toLocaleString("ja-JP"):"未確認";}
@@ -74,9 +74,9 @@ function textOn(stack,s,size,heavy=false,accent=false){
 }
 function title(w,caption){
  const r=w.addStack();r.layoutHorizontally();textOn(r,"YOS "+DOMAIN.toUpperCase(),11,true,true);r.addSpacer();
- textOn(r,caption,9,false,false);w.addSpacer(8);
+ textOn(r,caption,9,false,false);w.addSpacer(5);
 }
-function line(w,k,v){const r=w.addStack();r.layoutHorizontally();textOn(r,k,11);r.addSpacer(3);textOn(r,v,12,true,true);w.addSpacer(5)}
+function line(w,k,v){const r=w.addStack();r.layoutHorizontally();textOn(r,k,10);r.addSpacer(3);textOn(r,v,11,true,true);w.addSpacer(2)}
 function makeWidget(data,family){
  const w=new ListWidget();const g=new LinearGradient();g.colors=[tint(PALETTE[0]),tint(PALETTE[1])];g.locations=[0,1];
  w.backgroundGradient=g;w.setPadding(14,14,13,14);
@@ -85,19 +85,19 @@ function makeWidget(data,family){
  const isSmall=family==="small",isLarge=family==="large"||family==="extraLarge";
  if(DOMAIN==="taxi"){
   textOn(w,"本日売上",10);w.addSpacer(4);
-  textOn(w,formatYen(data.sales),isSmall?25:32,true,true);w.addSpacer(7);
+  textOn(w,formatYen(data.sales),isSmall?25:isLarge?32:26,true,true);w.addSpacer(7);
   line(w,"目標",formatYen(data.goal));
   if(!isSmall){line(w,"残り必要",formatYen(data.remaining));line(w,"残り時間（12h参考）",minutesLabel(data.left));line(w,"必要売上時給",formatYen(data.needed));}
   if(isLarge){w.addSpacer(5);line(w,"月間実績",formatYen(data.month));line(w,"勤務状態",data.shift);line(w,"売上の出典",data.source);textOn(w,"操作・8ボタンは既存YOS TAXIで実行",10);}
  }else if(DOMAIN==="money"){
-  textOn(w,"今日使える",10);w.addSpacer(4);textOn(w,formatYen(data.available),isSmall?25:32,true,true);w.addSpacer(7);
+  textOn(w,"今日使える",10);w.addSpacer(4);textOn(w,formatYen(data.available),isSmall?25:isLarge?32:26,true,true);w.addSpacer(7);
   line(w,"状態",data.source);
   if(!isSmall){line(w,"残高",formatYen(data.balance));line(w,"安全1日予算",formatYen(data.daily));}
   if(isLarge){w.addSpacer(5);line(w,"次回入金まで",data.next||"未確認");textOn(w,"未検証の口座残高は表示しません",10);}
  }else{
   textOn(w,"次の予定",10);w.addSpacer(4);
   const name=data.event?data.event.title:data.status;
-  textOn(w,name,isSmall?16:23,true,true);w.addSpacer(7);
+  textOn(w,name,isSmall?16:isLarge?23:20,true,true);w.addSpacer(7);
   const time=data.event?new Date(data.event.startDate).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):"未確認";
   line(w,"開始",time);
   if(!isSmall){line(w,"出発まで",data.departure===null?"移動時間未確認":minutesLabel(data.departure));line(w,"移動時間",minutesLabel(data.travel));}
