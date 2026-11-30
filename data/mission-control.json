@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T16:21:31+09:00",
+  "updated_at": "2026-11-30T16:42:46+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,6 +12,16 @@
     ]
   },
   "inbox": [
+    {
+      "id": "github-pr-1013",
+      "title": "PR #1013 YOS TAXI｜リサーチから前月・今月・来月のイベントを一括取得",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1013",
+      "updated_at": "2026-11-30T07:31:38Z"
+    },
     {
       "id": "github-pr-976",
       "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
@@ -83,16 +93,6 @@
       "updated_at": "2026-11-25T16:32:41Z"
     },
     {
-      "id": "github-pr-979",
-      "title": "PR #979 YOS AI: limit automatic Vercel deployments to final-stage branches",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/979",
-      "updated_at": "2026-11-25T15:51:09Z"
-    },
-    {
       "id": "github-pr-980",
       "title": "PR #980 TEST ONLY — native CI scope probe — DO NOT MERGE",
       "type": "GitHub PR",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T07:20:43Z"
+      "updated_at": "2026-11-30T07:41:56Z"
     },
     {
       "id": "github-issue-234",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-7df459025937",
-      "title": "YOS TAXI: native widget actions (#1011)",
-      "completed_at": "2026-11-30T07:20:53Z",
-      "result": "GitHub mainへ反映（7df4590）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/7df459025937f7ee2192e162a66feff10e4232a7"
+      "id": "github-commit-94f88bb44c17",
+      "title": "Fix YOS Home floor lamp connection setup (#1012)",
+      "completed_at": "2026-11-30T07:42:01Z",
+      "result": "GitHub mainへ反映（94f88bb）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/94f88bb44c177d2404fc8264bb903c6be1618250"
     },
     {
-      "id": "github-commit-5391834f658c",
-      "title": "YOS Common Installer: one searchable unified catalog (#1002)",
-      "completed_at": "2026-11-30T07:14:42Z",
-      "result": "GitHub mainへ反映（5391834）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5391834f658c48c8ca0118da5ea74aa1e4369b4d"
+      "id": "github-commit-d9d87db510d0",
+      "title": "test(installer): align historical HTTP fixture with verified repair pin",
+      "completed_at": "2026-11-30T07:32:03Z",
+      "result": "GitHub mainへ反映（d9d87db）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/d9d87db510d0b81d74aea335cebfdc6b0b4e9b15"
     },
     {
-      "id": "github-commit-9c8aa12a78ac",
-      "title": "Fix Morning actual installer format rejection (#1009)",
-      "completed_at": "2026-11-30T06:43:54Z",
-      "result": "GitHub mainへ反映（9c8aa12）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9c8aa12a78ac2d4411319ab01563ecfeb251328c"
+      "id": "github-commit-5208a8f53f1a",
+      "title": "fix(installer): pin verified Tapo core and floor diagnostics",
+      "completed_at": "2026-11-30T07:28:48Z",
+      "result": "GitHub mainへ反映（5208a8f）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5208a8f53f1a19e1b024d9ceff6f844e3b760faa"
     },
     {
-      "id": "github-commit-3e0df2f9679f",
-      "title": "YOS Morning: connect installed Self and TAXI safely (#1008)",
-      "completed_at": "2026-11-30T06:37:01Z",
-      "result": "GitHub mainへ反映（3e0df2f）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/3e0df2f9679f2243847a5302f4c3ad2cc8253171"
+      "id": "github-commit-f94b43879544",
+      "title": "test(home): verify read-only floor probe and safe connection failures",
+      "completed_at": "2026-11-30T07:28:46Z",
+      "result": "GitHub mainへ反映（f94b438）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f94b43879544aaca3774315a38cca15276f11e59"
     },
     {
-      "id": "github-commit-ffa852ae59f2",
-      "title": "YOS Morning: integrate existing Today Note structured view and shared catalog (#1006)",
-      "completed_at": "2026-11-30T05:47:49Z",
-      "result": "GitHub mainへ反映（ffa852a）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ffa852ae59f2de75d5236c1183872cab6828dfe5"
+      "id": "github-commit-9a5680e2941c",
+      "title": "test(installer): verify updated scoped recovery pin",
+      "completed_at": "2026-11-30T07:28:44Z",
+      "result": "GitHub mainへ反映（9a5680e）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/9a5680e2941ced3fc4890c62dd5ab66a0858c2b5"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #1013をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T16:21:31+09:00",
+      "last_update": "2026-11-30T16:42:46+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 86件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 87件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T16:21:31+09:00",
+      "last_update": "2026-11-30T16:42:46+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #981をレビューして公開判断する",
+      "next_action": "PR #1013をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T16:21:31+09:00",
+      "last_update": "2026-11-30T16:42:46+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "3ca4607e77160751760740fc00c19d360e132621fd9d5a322e52df17ff276772"
+  "github_snapshot_hash": "b475339be8fe8ad2e699c9779553e773d7edac3f673fe478b172dd905782b19f"
 }

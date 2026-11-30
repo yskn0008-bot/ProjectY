@@ -51,22 +51,25 @@ class WebCryptoBox {
 
 class KlapV2 {
   constructor(host,username,password,crypto){this.host=host;this.username=username;this.password=password;this.crypto=crypto;this.cookie='';this.key=null;this.ivPrefix=null;this.sig=null;this.seq=0;}
+  // Only the optional direct-device diagnostic observer receives fixed phase names and HTTP status.
+  phase(name,status){if(typeof this.onPhase==='function'){try{this.onPhase(name,Number.isInteger(status)&&status>=100&&status<=599?status:null)}catch(_){}}}
   async post(path,bytes,cookie='',query=''){
+    this.phase(path);
     const r=new Request(`http://${this.host}/app/${path}${query}`);r.method='POST';r.timeoutInterval=8;r.headers={'Content-Type':'application/octet-stream'};if(cookie)r.headers.Cookie=cookie;r.body=Data.fromBytes(bytes);
-    const data=await r.load();const status=r.response?r.response.statusCode:0;if(status<200||status>=300){const e=new Error(`H110通信エラー HTTP ${status}`);e.status=status;throw e;}return{bytes:data?data.getBytes():[],response:r.response||{}};
+    const data=await r.load();const status=r.response?r.response.statusCode:0;this.phase(path,status);if(status<200||status>=300){const e=new Error(`H110通信エラー HTTP ${status}`);e.status=status;throw e;}return{bytes:data?data.getBytes():[],response:r.response||{}};
   }
   async authHash(){const u=await this.crypto.sha1(utf8(this.username));const p=await this.crypto.sha1(utf8(this.password));return this.crypto.sha256(concat(u,p));}
   async handshake(){
     const auth=await this.authHash();const local=await this.crypto.random(16);const h1=await this.post('handshake1',local);if(h1.bytes.length<48)throw new Error('H110のKLAP応答が不完全です。');
-    const remote=h1.bytes.slice(0,16),serverHash=h1.bytes.slice(16,48),expected=await this.crypto.sha256(concat(local,remote,auth));if(!eq(expected,serverHash))throw new Error('Tapoアカウント認証に失敗しました。');
-    const cookies=(h1.response&&h1.response.cookies)||[];const session=cookies.find(c=>c&&c.name==='TP_SESSIONID');if(!session)throw new Error('H110からセッションCookieを取得できませんでした。');this.cookie=`TP_SESSIONID=${session.value}`;
+    this.phase('verify');const remote=h1.bytes.slice(0,16),serverHash=h1.bytes.slice(16,48),expected=await this.crypto.sha256(concat(local,remote,auth));if(!eq(expected,serverHash))throw new Error('Tapoアカウント認証に失敗しました。');
+    this.phase('cookie');const cookies=(h1.response&&h1.response.cookies)||[];const session=cookies.find(c=>c&&c.name==='TP_SESSIONID');if(!session)throw new Error('H110からセッションCookieを取得できませんでした。');this.cookie=`TP_SESSIONID=${session.value}`;
     await this.post('handshake2',await this.crypto.sha256(concat(remote,local,auth)),this.cookie);
-    const keyHash=await this.crypto.sha256(concat(utf8('lsk'),local,remote,auth));const ivHash=await this.crypto.sha256(concat(utf8('iv'),local,remote,auth));const sigHash=await this.crypto.sha256(concat(utf8('ldk'),local,remote,auth));
+    this.phase('derive');const keyHash=await this.crypto.sha256(concat(utf8('lsk'),local,remote,auth));const ivHash=await this.crypto.sha256(concat(utf8('iv'),local,remote,auth));const sigHash=await this.crypto.sha256(concat(utf8('ldk'),local,remote,auth));
     this.key=keyHash.slice(0,16);this.ivPrefix=ivHash.slice(0,12);this.seq=readInt32be(ivHash,28);this.sig=sigHash.slice(0,28);
   }
   async query(payload,retry=true){
-    if(!this.key)await this.handshake();this.seq=(this.seq+1)|0;const seqBytes=int32be(this.seq),iv=concat(this.ivPrefix,seqBytes),clear=utf8(JSON.stringify(payload)),cipher=await this.crypto.aesEncrypt(this.key,iv,clear),signature=await this.crypto.sha256(concat(this.sig,seqBytes,cipher));
-    try{const resp=await this.post('request',concat(signature,cipher),this.cookie,`?seq=${this.seq}`);if(resp.bytes.length<33)throw new Error('H110の暗号化応答が不完全です。');const plain=await this.crypto.aesDecrypt(this.key,iv,resp.bytes.slice(32)),text=Data.fromBytes(plain).toRawString();if(!text)throw new Error('H110応答を復号できませんでした。');const obj=JSON.parse(text);if(obj&&obj.error_code&&obj.error_code!==0)throw new Error(`Tapo error_code ${obj.error_code}`);return obj;}catch(e){if(retry&&(e.status===403||/session|security|403/i.test(String(e.message)))){this.key=null;this.cookie='';await this.handshake();return this.query(payload,false);}throw e;}
+    if(!this.key)await this.handshake();this.phase('encrypt');this.seq=(this.seq+1)|0;const seqBytes=int32be(this.seq),iv=concat(this.ivPrefix,seqBytes),clear=utf8(JSON.stringify(payload)),cipher=await this.crypto.aesEncrypt(this.key,iv,clear),signature=await this.crypto.sha256(concat(this.sig,seqBytes,cipher));
+    try{const resp=await this.post('request',concat(signature,cipher),this.cookie,`?seq=${this.seq}`);if(resp.bytes.length<33)throw new Error('H110の暗号化応答が不完全です。');this.phase('decrypt');const plain=await this.crypto.aesDecrypt(this.key,iv,resp.bytes.slice(32)),text=Data.fromBytes(plain).toRawString();if(!text)throw new Error('H110応答を復号できませんでした。');const obj=JSON.parse(text);if(obj&&obj.error_code&&obj.error_code!==0)throw new Error(`Tapo error_code ${obj.error_code}`);return obj;}catch(e){if(retry&&(e.status===403||/session|security|403/i.test(String(e.message)))){this.key=null;this.cookie='';await this.handshake();return this.query(payload,false);}throw e;}
   }
   fire(deviceId,keyName){return this.fireBurst(deviceId,keyName,1);}
   fireBurst(deviceId,keyName,count=1){
@@ -90,13 +93,20 @@ function findKey(remote,candidates){
 }
 async function client(){const c=getCredentials();const crypto=new WebCryptoBox();await crypto.init();return new KlapV2(c.host,c.user,c.pass,crypto);}
 // Optional device-specific local connection. Keep the existing H110 client unchanged.
-async function clientForHost(host){
+async function clientForHost(host,onPhase){
   const name=String(host||'').trim();
   if(!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(name)||name.split('.').some(x=>Number(x)>255))throw Error('IPアドレス不正');
-  const c=getCredentials();
+  const report=(phase)=>{if(typeof onPhase==='function'){try{onPhase(phase,null)}catch(_){}}};
+  report('credentials');
+  // A direct bulb needs account credentials, not the H110 IP or remote map.
+  const user=kc(K.user),pass=kc(K.pass);
+  if(!user||!pass)throw Error('Tapo認証情報未設定');
+  report('crypto');
   const crypto=new WebCryptoBox();
   await crypto.init();
-  return new KlapV2(name,c.user,c.pass,crypto);
+  const connection=new KlapV2(name,user,pass,crypto);
+  connection.onPhase=onPhase;
+  return connection;
 }
 
 async function fireFriendly(remotePredicate,keyCandidates){
