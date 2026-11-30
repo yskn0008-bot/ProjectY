@@ -65,10 +65,10 @@ test('direct-source parsers reject stale and malformed information and distingui
  assert.equal(util.feedSource({schema:1,generatedAt:d,sources:[]},'naha_rss',now+3*3600000).status,'stale');
  assert.throws(()=>util.cruiseResource({success:true,result:{resources:[{name:'2026',format:'CSV',url:'https://example.invalid/file.csv',created:d}]}},now));
 });
-test('dashboard keeps sales analysis on separate pages and explicit calendar off/target controls',()=>{
+test('dashboard scrolls analysis and retains other pages and explicit calendar off/target controls',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
  assert.match(html,/overflow:hidden/);
- assert.match(html,/data-act="pageNext"/);
+ assert.match(html,/data-act="pageNext"/);assert.match(html,/analysisViewport/);assert.match(html,/host\.innerHTML=pages\.join\(''\)/);
  assert.match(html,/data-save-day/);
  assert.match(html,/day\.off/);
  assert.match(html,/day\.missed/);
@@ -154,10 +154,10 @@ test('validated snapshot rejects impossible dates and malformed channels',()=>{
 });
 test('live pace updates without changing stored records or calling the network',()=>{
  const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
- const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiLivePace'),html.indexOf('function updateTaxiLivePace'))+';taxiLivePace');
+ const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiLivePace'),html.indexOf('function updateTaxiLivePace'))+';taxiLivePace',{plan:{days:{}},payload:{today:'2026-11-30'}});
  const now=Date.parse('2026-11-30T20:00:00+09:00'),start=now-3600000,f={start,dutyV1:{departure:new Date(start).toISOString()}};
- assert.equal(fn(f,5000,40000,now).left,660);
- assert.equal(fn(f,5000,40000,now+60000).left,659);
+ assert.equal(fn(f,5000,40000,now).left,570);
+ assert.equal(fn(f,5000,40000,now+60000).left,569);
  assert.equal(fn(f,5000,40000,now).rate,5000);
  assert.equal(fn({...f,dutyV1:{...f.dutyV1,return:'yes',endStatus:'unconfirmed'}},5000,40000,now).rate,null);
 });
@@ -317,16 +317,16 @@ test('control widget handles Nov 30 18:00 to Dec 1 06:00 and predeparture refere
  const now=Date.parse('2026-11-30T18:25:00+09:00');
  const p=pace({mode:'営業前'},'2026-11-30',null,28000,now);
  assert.equal(p.pending,true);
- assert.equal(p.end,Date.parse('2026-12-01T06:00:00+09:00'));
- assert.equal(p.left,695*60000);
+ assert.equal(p.end,Date.parse('2026-12-01T05:30:00+09:00'));
+ assert.equal(p.left,665*60000);
  assert.equal(p.remaining,28000);
- assert.equal(p.rate,2418);
+ assert.equal(p.rate,2527);
  assert.equal(p.sales,null,'unrecorded sales remain unknown');
  assert.equal(p.plannedBreak,null,'rest must not be guessed');
  const duty={mode:'空車',dutyV1:{attendance:'2026-11-30T18:00:00+09:00',departure:'2026-11-30T19:00:00+09:00'}};
  const after=Date.parse('2026-11-30T20:00:00+09:00');
- assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1800);
- assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2000);
+ assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1895);
+ assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2118);
  assert.equal(pace({...duty,mode:'休憩中'},'2026-11-30',10000,28000,after).state,'休憩中','existing break-state label remains');
  assert.equal(pace({mode:'営業前'},'2026-11-29',null,28000,now).left,null,'no invented plan on other dates');
  assert.equal(pace({mode:'終了',dutyV1:{return:'2026-11-30T23:00:00+09:00'}},'2026-11-30',10000,28000,now).state,'営業終了');
@@ -338,5 +338,10 @@ test('control widget keeps native eight operations and separates month data in U
  assert.match(kit,/icons=\["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"\]/);
  assert.match(kit,/月間不足 .*日商とは別/);
  assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
- assert.match(kit,/休憩未設定・時給は控除前/);
+ assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,label\(act\)/);
 });
+
+test('custom shift return buffer preserves overnight and same-day schedules',()=>{const pace=vm.runInNewContext(src.slice(src.indexOf(' function controlPace('),src.indexOf(' function parseControlSales('))+';controlPace');const day='2026-12-02',now=Date.parse(day+'T19:00:00+09:00');const p=pace({},day,0,28000,now,{shiftStart:'19:00',shiftEnd:'07:00'});assert.equal(p.end,Date.parse('2026-12-03T06:30:00+09:00'));assert.equal(p.rate,2435);const q=pace({},day,0,28000,Date.parse(day+'T08:00:00+09:00'),{shiftStart:'08:00',shiftEnd:'17:00'});assert.equal(q.left,510*60000);assert.equal(pace({},day,0,28000,now,{off:true,shiftStart:'19:00',shiftEnd:'07:00'}).pending,false)});
+
+test('analysis diagnosis preserves uncertainty and missing data',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);const fn=vm.runInNewContext(html.slice(html.indexOf('function taxiAnalysisDiagnosis('),html.indexOf('function render(){'))+';taxiAnalysisDiagnosis',{yen:v=>'¥'+v,pct:v=>(v*100).toFixed(1)+'%'});assert.match(fn({days:[]})[0],/未取得/);const result=fn({days:[{}],hourly:2489,dutyMinutes:2124,kmRate:.512,timeRate:.408,gaps:57,gap30:10,channels:{GO:{amount:67700}},total:119750}).join(' ');assert.match(result,/17\.5%/);assert.match(result,/56\.5%/);assert.match(result,/純空車時間ではありません/);assert.match(result,/優劣を断定しません/)});
+test('report offers sales and photo without replacing confirmed report',()=>{const n=src.slice(src.indexOf('async function updateWidgetSales('),src.indexOf('async function runNativeWidgetAction('));assert.match(n,/setNumberPadKeyboard/);assert.match(n,/写真を撮る/);assert.match(n,/写真を選ぶ/);assert.match(n,/ShareSheet\.present/);assert.match(n,/commitTaxi\(\{\.\.\.field,localSales:value/)});
