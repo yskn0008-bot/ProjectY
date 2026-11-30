@@ -30,14 +30,15 @@ function fixture(){
  }
  blocks.push({type:'divider'});return blocks;
 }
-async function render(file,family,{key=true,blocks=fixture(),http=200}={}){
+async function render(file,family,{key=true,blocks=fixture(),http=200,renamed=false}={}){
  const source=await readFile(new URL(file,BASE),'utf8');
  let widget,complete=0,req=0;
  const Script={setWidget:w=>{widget=w},complete:()=>{complete++}};
  class Request{constructor(url){this.url=url;this.response={statusCode:http}}async loadJSON(){req++;return {results:blocks,has_more:false}}}
  const Keychain={contains:()=>key,get:()=>key?'test-token':'',set:()=>{throw Error('write forbidden')}};
- const fn=new A('config','Script','ListWidget','LinearGradient','Color','Font','Size','Keychain','Request',source);
- await fn({widgetFamily:family,runsInWidget:true},Script,Widget,Gradient,Color,Font,Size,Keychain,Request);
+ const fm=renamed?{local:()=>({documentsDirectory:()=>'/scripts',joinPath:(d,n)=>d+'/'+n,fileExists:p=>p.endsWith('/ホームコントロール.js')}),iCloud:()=>({documentsDirectory:()=>'/cloud',joinPath:(d,n)=>d+'/'+n,fileExists:()=>false})}:undefined;
+ const fn=new A('config','Script','ListWidget','LinearGradient','Color','Font','Size','Keychain','Request','FileManager',source);
+ await fn({widgetFamily:family,runsInWidget:true},Script,Widget,Gradient,Color,Font,Size,Keychain,Request,fm);
  const walk=x=>[x,...(x.children||[]).flatMap(walk)];
  return {nodes:walk(widget),widget,complete,req};
 }
@@ -57,6 +58,11 @@ for(const size of ['small','medium','large']){
   for(const link of links)assert.match(link,/^scriptable:\/\/\/run\/YOS%20Remote%20Hub%20Quick%20TEST\?widgetPage=(home|tv|ac|light|floor)(?:&widgetAction=[A-Za-z]+)?$/);
  });
 }
+test('HOME recognizes the adopted script name without renaming the source',async()=>{
+ const r=await render('YOS Home Control Widget.js','medium',{renamed:true});
+ assert.match(r.widget.url,/scriptable:\/\/\/run\/%E3%83%9B%E3%83%BC%E3%83%A0%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AD%E3%83%BC%E3%83%AB/);
+ assert.equal(r.nodes.filter(x=>x.url).length,7);
+});
 test('JOURNAL unconnected token is explicit fallback, no network',async()=>{
  const r=await render('YOS JOURNAL Widget.js','large',{key:false});
  assert.equal(r.req,0);
