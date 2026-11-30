@@ -327,6 +327,7 @@ test('control widget handles Nov 30 18:00 to Dec 1 06:00 and predeparture refere
  const after=Date.parse('2026-11-30T20:00:00+09:00');
  assert.equal(pace(duty,'2026-11-30',10000,28000,after).rate,1800);
  assert.equal(pace({...duty,breakMinutes:60},'2026-11-30',10000,28000,after).rate,2000);
+ assert.equal(pace({...duty,mode:'休憩中'},'2026-11-30',10000,28000,after).state,'休憩中','existing break-state label remains');
  assert.equal(pace({mode:'営業前'},'2026-11-29',null,28000,now).left,null,'no invented plan on other dates');
  assert.equal(pace({mode:'終了',dutyV1:{return:'2026-11-30T23:00:00+09:00'}},'2026-11-30',10000,28000,now).state,'営業終了');
 });
