@@ -309,3 +309,56 @@ test('HOME native state read uses real Scriptable milliseconds and invalidates t
   assert.equal(invalidations,1);
  }
 });
+
+test('floor uses existing alternate module, retries only stale reads and verifies one explicit power write',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
+ let clients=0,reads=0,writes=0,actual=false,failRead=false,ignoreWrite=false,invalid=false;
+ const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
+ const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);assert.equal(repeat,false);return{invalidate(){}}}};
+ async function query(q,retry){
+  if(q.method==='get_device_info'){reads++;if(failRead){failRead=false;throw Error('stale')};return {result:{device_on:invalid?'false':actual}}}
+  assert.equal(q.method,'set_device_info');assert.equal(retry,false);writes++;if(!ignoreWrite)actual=q.params.device_on;return {};
+ }
+ const importModule=name=>{
+  if(name==='YOS Tapo H110 Core')return {};
+  assert.equal(name,'リモコン/内部/Tapo共通');
+  return {clientForHost:async host=>{assert.equal(host,'192.168.1.8');clients++;return {query}}};
+ };
+ const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed',part+';return {readFloor,controlFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false);
+ assert.equal((await api.readFloor()).on,false);assert.equal(clients,1);
+ failRead=true;assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);
+ await api.controlFloor('off');assert.equal(writes,0);
+ assert.equal((await api.controlFloor('on')).floor.on,true);assert.equal(writes,1);
+ ignoreWrite=true;await assert.rejects(api.controlFloor('off'),/自動再送なし/);assert.equal(writes,2);
+ invalid=true;await assert.rejects(api.controlFloor('off'),/状態を取得/);assert.equal(writes,2);assert.ok(reads>5);
+});
+test('floor timeout invalidates a late connection and never writes an appliance',async()=>{
+ const part=source.slice(source.indexOf('const FLOOR_HOST_KEY='),source.indexOf('const homeScenes='));
+ let expire,resolveClient,clients=0,writes=0,invalidations=0;
+ const Timer={schedule(ms,repeat,cb){assert.equal(ms,6000);expire=cb;return{invalidate(){invalidations++}}}};
+ const Keychain={contains:()=>true,get:()=>'192.168.1.8'};
+ const client={query:async q=>{if(q.method==='set_device_info')writes++;return {result:{device_on:false}}}};
+ const importModule=()=>({clientForHost:async()=>{clients++;return clients===1?new Promise(r=>resolveClient=r):client}});
+ const api=new Function('CONFIG','Keychain','Timer','importModule','homeClosed',part+';return {readFloor,controlFloor}')({floor:{key:'floor'}},Keychain,Timer,importModule,false);
+ const pending=api.controlFloor('on');expire();await assert.rejects(pending,/時間切れ/);resolveClient(client);await Promise.resolve();await Promise.resolve();
+ assert.equal(writes,0);assert.equal((await api.readFloor()).on,false);assert.equal(clients,2);assert.equal(invalidations,2);
+});
+
+test('HOME extra-large variants preserve the six original widget routes and expose only valid links',async()=>{
+ const prefix=source.slice(0,source.indexOf('const CONFIG = {'));
+ class Stack{constructor(){this.children=[]}addStack(){const s=new Stack();this.children.push(s);return s}addText(t){const a={text:t};this.children.push(a);return a}addSpacer(){}layoutVertically(){}centerAlignContent(){}setPadding(){}}
+ const Font={boldSystemFont:()=>1,mediumSystemFont:()=>1,systemFont:()=>1};
+ const links=w=>[...(w.url?[w.url]:[]),...(w.children||[]).flatMap(links)];
+ const render=new Function('ListWidget','Color','Font',prefix+';return renderHomeWidget')(Stack,function(){},Font);
+ for(const family of ['extraLargePortrait','extraLarge','large','medium','small'])for(const page of ['home','tv','devices','light','ac','floor','settings']){
+  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run?scriptName=YOS%20Remote%20Hub%20Quick%20TEST')));
+  if(family==='extraLargePortrait'&&page==='home')assert.equal(links(w).filter(u=>u.includes('widgetAction=scene-')).length,9);
+  if(family==='extraLargePortrait'&&page==='devices')assert.ok(links(w).filter(u=>u.endsWith('widgetPage=devices')).length>=3);
+  if(family==='small')assert.equal(links(w).filter(u=>u.includes('widgetAction=')).length,0);
+ }
+ assert.match(render(' TV ','extraLargePortrait').url,/widgetPage=tv$/);
+ const guard=new Function(prefix+';return homeXLPanelRequestAllowed')();
+ const q=(device,action,label='',n='1')=>({device,action,label,slot:'',n});
+ for(const v of [q('homeRead','floor'),q('light','bright'),q('floor','brightness','73'),q('floor','temp','2700'),q('floor','color','240')])assert.equal(guard(v),true);
+ for(const v of [q('home','run'),q('floor','configure'),q('floor','brightness','101'),q('floor','brightness','0'),q('floor','brightness','1.5'),q('light','on','','0')])assert.equal(guard(v),false);
+});

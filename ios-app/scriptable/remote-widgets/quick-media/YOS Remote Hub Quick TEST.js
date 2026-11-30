@@ -25,8 +25,110 @@ function widgetPageValid(page){return typeof page==='string'&&Object.prototype.h
 function widgetURL(page,action){
  return 'scriptable:///run?scriptName='+encodeURIComponent('YOS Remote Hub Quick TEST')+'&widgetPage='+encodeURIComponent(page)+(action?'&widgetAction='+encodeURIComponent(action):'');
 }
+function homeXLSize(family,page){
+ return ['extraLarge','extraLargePortrait'].includes(family)&&['home','tv','devices'].includes(page)||family==='large'&&page==='devices';
+}
+
+function renderHomeXL(page,family){
+ const w=new ListWidget(),portrait=family==='extraLargePortrait',compact=family==='large';
+ w.backgroundColor=new Color('#111827');w.setPadding(14,14,14,14);
+ const base='scriptable:///run?scriptName='+encodeURIComponent('YOS Remote Hub Quick TEST');
+ const link=(p,a)=>base+'&widgetPage='+encodeURIComponent(p)+(a?'&widgetAction='+encodeURIComponent(a):'');
+ const tint='#D9E4FF',sub='#A9B7D0';
+ if(typeof LinearGradient!=='undefined'){const g=new LinearGradient();g.colors=[new Color('#142038'),new Color('#111622'),new Color('#26345C')];g.locations=[0,.56,1];w.backgroundGradient=g}
+ function txt(stack,str,size=12,color=tint,bold=false){const t=stack.addText(str);t.font=bold?Font.boldSystemFont(size):Font.mediumSystemFont(size);t.textColor=new Color(color);t.lineLimit=1;t.minimumScaleFactor=.65;return t}
+ function card(parent){const c=parent.addStack();c.layoutVertically();c.backgroundColor=new Color('#2A3650');c.cornerRadius=14;c.setPadding(compact?7:10,10,compact?7:10,10);return c}
+ function row(parent){const z=parent.addStack();z.centerAlignContent();z.spacing=5;return z}
+ function cell(parent,label,symbol,p,a,color=tint){
+  const c=parent.addStack();c.layoutVertically();c.centerAlignContent();c.backgroundColor=new Color('#394760');c.cornerRadius=11;c.setPadding(compact?4:8,5,compact?4:8,5);c.url=link(p,a);
+  const top=c.addStack();top.addSpacer();
+  if(typeof SFSymbol!=='undefined'&&typeof Size!=='undefined'){try{const im=top.addImage(SFSymbol.named(symbol).image);im.tintColor=new Color(color);im.imageSize=new Size(compact?17:22,compact?17:22)}catch(_){txt(top,'•',17,color,true)}}else txt(top,'•',17,color,true);
+  top.addSpacer();c.addSpacer(3);const title=c.addStack();title.addSpacer();txt(title,label,compact?10:11);title.addSpacer();return c
+ }
+ function buttons(parent,items){const z=row(parent);for(const it of items)cell(z,...it);return z}
+ function heading(parent,title,description,p,color=tint){const h=row(parent);h.url=link(p);txt(h,title,compact?15:18,color,true);h.addSpacer();txt(h,'›',15,color,true);parent.addSpacer(3);txt(parent,description,10,sub)}
+ function bar(parent,p,color){const z=parent.addStack();z.layoutVertically();z.url=link(p);const a=row(z);txt(a,'明るさ',11,color,true);a.addSpacer();txt(a,'タップで調整 ›',10,sub);z.addSpacer(4);const line=row(z);for(let i=0;i<5;i++){const seg=line.addStack();seg.backgroundColor=new Color('#4E5C78');seg.cornerRadius=3;seg.addSpacer(6);const spacer=seg.addStack();spacer.addSpacer();spacer.addText(' ');spacer.addSpacer()}z.addSpacer(2);txt(z,p==='devices'?'横スライド操作画面を開く':'調整画面を開く',9,sub)}
+ w.url=link(page);
+ const h=row(w);txt(h,page==='tv'?'BRAVIA':'YOS HOME',portrait?25:20,'#F4F6FF',true);h.addSpacer();txt(h,page==='home'?'生活モード':page==='tv'?'テレビ':'家電コントロール',10,sub);w.addSpacer(8);
+ if(page==='home'){
+  const scenes=[['外出','door.left.hand.open','departure'],['帰宅','house','arrival'],['就寝','moon','sleep'],['起床','sunrise','wake'],['夜','moon.stars','night'],['映画','film','movie'],['リラックス','cup.and.saucer','relax'],['掃除','sparkles','clean'],['集中','scope','focus']];
+  for(let i=0;i<scenes.length;i+=3){buttons(w,scenes.slice(i,i+3).map(([label,icon,action])=>[label,icon,'home','scene-'+action]));w.addSpacer(portrait?undefined:5)}
+  buttons(w,[['テレビ','tv','tv'],['3家電','lightbulb','devices'],['設定','gearshape','settings']]);
+ }else if(page==='tv'){
+  const groups=[[['戻る','arrow.uturn.backward','tv','back'],['ホーム','house','tv','home'],['クイック','bolt','tv','quick'],['入力','rectangle.portrait.and.arrow.right','tv','input']],[['上','chevron.up','tv','up'],['決定','circle','tv','confirm'],['下','chevron.down','tv','down']],[['左','chevron.left','tv','left'],['操作面','hand.tap','tv'],['右','chevron.right','tv','right']],[['巻戻し','backward.fill','tv','rewind'],['再生','play.fill','tv','play'],['早送り','forward.fill','tv','fastForward']],[['音量−','speaker.minus','tv','volumeDown'],['ミュート','speaker.slash','tv','mute'],['音量＋','speaker.plus','tv','volumeUp'],['停止','stop.fill','tv','stop']]];
+  for(const g of groups){buttons(w,g);w.addSpacer(portrait?undefined:4)}
+  bar(w,'tv','#ABC0FF');buttons(w,[['電源・画質','power','tv'],['設定','gearshape','settings']]);
+ }else{
+  const ac=card(w);heading(ac,'エアコン','ハブ状態未確認','ac','#A4E2F5');buttons(ac,[['冷房','snowflake','ac','cool','#A4E2F5'],['除湿','drop','ac','dry','#A5E4D0'],['暖房','sun.max','ac','heat','#FFD18D'],['停止','stop','ac','stop']]);w.addSpacer(portrait?undefined:5);
+  const li=card(w);heading(li,'天井照明','赤外線・実状態未確認','light','#FFD18D');buttons(li,[['点灯','lightbulb','light','on'],['消灯','power','light','off'],['常夜灯','moon','light','night'],['全灯','sun.max','light','all']]);li.addSpacer(6);bar(li,'devices','#FFD18D');w.addSpacer(portrait?undefined:5);
+  const fl=card(w);heading(fl,'フロアランプ','操作時に状態を取得','floor','#D9B6FF');buttons(fl,[['点灯','lamp.floor','floor','on'],['消灯','power','floor','off'],['暖色','circle','floor','warm','#FFD18D'],['青','circle','floor','blue','#83BFFF'],['紫','circle','floor','purple','#D9B6FF']]);fl.addSpacer(6);bar(fl,'devices','#D9B6FF');
+ }
+ return w;
+}
+
+function homeXLPanelJS(){
+ const $=id=>document.getElementById(id);
+ let pending=null,locked=false,seq=0,timer=null;
+ function busy(on){for(const el of document.querySelectorAll('button,input'))el.disabled=on}
+ function request(device,action,label=''){
+  if(locked||pending)return;
+  pending={device,action};busy(true);$('message').textContent='処理中…';
+  timer=setTimeout(()=>{locked=true;busy(true);$('message').textContent='応答未確認。自動再送しません。画面を閉じて確認してください。'},25000);
+  window.location.href='/__action?device='+encodeURIComponent(device)+'&action='+encodeURIComponent(action)+'&label='+encodeURIComponent(label)+'&slot=&n='+ ++seq;
+ }
+ window.nativeResult=function(result){
+  if(!pending||locked)return;
+  clearTimeout(timer);const p=pending;pending=null;busy(false);
+  if(!result||result.ok===false){$('message').textContent='未確認：'+String(result?.message||'通信失敗');if(p.device==='floor'||p.action==='floor')$('floorState').textContent='応答未確認';return}
+  if(result.floor){const state=result.floor;$('floorState').textContent=state.ready&&typeof state.on==='boolean'?(state.on?'点灯中':'消灯中'):'状態未確認';if(state.ready&&state.brightnessKnown===true&&Number.isInteger(state.brightness)&&state.brightness>=1&&state.brightness<=100){$('floorSlider').value=String(state.brightness);$('floorValue').textContent='実測 '+state.brightness+'%'}else{$('floorValue').textContent='明るさ未確認'}}
+  if(p.device==='ac')$('acState').textContent='指示送信・ハブ記録と実動作は別';
+  if(p.device==='light')$('lightState').textContent='指示送信・実状態未確認';
+  $('message').textContent='結果を受信しました';
+ };
+ for(const el of document.querySelectorAll('[data-device]'))el.addEventListener('click',()=>request(el.dataset.device,el.dataset.action,el.dataset.value||''));
+ const light=$('lightSlider'),floor=$('floorSlider');
+ const cancelled=new WeakSet();
+ for(const el of [light,floor]){
+  el.addEventListener('pointerdown',()=>cancelled.delete(el));
+  el.addEventListener('keydown',()=>cancelled.delete(el));
+  el.addEventListener('pointercancel',()=>{cancelled.add(el);if(el===light){el.value='0';$('lightValue').textContent='相対調整'}else{$('floorValue').textContent='取消・未送信'}});
+ }
+ light.addEventListener('input',()=>{$('lightValue').textContent=Number(light.value)<0?'暗く':Number(light.value)>0?'明るく':'調整'});
+ light.addEventListener('change',()=>{if(cancelled.has(light))return;const n=Number(light.value);light.value='0';$('lightValue').textContent='相対調整';if(n!==0)request('light',n<0?'dark':'bright')});
+ floor.addEventListener('input',()=>{$('floorValue').textContent='指定 '+floor.value+'%'});
+ floor.addEventListener('change',()=>{if(cancelled.has(floor))return;const n=Number(floor.value);if(Number.isInteger(n)&&n>=1&&n<=100)request('floor','brightness',String(n))});
+ $('refresh').addEventListener('click',()=>request('homeRead','floor'));
+ request('homeRead','floor');
+}
+
+function homeXLDeviceHTML(){
+ return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+ *{box-sizing:border-box}body{margin:0;color:#eef2ff;background:linear-gradient(150deg,#111724,#172238 70%,#26355b);font:15px -apple-system,BlinkMacSystemFont,sans-serif;padding:16px 14px 24px;min-height:100vh}h1{font-size:27px;margin:0 0 4px}header{margin-bottom:12px}header p{margin:0;color:#adbedb}section{background:linear-gradient(145deg,#303d56,#222d43);border:1px solid #667aa25a;border-radius:20px;padding:13px;margin-bottom:12px;box-shadow:inset 0 1px 4px #a4b9e122}h2{font-size:18px;margin:0}small{color:#c0cbdf}button{min-height:44px;border:1px solid #7e91b244;border-radius:12px;background:#3a4864;color:#eef2ff;font:inherit;padding:8px 5px}button:disabled,input:disabled{opacity:.55}button:active{background:#556c9d}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.bar{margin-top:12px}.bar label{display:flex;justify-content:space-between;font-size:13px}input[type=range]{width:100%;height:44px;margin:0;accent-color:#d8b7ff;touch-action:pan-x}#lightSlider{accent-color:#ffd18d}.ac h2{color:#a4e2f5}.light h2{color:#ffd18d}.floor h2{color:#d9b6ff}#message{min-height:24px;font-size:12px;color:#c6d4ef}#refresh{padding:6px 12px}
+ </style></head><body><header><h1>YOS HOME</h1><p>家電コントロール</p></header>
+ <section class="ac"><div class="head"><h2>エアコン</h2><small id="acState">状態未確認（ハブ）</small></div><div class="grid"><button data-device="ac" data-action="cool">冷房</button><button data-device="ac" data-action="dry">除湿</button><button data-device="ac" data-action="heat">暖房</button><button data-device="ac" data-action="stop">停止</button></div><div class="grid three"><button data-device="ac" data-action="tempDown">温度−</button><button data-device="ac" data-action="tempUp">温度＋</button><button data-device="ac" data-action="fan">風量</button></div></section>
+ <section class="light"><div class="head"><h2>天井照明</h2><small id="lightState">実状態未確認</small></div><div class="grid"><button data-device="light" data-action="on">点灯</button><button data-device="light" data-action="off">消灯</button><button data-device="light" data-action="night">常夜灯</button><button data-device="light" data-action="all">全灯</button></div><div class="bar"><label for="lightSlider">明るさ <span id="lightValue">相対調整</span></label><input type="range" id="lightSlider" min="-1" max="1" step="1" value="0" aria-label="暗く・明るく"><small>左で暗く、右で明るく。1操作1段階。</small></div></section>
+ <section class="floor"><div class="head"><h2>フロアランプ</h2><small id="floorState">状態取得前</small></div><div class="grid"><button data-device="floor" data-action="on">点灯</button><button data-device="floor" data-action="off">消灯</button><button data-device="floor" data-action="temp" data-value="2700">暖色</button><button data-device="floor" data-action="color" data-value="240">青</button></div><div class="grid three"><button data-device="floor" data-action="color" data-value="275">紫</button><button data-device="floor" data-action="temp" data-value="3500">自然色</button><button data-device="floor" data-action="temp" data-value="6500">昼光色</button></div><div class="bar"><label for="floorSlider">明るさ <span id="floorValue">指定値未設定</span></label><input type="range" id="floorSlider" min="1" max="100" step="1" value="50" aria-label="ランプの設定明るさ"><small>スライドして離すと指定値を送信（点灯）。</small></div></section>
+ <button id="refresh">↻ ランプ状態更新</button><p id="message" role="status"></p><script>(${homeXLPanelJS.toString()})();</script></body></html>
+`;
+}
+
+async function homeXLCommand(page,action,deps){
+ const {sonyAction,controlFloor,homeNative}=deps;
+ const tv=['quick','input','up','down','left','right','confirm','rewind','play','fastForward','mute','stop'];
+ if(page==='tv'&&tv.includes(action)){await sonyAction(action);return 'テレビへ指示送信。実動作は未確認です'}
+ if(page==='floor'&&['warm','blue','purple'].includes(action)){const p={warm:['temp','2700'],blue:['color','240'],purple:['color','275']}[action];await controlFloor(...p);return 'ランプへ設定指示を送信・状態再取得（指定色は未確認）'}
+ if(page==='home'&&/^scene-(departure|arrival|sleep|wake|night|movie|relax|clean|focus)$/.test(action)){
+  const mode=action.slice(6);
+  const r=await homeNative(mode==='sleep'?{action:'sleep',slot:'おやすみマン'}:{action:'run',slot:mode});
+  if(!r.ok)throw Error(r.message||'結果未確認');return r.message||'実行結果を確認してください'
+ }
+ return null;
+}
+
 function renderHomeWidget(raw,family){
  const input=typeof raw==='string'?raw.trim().toLowerCase():'';
+ if(homeXLSize(family,input))return renderHomeXL(input,family);
+ if(input==="devices")return renderHomeWidget("home",family);
  const page=widgetPageValid(input)?input:'home', [title,description,entries]=widgetPages[page];
  const w=new ListWidget();w.backgroundColor=new Color('#101522');w.setPadding(12,14,10,14);w.url=widgetURL(page);
  const head=w.addStack();head.centerAlignContent();head.url=widgetURL(page);
@@ -46,7 +148,20 @@ function renderHomeWidget(raw,family){
  }
  return w;
 }
+function homeXLPanelRequestAllowed(q){
+ if(!q||typeof q.label!=='string'||q.slot!==''||!Number.isSafeInteger(Number(q.n))||Number(q.n)<1)return false;
+ if(q.device==='homeRead')return q.action==='floor'&&q.label==='';
+ if(q.device==='ac')return ['cool','dry','heat','stop','tempDown','tempUp','fan'].includes(q.action)&&q.label==='';
+ if(q.device==='light')return ['on','off','night','all','bright','dark'].includes(q.action)&&q.label==='';
+ if(q.device!=='floor')return false;
+ if(['on','off'].includes(q.action))return q.label==='';
+ if(q.action==='brightness')return /^(?:[1-9]|[1-9][0-9]|100)$/.test(q.label);
+ if(q.action==='temp')return ['2700','3500','6500'].includes(q.label);
+ if(q.action==='color')return ['240','275'].includes(q.label);
+ return false;
+}
 function widgetLaunchHTML(source,page){
+ if(page==="devices")return homeXLDeviceHTML();
  if(!widgetPageValid(page)||page==='home')return source;
  const anchor='installGlassM3();';
  if(source.split(anchor).length!==2)throw Error('ページ起動位置を確認できません');
@@ -54,6 +169,7 @@ function widgetLaunchHTML(source,page){
  return source.replace(anchor,()=>anchor+js);
 }
 async function widgetCommand(page,action){
+ const xl=await homeXLCommand(page,action,{sonyAction:(...a)=>sonyAction(...a),controlFloor:(...a)=>controlFloor(...a),homeNative:(...a)=>homeNative(...a)});if(xl!==null)return xl;
  // Derive the command allowlist from the visible widget tiles, never from arbitrary URL data.
  if(!widgetPageValid(page)||!widgetPages[page][2].some(e=>e[1]===page&&e[2]===action&&typeof action==='string'&&action.length>0))throw Error('未対応のウィジェット操作');
  if(page==='tv'){await sonyAction(action);return 'テレビに指示送信。実動作は未確認です'}
@@ -1034,7 +1150,7 @@ function nativeResult(result){
   if(result&&Object.prototype.hasOwnProperty.call(result,"ac"))setACState(result.ac)
   if(result&&Object.prototype.hasOwnProperty.call(result,"floor"))setFloorState(result.floor)
 }
-function requestMode(){if(!discoveryPending)nativeAction("system","refreshMode","")}function requestAC(){if(!discoveryPending)nativeAction("system","refreshAC","")}
+function requestMode(){if(!discoveryPending&&!document.getElementById("homeFlickPad")?.dataset.m2Hold)nativeAction("system","refreshMode","")}function requestAC(){if(!discoveryPending)nativeAction("system","refreshAC","")}
 function sendMenu(e){e.preventDefault();e.stopPropagation();nativeAction("tv","menu","MENU")}
 function sendTVShortcut(e,action,label){e.preventDefault();e.stopPropagation();nativeAction("tv",action,label)}
 function sendOther(e,device,action,label){e.preventDefault();e.stopPropagation();nativeAction(device,action,label)}
@@ -1161,9 +1277,10 @@ const yosRemoteGesture = function(s){
  }
  return null;
 };
+let homeCancelFlick=()=>{};
 let homeCustomFlick=(role,m)=>nativeAction("homeFlick",role,"",m);
 function installHomeFlick(){
- const pad=document.getElementById("homeFlickPad"),surface=document.getElementById("homePageSwitch");let p=null;
+ const pad=document.getElementById("homeFlickPad"),surface=document.getElementById("homePageSwitch");let p=null;homeCancelFlick=()=>{p=null};
  const pages=["tv","light","ac","floor"];
  function sync(){const brand=document.getElementById("homeTVBrand"),head=document.getElementById("homeTVHead");surface.classList.toggle("glass-tv-page",activePanel==="tv");if(brand&&head&&brand.parentNode){if(activePanel==="tv"&&brand.parentNode!==surface)surface.append(brand);else if(activePanel!=="tv"&&brand.parentNode!==head)head.insertBefore(brand,head.firstChild)}surface.querySelector("output").textContent=homeDevices[activePanel]+" "+(pages.indexOf(activePanel)+1)+"/4";surface.querySelector("[data-prev]").disabled=activePanel==="tv";surface.querySelector("[data-next]").disabled=activePanel==="floor"}
  function change(panel){if(pages.includes(panel)&&!homeBusy&&homeView==="remote")setPanel(panel)}
@@ -1322,14 +1439,13 @@ function installGlassM2(){
  if(selectors.length>=3){for(const [el,label] of [[selectors[0],"操作の種類"],[selectors[1],"登録する操作"],[selectors[2],"アイコン"]]){const l=document.createElement("label");l.className="m2FieldLabel";l.textContent=label;el.id=el.id||("m2-edit-"+label);l.htmlFor=el.id;el.before(l)}}
  const hint=editor.querySelector("p");if(hint)hint.textContent="変更する枠をタップ → 操作・アイコンを選択 → 選択枠へ登録 → 変更を保存。長押しでも編集できます。";
  const text=pad.querySelector("span"),normal=text?text.textContent:"フリック・タップ操作";
- let p=null,clearing=false;
+ let p=null;
  const allowed=()=>homeView==="remote"&&activePanel==="tv"&&!homeBusy&&!homeLayoutEditing&&!document.hidden;
- const contextOK=q=>homeView==="remote"&&activePanel==="tv"&&!homeLayoutEditing&&!document.hidden&&mode===q.mode;
- function cancelOriginal(id){clearing=true;try{pad.dispatchEvent(new PointerEvent("pointercancel",{pointerId:id,bubbles:true}))}finally{clearing=false}}
- function end(e){if(clearing||!p||(e&&e.pointerId!==undefined&&e.pointerId!==p.id))return;const q=p;p=null;clearTimeout(q.timer);clearInterval(q.watch);if(q.started){nativeAction("tvHoldStop","","");if(text)text.textContent=normal;delete pad.dataset.m2Hold}}
- function arm(q){if(!p||p!==q||!q.dir||!allowed()||!contextOK(q))return;cancelOriginal(q.id);q.started=true;pad.dataset.m2Hold=q.dir;if(text)text.textContent=q.dir==="rewind"?"巻き戻し中":"早送り中";nativeAction("tvHoldStart",q.dir,q.dir==="rewind"?"巻き戻し":"早送り");q.watch=setInterval(()=>{if(!contextOK(q))end()},100)}
- pad.addEventListener("pointerdown",e=>{if(clearing)return;if(p){end();return}if(!e.isPrimary||!allowed())return;const r=pad.getBoundingClientRect(),fraction=(e.clientX-r.left)/r.width;const dir=fraction<.38?"rewind":fraction>.62?"fastForward":null;const q={id:e.pointerId,x:e.clientX,y:e.clientY,dir,mode,timer:null,watch:null,started:false};p=q;if(dir)q.timer=setTimeout(()=>arm(q),400)},true);
- pad.addEventListener("pointermove",e=>{if(clearing||!p||e.pointerId!==p.id)return;const q=p;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12&&!q.started){clearTimeout(q.timer);q.dir=null}if(q.started&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>40)end(e)},true);
+ const contextOK=()=>homeView==="remote"&&activePanel==="tv"&&!homeLayoutEditing&&!document.hidden;
+ function end(e){if(!p||(e&&e.pointerId!==undefined&&e.pointerId!==p.id))return;const q=p;p=null;clearTimeout(q.timer);clearInterval(q.watch);if(q.started){nativeAction("tvHoldStop","","");if(text)text.textContent=normal;delete pad.dataset.m2Hold}}
+ function arm(q){if(!p||p!==q||!q.dir||!allowed()||!contextOK(q))return;homeCancelFlick();q.started=true;pad.dataset.m2Hold=q.dir;if(text)text.textContent=q.dir==="rewind"?"巻き戻し中":"早送り中";nativeAction("tvHoldStart",q.dir,q.dir==="rewind"?"巻き戻し":"早送り");q.watch=setInterval(()=>{if(!contextOK()||homeBusy){end();return}nativeAction("tvHoldHeartbeat",q.dir,"")},170)}
+ pad.addEventListener("pointerdown",e=>{if(p){end();return}if(!e.isPrimary||!allowed())return;const r=pad.getBoundingClientRect(),fraction=(e.clientX-r.left)/r.width;const dir=fraction<.38?"rewind":fraction>.62?"fastForward":null;const q={id:e.pointerId,x:e.clientX,y:e.clientY,dir,mode,timer:null,watch:null,started:false};p=q;if(dir)q.timer=setTimeout(()=>arm(q),400)},true);
+ pad.addEventListener("pointermove",e=>{if(!p||e.pointerId!==p.id)return;const q=p;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12&&!q.started){clearTimeout(q.timer);q.dir=null}if(q.started&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>40)end(e)},true);
  for(const name of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(name,end,true);
  document.addEventListener("pointerdown",e=>{if(p&&e.pointerId!==p.id)end()},true);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)end()});
@@ -1769,7 +1885,7 @@ function startLightHold(action){
 }
 
 const FLOOR_HOST_KEY=CONFIG.floor.key
-let floorClient=null,floorConnectedHost=""
+let floorClient=null,floorConnectedHost="",floorEpoch=0
 function floorHost(){return Keychain.contains(FLOOR_HOST_KEY)?Keychain.get(FLOOR_HOST_KEY).trim():""}
 function validateFloorHost(host){
   if(!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host))throw new Error("電球のIPv4アドレスを入力してください")
@@ -1778,22 +1894,31 @@ function validateFloorHost(host){
   return host
 }
 async function floorTransport(){
-  const host=validateFloorHost(floorHost())
+  const host=validateFloorHost(floorHost()),epoch=floorEpoch
   if(floorClient&&floorConnectedHost===host)return floorClient
-  const tapo=importModule("YOS Tapo H110 Core")
-  const client=await tapo.clientForHost(host)
+  let tapo=null;
+  for(const name of ["YOS Tapo H110 Core","リモコン/内部/Tapo共通"]){try{const m=importModule(name);if(typeof m?.clientForHost==="function"){tapo=m;break}}catch(_){}}
+  if(!tapo)throw Error("ランプ接続モジュール未確認");
+  const client=await tapo.clientForHost(host);
+  if(!client||typeof client.query!=="function")throw Error("ランプ接続未確認");
+  if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");
   floorClient=client;floorConnectedHost=host
   return client
 }
 function floorData(raw){
   const r=raw&&raw.result||raw
-  if(!r||typeof r!=="object"||!Object.prototype.hasOwnProperty.call(r,"device_on"))throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
-  return {ready:true,on:!!r.device_on,brightness:Number(r.brightness)||1,hue:Number(r.hue)||0,colorTemp:Number(r.color_temp)||0,model:String(r.model||"")}
+  if(!r||typeof r!=="object"||typeof r.device_on!=="boolean")throw new Error("電球の状態を取得できません。接続方式やIPを確認してください")
+  return {ready:true,on:!!r.device_on,brightness:Number(r.brightness)||1,brightnessKnown:typeof r.brightness==='number'&&Number.isInteger(r.brightness)&&r.brightness>=1&&r.brightness<=100,hue:Number(r.hue)||0,colorTemp:Number(r.color_temp)||0,model:String(r.model||"")}
+}
+async function floorDeadline(p,label){let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=Timer.schedule(6000,false,()=>{floorEpoch++;floorClient=null;floorConnectedHost="";reject(Error(label))})})])}finally{if(timer)timer.invalidate()}}
+async function floorReadConnection(){
+ const host=validateFloorHost(floorHost()),epoch=floorEpoch;const reused=!!floorClient&&floorConnectedHost===host;
+ const read=async()=>{const client=await floorTransport();const data=floorData(await client.query({method:"get_device_info",params:null}));if(epoch!==floorEpoch||floorHost()!==host)throw Error("ランプ接続が変化しました");return {client,data}};
+ try{return await read()}catch(e){if(epoch!==floorEpoch||floorHost()!==host)throw e;floorClient=null;floorConnectedHost="";if(!reused)throw e;return await read()}
 }
 async function readFloor(){
-  if(!floorHost())return{ready:false}
-  const client=await floorTransport()
-  return floorData(await client.query({method:"get_device_info",params:null}))
+ if(!floorHost())return{ready:false};
+ return (await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ")).data
 }
 async function configureFloor(){
   const alert=new Alert();alert.title="フロアランプ接続";alert.message="Tapoアプリのフロアランプ → 設定 → デバイス情報で確認できる自宅LANのIPアドレスを入力。既存のTapo認証情報を使います。";alert.addTextField("例: 192.168.1.20",floorHost());alert.addAction("接続テストして保存");alert.addCancelAction("キャンセル")
@@ -1809,7 +1934,9 @@ async function configureFloor(){
 async function controlFloor(action,value){
   if(action==="configure")return configureFloor()
   if(action==="refresh")return{ok:true,floor:await readFloor()}
-  const client=await floorTransport()
+  const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ");
+  if((action==="on"&&data.on)||(action==="off"&&!data.on))return {ok:true,floor:data};
+  if(homeClosed)throw Error("画面終了");
   const numeric=Number(value)
   let params
   if(action==="on")params={device_on:true}
@@ -1818,8 +1945,10 @@ async function controlFloor(action,value){
   else if(action==="temp")params={device_on:true,color_temp:Math.max(2500,Math.min(6500,Math.round(numeric)||2700))}
   else if(action==="color")params={device_on:true,hue:Math.max(0,Math.min(359,Math.round(numeric)||0)),saturation:100,color_temp:0}
   else throw new Error("未対応のランプ操作："+action)
-  await client.query({method:"set_device_info",params})
-  return{ok:true,floor:await readFloor()}
+  await floorDeadline(client.query({method:"set_device_info",params},false),"ランプ送信結果未確認・自動再送なし");
+  const after=await readFloor();
+  if((action==="on"||action==="off")&&after.on!==(action==="on"))throw Error("ランプ状態未確認・自動再送なし");
+  return{ok:true,floor:after}
 }
 
 const homeScenes=(()=>{const PREF_KEY='yos.home-scenes.presets.v1';
@@ -2070,8 +2199,8 @@ function m3Walk(v,a=[]){if(Array.isArray(v))for(const x of v)m3Walk(x,a);else if
 async function m3Read(id){
  if(id==="light")return {state:"unknown",source:"赤外線・実状態未計測"};
  if(id==="tv"){const v=(await m3TV("getPowerStatus"))[0]?.status;if(v!=="active"&&v!=="standby"&&v!=="off")throw Error("テレビ状態不明");return {state:v==="active"?"on":"off",source:"実測"}}
+ if(id==="floor"){const {client,data}=await floorDeadline(floorReadConnection(),"ランプ状態取得の時間切れ");return {state:data.on?"on":"off",source:"実測",client}}
  const m=m3Module();
- if(id==="floor"){const client=await m.clientForHost(m3Host(m3KC("yos.tapo.floor.local-host")));const raw=await client.query({method:"get_device_info",params:null});const data=raw.result||raw;if(typeof data.device_on!=="boolean")throw Error("ランプ状態不明");return {state:data.device_on?"on":"off",source:"実測",client}}
  if(id!=="ac")throw Error("対象外");
  const map=m.getMap();if(!Array.isArray(map))throw Error("機器設定未確認");const matches=map.filter(r=>String(r.model||"").toUpperCase()==="AC"||/エアコン|air.?con/i.test(String(r.nickname||"")));if(matches.length!==1||!matches[0].device_id)throw Error("エアコンを一意に特定できません");
  const device=matches[0].device_id,client=await m.client();const raw=await client.query({method:"control_child",params:{device_id:device,requestData:{method:"get_device_info",params:null}}});const candidates=m3Walk(raw).filter(x=>typeof x.ac_status==="string");if(candidates.length!==1)throw Error("ハブ状態不明");
@@ -2102,7 +2231,7 @@ async function m3Change(id,want,seen){
  if(homeClosed)throw Error("画面終了");
  const on=target==="on";
  if(id==="tv")await m3TV("setPowerStatus",[{status:on}]);
- else if(id==="floor")await before.client.query({method:"set_device_info",params:{device_on:on}});
+ else if(id==="floor"){await floorDeadline(before.client.query({method:"set_device_info",params:{device_on:on}},false),"ランプ送信結果未確認・自動再送なし");const after=await readFloor();if(!after.ready||after.on!==on)throw Error("ランプ状態未確認・自動再送なし")}
  else if(id==="ac"){const v=before.values;if(![v.M,v.T,v.S,v.D].every(Number.isInteger)||v.T<18||v.T>30||v.M<0||v.M>10||v.S<0||v.S>4||v.D<0||v.D>6)throw Error("エアコンの設定を保持できないため停止");await before.client.controlAc(before.device,{power:on,on,mode:v.M,temp:v.T,wind_speed:v.S,wind_direct:v.D})}
  else throw Error("対象外");
  return "指示送信・再取得";
@@ -2203,5 +2332,6 @@ if(widgetAction){
  let message;try{message=await widgetCommand(widgetPage,widgetAction)}catch(error){message=String(error?.message||error)}
  const alert=new Alert();alert.title='YOS HOME';alert.message=message;alert.addAction('閉じる');await alert.presentAlert();Script.complete();return;
 }
-web=new WebView();web.shouldAllowRequest=request=>{const url=String(request.url||"");if(!url.startsWith("https://yos-remote.local/__action?"))return true;let query;try{query=parseQuery(url)}catch(_){return false}if(homeClosed)return false;if(query.device==="homeStopHolds"){stopTVHold();stopLightHold();return false}if(homeQueued){if(query.device==="tvHoldStop")stopTVHold();if(query.device==="lightHoldStop")stopLightHold();return false}if(query.device==="home"){const n=Number(query.n);if(!Number.isSafeInteger(n)||n<=homeSeen)return false;homeSeen=n;homeQueued=true;stopTVHold();stopLightHold()}if(query.device==="tvHoldStart"){startTVHold(query.action);return false}if(query.device==="tvHoldHeartbeat"){renewTVHold(query.action);return false}if(query.device==="tvHoldStop"){stopTVHold();return false}if(query.device==="lightHoldStart"){startLightHold(query.action);return false}if(query.device==="lightHoldHeartbeat"){renewLightHold(query.action);return false}if(query.device==="lightHoldStop"){stopLightHold();return false}queue.push({device:query.device,action:query.action,label:query.label,slot:query.slot});processQueue();return false}
+let homeXLSeen=0;
+web=new WebView();web.shouldAllowRequest=request=>{const url=String(request.url||"");if(!url.startsWith("https://yos-remote.local/__action?"))return true;let query;try{query=parseQuery(url)}catch(_){return false}if(homeClosed)return false;if(widgetPage==="devices"){if(!homeXLPanelRequestAllowed(query)||Number(query.n)<=homeXLSeen)return false;homeXLSeen=Number(query.n)}if(query.device==="homeStopHolds"){stopTVHold();stopLightHold();return false}if(homeQueued){if(query.device==="tvHoldStop")stopTVHold();if(query.device==="lightHoldStop")stopLightHold();return false}if(query.device==="home"){const n=Number(query.n);if(!Number.isSafeInteger(n)||n<=homeSeen)return false;homeSeen=n;homeQueued=true;stopTVHold();stopLightHold()}if(query.device==="tvHoldStart"){startTVHold(query.action);return false}if(query.device==="tvHoldHeartbeat"){renewTVHold(query.action);return false}if(query.device==="tvHoldStop"){stopTVHold();return false}if(query.device==="lightHoldStart"){startLightHold(query.action);return false}if(query.device==="lightHoldHeartbeat"){renewLightHold(query.action);return false}if(query.device==="lightHoldStop"){stopLightHold();return false}queue.push({device:query.device,action:query.action,label:query.label,slot:query.slot});processQueue();return false}
 await web.loadHTML(widgetLaunchHTML(html,widgetPage),"https://yos-remote.local/");await web.present(true);homeClosed=true;queue.length=0;stopTVHold();stopLightHold();await Promise.allSettled([tvHoldPromise,lightHoldPromise]);Script.complete()

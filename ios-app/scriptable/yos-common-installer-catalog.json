@@ -188,8 +188,8 @@
       "id": "common-installer-repair",
       "name": "YOS Common Installer 修復",
       "path": "ios-app/scriptable/YOS Common Installer 修復.js",
-      "commit": "94aaeb89cf513e1dcc5d83c71f2326ee5e3d0893",
-      "sha256": "5976a645a09c02168ee2058dd13c0fd5832b378a02b9df2e0d9e5a115f6868c3"
+      "commit": "d6199850cc7ebd441e8729507954d0aed6e8b01d",
+      "sha256": "0fd1481064300241985e0bd19dd7a6c21c393fe25e9c255ac261dc4d6549a195"
     },
     {
       "id": "bravia-picture-off-repair",
@@ -202,8 +202,8 @@
       "id": "remote-hub-quick-test",
       "name": "YOS Remote Hub Quick TEST",
       "path": "ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js",
-      "commit": "650ab77ce86f32fe25c87839bbdca35cacd8366b",
-      "sha256": "6d53de8b0b72d2f0ed1d49c3ccc049e82e3e0fa5f6b2766c07f9ad90b443deb3"
+      "commit": "fc177a476898936b7f9c138d2e4e3cdaae77a777",
+      "sha256": "5f9635dc061d274358121d6bc4dd9f90d8d09ce0a11bf083404117383a6b1847"
     },
     {
       "id": "self",
