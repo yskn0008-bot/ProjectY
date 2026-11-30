@@ -172,16 +172,17 @@ test('widget families separate large dashboard and eight equal titleless medium 
  assert.equal(buttons.length,8);assert.equal(labels.length,8);assert.equal(new Set(buttons.map(b=>b.url)).size,8);
  assert.ok(buttons.every(b=>b.size.width>72&&b.size.height>45));assert.ok(labels.every(t=>t.font===16&&t.minimumScaleFactor===1));
  assert.ok(buttons.every(b=>kit.route(f,day,Object.fromEntries(b.url.split('?')[1].split('&').map(p=>p.split('=').map(decodeURIComponent))))!==null));
- const large=flat(kit.widget(f,day,api,'large',402,{sales:10000,goal:40000,monthSales:20000}));
- assert.ok(large.some(x=>x.text==='本日の売上'));assert.ok(large.some(x=>x.text==='¥10,000'));assert.ok(!large.some(x=>x.url?.includes('taxiSlot=')));
+ const large=flat(kit.widget(f,day,api,'large',402,{monthSales:20000,monthRemaining:980000,progress:2,shiftCount:1}));
+ assert.ok(large.some(x=>x.text==='月間記録売上'));assert.ok(large.some(x=>x.text==='¥20,000'&&x.font>=50));assert.ok(large.some(x=>x.text==='2%'));assert.ok(!large.some(x=>/必要売上時給|残り予定時間|本日の売上/.test(x.text||'')));assert.ok(!large.some(x=>x.url?.includes('taxiSlot=')));
  assert.ok(!flat(kit.widget(f,day,api,'small',402)).some(x=>x.url?.includes('taxiSlot=')));
 });
 
-test('widget summary keeps missing records unknown and distinguishes current sales from cached month',()=>{
+test('large widget summary remains stable between updates and keeps unrecorded data unknown',()=>{
  const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
  const fn=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget)'))+';taxiWidgetSummary');
- const now=Date.parse('2026-11-30T20:00:00+09:00'),day='2026-11-30',plan={target:null,days:{}};
- const empty=fn({}, {rows:[],at:'未取得'},plan,day,now);assert.equal(empty.sales,null);assert.equal(empty.monthSales,null);assert.equal(empty.rate,null);
- const v=fn({localSales:5000,goal:40000,start:now-3600000,dutyV1:{departure:new Date(now-3600000).toISOString()}},{rows:[],at:'未取得'},plan,day,now);
- assert.equal(v.rate,5000);assert.equal(v.left,660);assert.equal(v.remaining,35000);assert.equal(v.monthSales,null);
+ const day='2026-11-30',now=Date.parse('2026-11-30T20:00:00+09:00');
+ const f={localSales:99999},p={target:null,days:{}},snapshot={rows:[{kind:'乗務',day:'2026-11-29',amount:10000,rides:0}],at:'2026-11-30T00:00:00Z'};
+ const empty=fn(f,{rows:[],at:'未取得'},p,day,now);assert.equal(empty.monthSales,null);assert.equal(empty.monthRemaining,null);assert.equal(empty.progress,null);assert.equal(empty.shiftCount,null);
+ const v=fn(f,snapshot,p,day,now);assert.equal(v.monthSales,10000);assert.equal(v.monthRemaining,990000);assert.equal(v.progress,1);assert.equal(v.shiftCount,1);
+ assert.deepEqual(v,fn(f,snapshot,p,day,now+86400000));assert.match(v.freshness,/11-30 09:00 JST/);
 });
