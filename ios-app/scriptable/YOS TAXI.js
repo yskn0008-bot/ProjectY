@@ -208,11 +208,11 @@ function taxiKit(taxiDuty){
   if(q.taxiDate!==undefined&&(q.taxiView!=="calendar"||!isDate(q.taxiDate)||!/^20\d\d-/.test(q.taxiDate)))return null;
   if(q.taxiMonth!==undefined){if(q.taxiView!=="calendar"||q.taxiDate!==undefined||typeof q.taxiMonth!=="string"||!/^(20\d\d|2100)-(0[1-9]|1[0-2])$/.test(q.taxiMonth))return null;return {view:q.taxiView,day:null,month:q.taxiMonth}}return {view:q.taxiView,day:q.taxiDate??null};
  }
- function controlPace(f,day,sales,goal,now=Date.now()){
+ function controlPace(f,day,sales,goal,now=Date.now(),schedule=null){
   const d=f?.dutyV1,dep=d?.departure?Date.parse(d.departure):NaN,att=d?.attendance?Date.parse(d.attendance):NaN;
-  const approved=day==="2026-11-30",shiftStart=approved?Date.parse(day+"T18:00:00+09:00"):NaN;
-  const planned=Date.parse(day+(approved?"T06:00:00+09:00":"T05:00:00+09:00"))+86400000-30*60000;
-  const active=Number.isFinite(dep)&&dep<=now&&!d?.return&&!d?.leave,pending=approved&&!active&&!d?.return&&!d?.leave;
+  const approved=day==="2026-11-30",clockValid=v=>typeof v==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v),custom=schedule?.off!==true&&clockValid(schedule?.shiftStart)&&clockValid(schedule?.shiftEnd)&&schedule.shiftStart!==schedule.shiftEnd,shiftStart=custom?Date.parse(day+"T"+schedule.shiftStart+":00+09:00"):approved?Date.parse(day+"T18:00:00+09:00"):NaN;
+  const planned=(custom?Date.parse(day+"T"+schedule.shiftEnd+":00+09:00")+(schedule.shiftEnd<schedule.shiftStart?86400000:0):Date.parse(day+(approved?"T06:00:00+09:00":"T05:00:00+09:00"))+86400000)-30*60000;
+  const active=Number.isFinite(dep)&&dep<=now&&!d?.return&&!d?.leave,pending=(approved||custom)&&schedule?.off!==true&&!active&&!d?.return&&!d?.leave;
   const end=active?Math.min(planned,dep+43200000,Number.isFinite(att)&&att<=dep?att+43200000:Infinity):pending?planned:null;
   const base=active?now:pending?Math.max(now,shiftStart):NaN;
   const left=Number.isFinite(end)&&Number.isFinite(base)?Math.max(0,end-base):null;
@@ -565,7 +565,7 @@ async function getCalendarPacket(m,force,activeMonth,activeSnapshot,activeDay){
  await Promise.all([eventTask,snapTask]);return {month:m,events,snapshot,eventError,snapshotError};
 }
 const planPath=fm.joinPath(fm.libraryDirectory(),'yos-taxi-plan-v1.json');
-function validPlan(p){return p&&typeof p==='object'&&!Array.isArray(p)&&((p.target===null)||(Number.isFinite(p.target)&&p.target>0&&p.target<=1000000))&&p.days&&typeof p.days==='object'&&!Array.isArray(p.days)&&Object.keys(p.days).length<=2000&&Object.entries(p.days).every(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&(typeof v.off==='boolean'||v.off===null)&&(v.event===undefined||typeof v.event==='string'&&v.event.length<=120)&&(v.target===null||Number.isFinite(v.target)&&v.target>0&&v.target<=1000000))}
+function validPlan(p){return p&&typeof p==='object'&&!Array.isArray(p)&&((p.target===null)||(Number.isFinite(p.target)&&p.target>0&&p.target<=1000000))&&p.days&&typeof p.days==='object'&&!Array.isArray(p.days)&&Object.keys(p.days).length<=2000&&Object.entries(p.days).every(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&(typeof v.off==='boolean'||v.off===null)&&(v.event===undefined||typeof v.event==='string'&&v.event.length<=120)&&(v.target===null||Number.isFinite(v.target)&&v.target>0&&v.target<=1000000)&&((v.shiftStart===undefined&&v.shiftEnd===undefined)||([v.shiftStart,v.shiftEnd].every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&v.shiftStart!==v.shiftEnd)))}
 let plan=readLocal(planPath,validPlan)||{target:null,days:{}};
 
 function validResearchCache(v){return !!(v&&Number.isFinite(v.at)&&v.at>0&&Array.isArray(v.sources)&&v.sources.length<=12&&v.sources.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.summary==='string'&&x.summary.length<=1500&&['ok','error','unknown','stale','unconnected'].includes(x.status)))}
@@ -575,7 +575,7 @@ function historicalGoals(){const result={};for(const x of scanTaxiDays()){const 
 function departureGoal(){try{const calc=new Function(UI.slice(UI.indexOf('const taxiHolidays='),UI.indexOf('let calendarMonth='))+';return taxiMonthlyTargets')(),d=new Function(CORE+';return calculate')()(snap.rows);return calc(month,today,plan,d.days,field.goal).targets[today]??null}catch{return null}}
 function currentControl(now=Date.now()){
  const d=new Function(CORE+';return calculate')()(snap.rows),r=d.days.find(x=>x.day===today),sales=field.localSales??r?.amount??null;
- const goal=field.goalAtDeparture??departureGoal(),p=dutyKit.controlPace(field,today,sales,goal,now);
+ const goal=field.goalAtDeparture??departureGoal(),p=dutyKit.controlPace(field,today,sales,goal,now,plan.days?.[today]);
  return {...p,salesAt:field.localSales!==null?field.localSalesUpdatedAt??null:Number.isFinite(Date.parse(snap.at))?Date.parse(snap.at):null};
 }
 async function updateWidgetSales(q){
