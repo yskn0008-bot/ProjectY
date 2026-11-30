@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-30T09:59:55+09:00",
+  "updated_at": "2026-11-30T10:01:35+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -12,6 +12,16 @@
     ]
   },
   "inbox": [
+    {
+      "id": "github-pr-950",
+      "title": "PR #950 feat(lifestyle): verified 12-screen Scriptable release candidate",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/950",
+      "updated_at": "2026-11-24T18:25:55Z"
+    },
     {
       "id": "github-pr-976",
       "title": "PR #976 YOS DISCOVERY｜共通Installer必須ヘッダー修復",
@@ -50,7 +60,7 @@
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/995",
-      "updated_at": "2026-11-30T00:59:06Z"
+      "updated_at": "2026-11-30T00:59:32Z"
     },
     {
       "id": "github-pr-832",
@@ -103,16 +113,6 @@
       "updated_at": "2026-11-25T16:41:10Z"
     },
     {
-      "id": "github-pr-993",
-      "title": "PR #993 Self: 90DAY history, private photo album, Clarity readback and notification preview",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/993",
-      "updated_at": "2026-11-30T00:56:05Z"
-    },
-    {
       "id": "github-issue-10",
       "title": "Issue #10 Mission Control v2：GitHubのIssue・PR・Commitを自動集約する",
       "type": "GitHub Issue",
@@ -130,7 +130,7 @@
       "priority": 3,
       "next_action": "完成条件を確認し、次の安全な実装を1件進める",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/issues/232",
-      "updated_at": "2026-11-30T00:59:16Z"
+      "updated_at": "2026-11-30T01:00:29Z"
     },
     {
       "id": "github-issue-234",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-c8178eef1bdc",
+      "title": "Self: 90DAY history, private photo album and safe candidate routing",
+      "completed_at": "2026-11-30T01:00:46Z",
+      "result": "GitHub mainへ反映（c8178ee）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c8178eef1bdcaaafc2ecea5451c403b4e2c687e3"
+    },
+    {
       "id": "github-commit-649d8609f1d5",
       "title": "Merge PR #992: restore existing YOS GitHub installers safely",
       "completed_at": "2026-11-30T00:50:09Z",
@@ -241,13 +248,6 @@
       "completed_at": "2026-11-30T00:42:40Z",
       "result": "GitHub mainへ反映（0c8df24）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/0c8df24f611c7321ecc94d75e7fea36dc268d2b3"
-    },
-    {
-      "id": "github-commit-c07a3f4aef82",
-      "title": "Restore legacy YOS Timeline Auto entry using the existing guarded installer",
-      "completed_at": "2026-11-30T00:38:23Z",
-      "result": "GitHub mainへ反映（c07a3f4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c07a3f4aef8261203a9ad381bc0d23f83259682c"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-11-30T09:59:55+09:00",
+      "last_update": "2026-11-30T10:01:35+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 84件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 83件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-11-30T09:59:55+09:00",
+      "last_update": "2026-11-30T10:01:35+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-11-30T09:59:55+09:00",
+      "last_update": "2026-11-30T10:01:35+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "aeddc9f11b855efbd4f3e0ebfd7910a282d0d783e31fafa3884c75759d4236a7"
+  "github_snapshot_hash": "cd47d01fada0803350b3f2b3ceb19cd4c9ce4ae932e954fb2e976d8e7314799a"
 }
