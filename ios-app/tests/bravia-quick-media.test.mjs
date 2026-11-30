@@ -351,7 +351,7 @@ test('HOME extra-large variants preserve the six original widget routes and expo
  const links=w=>[...(w.url?[w.url]:[]),...(w.children||[]).flatMap(links)];
  const render=new Function('ListWidget','Color','Font',prefix+';return renderHomeWidget')(Stack,function(){},Font);
  for(const family of ['extraLargePortrait','extraLarge','large','medium','small'])for(const page of ['home','tv','devices','light','ac','floor','settings']){
-  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run?scriptName=YOS%20Remote%20Hub%20Quick%20TEST')));
+  const w=render(page,family);assert.ok(links(w).every(u=>u.startsWith('scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?')));
   if(family==='extraLargePortrait'&&page==='home')assert.equal(links(w).filter(u=>u.includes('widgetAction=scene-')).length,9);
   if(family==='extraLargePortrait'&&page==='devices')assert.ok(links(w).filter(u=>u.endsWith('widgetPage=devices')).length>=3);
   if(family==='small')assert.equal(links(w).filter(u=>u.includes('widgetAction=')).length,0);
@@ -361,4 +361,12 @@ test('HOME extra-large variants preserve the six original widget routes and expo
  const q=(device,action,label='',n='1')=>({device,action,label,slot:'',n});
  for(const v of [q('homeRead','floor'),q('light','bright'),q('floor','brightness','73'),q('floor','temp','2700'),q('floor','color','240')])assert.equal(guard(v),true);
  for(const v of [q('home','run'),q('floor','configure'),q('floor','brightness','101'),q('floor','brightness','0'),q('floor','brightness','1.5'),q('light','on','','0')])assert.equal(guard(v),false);
+});
+
+ test('XL widget uses documented URL path and allowlisted native action IDs',()=>{
+ const p=source.slice(0,source.indexOf('const CONFIG = {'));const {widgetURL,homeXLNativeAction}=new Function(p+';return {widgetURL,homeXLNativeAction}')();
+ assert.equal(widgetURL('tv','volumeUp'),'scriptable:///run/YOS%20Remote%20Hub%20Quick%20TEST?widgetPage=tv&widgetAction=volumeUp');
+ assert.deepEqual(homeXLNativeAction({id:'yos-home:tv:volumeUp'},'tv','extraLargePortrait'),{page:'tv',action:'volumeUp'});
+ assert.deepEqual(homeXLNativeAction({id:'yos-home:floor:on'},'devices','extraLargePortrait'),{page:'floor',action:'on'});
+ for(const id of ['yos-home:floor:configure','yos-home:home:scene-sleep','yos-home:tv:power','__proto__'])assert.equal(homeXLNativeAction({id},'devices','extraLargePortrait'),null);
 });
