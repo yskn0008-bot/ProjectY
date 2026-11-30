@@ -1829,7 +1829,7 @@ async function controlFloor(action,value){
   else if(action==="temp")params={device_on:true,color_temp:Math.max(2500,Math.min(6500,Math.round(numeric)||2700))}
   else if(action==="color")params={device_on:true,hue:Math.max(0,Math.min(359,Math.round(numeric)||0)),saturation:100,color_temp:0}
   else throw new Error("未対応のランプ操作："+action)
-  await floorDeadline(client.query({method:"set_device_info",params}),"ランプ送信結果未確認・自動再送なし");
+  await floorDeadline(client.query({method:"set_device_info",params},false),"ランプ送信結果未確認・自動再送なし");
   const after=await readFloor();
   if((action==="on"||action==="off")&&after.on!==(action==="on"))throw Error("ランプ状態未確認・自動再送なし");
   return{ok:true,floor:after}
@@ -2115,7 +2115,7 @@ async function m3Change(id,want,seen){
  if(homeClosed)throw Error("画面終了");
  const on=target==="on";
  if(id==="tv")await m3TV("setPowerStatus",[{status:on}]);
- else if(id==="floor"){await floorDeadline(before.client.query({method:"set_device_info",params:{device_on:on}}),"ランプ送信結果未確認・自動再送なし");const after=await readFloor();if(!after.ready||after.on!==on)throw Error("ランプ状態未確認・自動再送なし")}
+ else if(id==="floor"){await floorDeadline(before.client.query({method:"set_device_info",params:{device_on:on}},false),"ランプ送信結果未確認・自動再送なし");const after=await readFloor();if(!after.ready||after.on!==on)throw Error("ランプ状態未確認・自動再送なし")}
  else if(id==="ac"){const v=before.values;if(![v.M,v.T,v.S,v.D].every(Number.isInteger)||v.T<18||v.T>30||v.M<0||v.M>10||v.S<0||v.S>4||v.D<0||v.D>6)throw Error("エアコンの設定を保持できないため停止");await before.client.controlAc(before.device,{power:on,on,mode:v.M,temp:v.T,wind_speed:v.S,wind_direct:v.D})}
  else throw Error("対象外");
  return "指示送信・再取得";
