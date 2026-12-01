@@ -655,6 +655,11 @@ body.yos-daystream-web .top::before{display:none}
 .flow-tools .native-tools{padding:0}
 /* Explicitly hide closed disclosure contents, including nested details in WebKit. */
 .flow-tools:not([open]) > :not(summary),.native-tools:not([open]) > :not(summary){display:none!important}
+#daystreamEmpty[hidden],#tl[hidden]{display:none!important}
+#daystreamEmpty{margin:12px 16px 0;padding:clamp(26px,8vw,42px) 22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);text-align:center}
+#daystreamEmpty h2{margin:0;font-size:clamp(17px,4.8vw,21px);line-height:1.45;font-weight:700;letter-spacing:.01em}
+#daystreamEmpty p{margin:9px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+#notice:empty{display:none}
 </style><script src="./source-adapters.js"></script><script src="../../life/calendar/native-bridge.js"></script></head><body class="yos-daystream-web">
 <div class="app">
   <div class="top">
@@ -709,7 +714,7 @@ body.yos-daystream-web .top::before{display:none}
   </div>
   <div id="flowDragHint" hidden aria-hidden="true"><strong></strong><small></small></div>
   <div id="moveToast" class="move-toast" role="status" hidden><span id="moveToastText">✓ 保存</span><button id="moveUndo" type="button" aria-label="直前の時刻移動を取り消す">戻す</button></div>
-  <div class="timeline-wrap" id="timelinePanel"><div class="timeline" id="tl"><div class="axis"></div><div class="nowline" id="nowLine" hidden><span class="nowbadge" id="nowBadge"></span></div></div></div>
+  <div class="timeline-wrap" id="timelinePanel"><section id="daystreamEmpty" hidden aria-label="タイムラインの状態"><h2>時間の決まった予定はありません</h2><p>＋から予定を追加できます</p></section><div class="timeline" id="tl"><div class="axis"></div><div class="nowline" id="nowLine" hidden><span class="nowbadge" id="nowBadge"></span></div></div></div>
   <section class="tabbox" id="taskPanel"><h3>タスク・未配置</h3><p class="muted">専門タスクの期限と、実行する時間は別。配置しても元データの期限・完了は変わりません。</p>
  <div id="taskList"></div><section id="yosLearningHints" class="yos-learning-live" aria-label="期限が近いタスク" hidden><h3>期限が近いタスク <small>確認のみ</small></h3><p class="muted" id="yosLearningCoverage"></p><div id="yosLearningRows"></div></section><h3>各専門ページから集約</h3><p class="muted" id="yosTaskSourceStatus">Notion Tasks：確認中</p><button id="yosWebTaskRefresh" type="button">iPhoneでNotionタスクを開く</button>
  <label for="yosStartFrom">配置提案の開始時刻</label><input id="yosStartFrom" type="time" value="09:00" aria-label="配置提案の開始時刻">
@@ -2593,6 +2598,10 @@ function smoothRender(activeId,oldActiveRect){
 function render(){
  latestCompatibility=yosDayCompatibility(items);
  const sorted=[...items].filter(x=>Number.isFinite(x.s)&&Number.isFinite(x.d)&&x.d>0&&x.s>=0&&x.s+x.d<=1440).sort((a,b)=>a.s-b.s||a.id-b.id);
+ const empty=sorted.length===0;
+ document.getElementById('daystreamEmpty').hidden=!empty;
+ document.getElementById('yosCompatPanel').hidden=empty;
+ tl.hidden=empty;
  const backdrops=yosBackdropRows(sorted);
  tl.dataset.density=density;
  const budget=density==='overview'?yosOverviewBudget():0;
@@ -2691,7 +2700,7 @@ function render(){
 document.getElementById('closeFocus').onclick=()=>{zoom=null;deleteConfirmId=null;focus.classList.remove('show');smoothRender()};
 if(Array.isArray(stored)){note.textContent='保存済み時間割を表示 · Notion Tasks '+yosStatusWord(taskSource.status);}
 else if(calendarRows.length){note.textContent=(boot.calendarSource==='user-file'?'手動取込のApple予定 ':boot.calendarSource==='scriptable-on-device'?'iPhone端末からの取込予定 ':boot.calendarSource==='yos-life-local'?'保存済みMY WAY予定 ':'Appleカレンダー ')+calendarRows.length+'件を読み取り'+(yosTestCount(todayISO)?' · テスト'+yosTestCount(todayISO)+'件は非表示':'')+' · 端末内で追加・編集';}
-else{note.textContent='端末内の予定はありません · 右上の追加から登録';}
+else{note.textContent='';}
 yosDefaultStart();yosRefreshTestToggle();renderWeek();render();renderDayAllDay();updateReview();yosRenderSources();setCalendarMode('day');
 window.addEventListener('resize',scheduleOverviewFit);
 if(typeof ResizeObserver==='function'){
