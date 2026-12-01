@@ -189,7 +189,7 @@ function taxiKit(taxiDuty){
   try{const p=JSON.parse(event.id);if(!Array.isArray(p)||p.length!==6||p[0]!=="yos-taxi-v1"||p[1]!==day||event.id!==nativeActionId(f,day,p[3]))return null;return route(f,day,{taxiDay:p[1],taxiLayout:p[2],taxiSlot:String(p[3]),taxiAction:p[4]})}catch{return null}
  }
  function widgetActionSlot(f,day,event){try{const p=JSON.parse(event?.id),a=slots(f);return a&&Array.isArray(p)&&p.length===6&&p[0]==="yos-taxi-v1"&&p[1]===day&&p[2]===key(a)&&Number.isInteger(p[3])&&p[3]>=0&&p[3]<8&&a[p[3]]===p[4]?p[3]:null}catch{return null}}
- function widgetActionLabel(f,act,i,s){if(s?.widgetNotice&&s.widgetNoticeSlot===i){if(/保存しました|取り消しました|既に記録済み|帰庫を保存|直前の休憩操作を保持/.test(s.widgetNotice))return label(act)+"✓";if(act==="research"&&/^(リサーチ・|リサーチ保存|直前の調査を保持|新しい調査結果を保持)/.test(s.widgetNotice))return "調査済";return label(act)+"・確認"}return label(act)}
+ function widgetActionLabel(f,act,i,s){if(s?.widgetNotice&&s.widgetNoticeSlot===i){if(/保存しました|取り消しました|既に記録済み|帰庫を保存|直前の休憩操作を保持/.test(s.widgetNotice))return label(act)+"✓";if(act==="research"&&/^(リサーチ・|リサーチ保存・催事未更新|直前の調査を保持|新しい調査結果を保持)/.test(s.widgetNotice))return "調査済";return label(act)+"・確認"}return label(act)}
  function widgetActionActive(f,act){return act==="break"?f?.mode==="休憩中":!!f?.dutyV1?.[act]}
  function bindWidgetAction(b,f,day,i,open){
   const a=slots(f),act=a[i],id=nativeActionId(f,day,i);
