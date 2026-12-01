@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-01T13:26:24+09:00",
+  "updated_at": "2026-12-01T13:28:42+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -33,14 +33,14 @@
       "updated_at": "2026-11-30T08:27:14Z"
     },
     {
-      "id": "github-pr-1033",
-      "title": "PR #1033 DAYSTREAM｜背景の青い光を外す",
+      "id": "github-pr-1001",
+      "title": "PR #1001 Self: modern Clarity format compatibility and user-confirmed photo comparison",
       "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1033",
-      "updated_at": "2026-12-01T04:25:28Z"
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1001",
+      "updated_at": "2026-11-30T04:55:23Z"
     },
     {
       "id": "github-pr-1005",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-401352eeddd8",
+      "title": "Remove the blue background glow in DAYSTREAM (#1033)",
+      "completed_at": "2026-12-01T04:27:59Z",
+      "result": "GitHub mainへ反映（401352e）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/401352eeddd899f8758bdcadee67e80b161e3c1b"
+    },
+    {
       "id": "github-commit-f08f824f048e",
       "title": "DAYSTREAM｜予定が空の日の表示を整理 (#1032)",
       "completed_at": "2026-12-01T04:13:32Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/de5b38b62947639acd384716e70a444bdd32f14b"
     },
     {
-      "id": "github-commit-cea04f421cea",
-      "title": "Merge pull request #1028 from yskn0008-bot/design/daystream-chic-20261201",
-      "completed_at": "2026-11-30T18:49:17Z",
-      "result": "GitHub mainへ反映（cea04f4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/cea04f421ceac817da841c559e51b8357acfeeff"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1033をレビューして公開判断する",
+      "next_action": "PR #1007をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-01T13:26:24+09:00",
+      "last_update": "2026-12-01T13:28:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 91件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-01T13:26:24+09:00",
+      "last_update": "2026-12-01T13:28:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1033をレビューして公開判断する",
+      "next_action": "PR #1007をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-01T13:26:24+09:00",
+      "last_update": "2026-12-01T13:28:42+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "181aace38ce05dfeabfbda7cc68ac9f9d7199eb50e2d8a836ef4b20f38a4d345"
+  "github_snapshot_hash": "fe634f781f98d8939b0546ed10ace01df44656e50cb30ca4c6c6af0c46668801"
 }
