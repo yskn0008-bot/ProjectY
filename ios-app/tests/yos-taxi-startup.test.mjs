@@ -338,7 +338,7 @@ test('control widget keeps native eight operations and separates month data in U
  assert.match(kit,/icons=\["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"\]/);
  assert.match(kit,/月間不足 .*日商とは別/);
  assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
- assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,label\(act\)/);
+ assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,widgetActionLabel\(f,act,i,s\)/);
 });
 
 test('custom shift return buffer preserves overnight and same-day schedules',()=>{const pace=vm.runInNewContext(src.slice(src.indexOf(' function controlPace('),src.indexOf(' function parseControlSales('))+';controlPace');const day='2026-12-02',now=Date.parse(day+'T19:00:00+09:00');const p=pace({},day,0,28000,now,{shiftStart:'19:00',shiftEnd:'07:00'});assert.equal(p.end,Date.parse('2026-12-03T06:30:00+09:00'));assert.equal(p.rate,2435);const q=pace({},day,0,28000,Date.parse(day+'T08:00:00+09:00'),{shiftStart:'08:00',shiftEnd:'17:00'});assert.equal(q.left,510*60000);assert.equal(pace({},day,0,28000,now,{off:true,shiftStart:'19:00',shiftEnd:'07:00'}).pending,false)});
@@ -363,3 +363,5 @@ test('month-specific sales goals preserve legacy plans and drive allocation and 
 });
 
  test('widget action reports saved or rejected tap without changing button order and return does not wait for network',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');const day='2026-12-01',f={mode:'営業前'},id=k.nativeActionId(f,day,0);assert.equal(k.widgetActionSlot(f,day,{id}),0);assert.equal(k.widgetActionSlot(f,'2026-12-02',{id}),null);assert.equal(k.nativeActionRoute({...f,widgetActionRev:1},day,{id}),null);assert.match(k.widgetActionLabel(f,'attendance',0,{widgetNoticeSlot:0,widgetNotice:'出勤を保存しました'}),/✓$/);assert.match(k.widgetActionLabel(f,'attendance',0,{widgetNoticeSlot:0,widgetNotice:'古い操作・再表示後に確認'}),/確認$/);assert.equal(k.widgetActionLabel(f,'departure',1,{widgetNoticeSlot:0,widgetNotice:'出勤を保存しました'}),k.label('departure'));assert.equal(k.widgetActionActive({mode:'休憩中'},'break'),true);assert.equal(k.widgetActionActive({mode:'空車'},'break'),false);assert.doesNotMatch(src.slice(src.indexOf('async function runNativeWidgetAction('),src.indexOf('async function main(')),/await sync\(month\)/)});
+
+test('research save failure never shows completed tap feedback',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');assert.notEqual(k.widgetActionLabel({},'research',5,{widgetNoticeSlot:5,widgetNotice:'リサーチ保存失敗・本体で確認'}),'調査済')});
