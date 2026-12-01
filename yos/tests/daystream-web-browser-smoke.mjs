@@ -8,7 +8,9 @@ page.on('pageerror',error=>errors.push(String(error)));
 try{
  const res=await page.goto('http://127.0.0.1:4173/yos/daystream/',{waitUntil:'domcontentloaded'});
  assert.equal(res.status(),200);
- await page.locator('#timelinePanel').waitFor();
+ await page.locator('#daystreamEmpty').waitFor();
+ assert.equal(await page.locator('#tl').isVisible(),false);
+ assert.equal(await page.locator('#yosCompatPanel').isVisible(),false);
  const dateTop=await page.locator('.flow-date-row').boundingBox();
  const controlsTop=await page.locator('.flow-tools > summary').boundingBox();
  assert.equal(await page.locator('.native-tools summary').isVisible(),false,'connection stays inside extra controls');
@@ -44,6 +46,8 @@ try{
  await page.locator('#wizardBack').click();assert.equal(await page.locator('#newShortcut').inputValue(),'PayPay');
  await page.locator('#wizardNext').click();await page.locator('#saveBtn').click();
  const created=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('YOS_DAYSTREAM_WEB_PLAN_V1')).days).flat().find(x=>x.t==='WIZARD CREATE'));
+ assert.equal(await page.locator('#daystreamEmpty').isVisible(),false);
+ assert.equal(await page.locator('#tl').isVisible(),true);
  assert.equal(created.shortcut,'PayPay');assert.equal(created.s,780);assert.equal(created.d,30);
  await page.evaluate(()=>beginLocalEdit(items.find(x=>x.t==='WIZARD CREATE')));
  assert.equal(await page.locator('#newTitle').isVisible(),true);assert.equal(await page.locator('#newTime').isVisible(),true);
