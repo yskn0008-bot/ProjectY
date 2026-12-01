@@ -111,8 +111,8 @@
       "id": "daystream-notion",
       "name": "YOS DAYSTREAM Notion",
       "path": "ios-app/scriptable/YOS DAYSTREAM Notion.js",
-      "commit": "0ba9267b6f22f7efb4413abc4ec3f564dea8d829",
-      "sha256": "6412141413941fd88b567f49ac7e92b5517f048ee39468b9b05ead6fbf35531d"
+      "commit": "3995a5ad2bee1850dbdc9715f6839b6e1b869787",
+      "sha256": "efb011443680bf44766be9722636b0838ebf84bc51d8a03184d7fcc04a04f71c"
     },
     {
       "id": "ikemen-magazine",
