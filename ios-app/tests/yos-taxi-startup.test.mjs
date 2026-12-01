@@ -23,7 +23,7 @@ async function run({ready=true,denied=true}={}){
  class WebView{
   async loadHTML(html,base){events.push('load');assert.equal(base,'https://yos-taxi.invalid/');assert.match(html,/YOS TAXI を起動中/);assert.match(html,/<\/head><body>/);const {window,get}=htmlUI(html);assert.equal(window.yosReady,true);assert.match(get('screen').innerHTML,/給与見込み/);assert.doesNotMatch(get('screen').innerHTML,/営業状態/);assert.match(get('nav').innerHTML,/分析/);this.window=window;}
   async evaluateJavaScript(js,callback){assert.equal(callback,false);if(js.startsWith('Boolean(')){events.push('ready');return ready}if(js.startsWith('window.yosSnapshot')){events.push('snapshot');assert.match(js,/未同期/);return null}if(js.startsWith('JSON.stringify(window.yosTake')){events.push('poll');return JSON.stringify(this.window.yosTake())}throw Error('unexpected eval')}
-  present(fullscreen){assert.equal(fullscreen,false);events.push('present');return closed}
+  present(fullscreen){assert.equal(fullscreen,true);events.push('present');return closed}
  }
  class Request{constructor(){events.push('request');this.response={statusCode:403}}async loadJSON(){return {}}}
  class Alert{addAction(){}async presentAlert(){alerts.push(this.title)}}
@@ -338,7 +338,7 @@ test('control widget keeps native eight operations and separates month data in U
  assert.match(kit,/icons=\["person.crop.circle","car.fill","arrow.uturn.left","door.right.hand.open","cup.and.saucer.fill","magnifyingglass","doc.text","gearshape"\]/);
  assert.match(kit,/月間不足 .*日商とは別/);
  assert.match(kit,/w\.addSpacer\(tall\?8:4\);drawActions\(\)/);
- assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,label\(act\)/);
+ assert.doesNotMatch(kit.slice(kit.indexOf('function panelWidget'),kit.indexOf('}else if(mode==="calendar")')),/勤務予定の目安・法定上限ではない|休憩未設定・時給は控除前/);assert.match(kit,/centered\(lr,widgetActionLabel\(f,act,i,s\)/);
 });
 
 test('custom shift return buffer preserves overnight and same-day schedules',()=>{const pace=vm.runInNewContext(src.slice(src.indexOf(' function controlPace('),src.indexOf(' function parseControlSales('))+';controlPace');const day='2026-12-02',now=Date.parse(day+'T19:00:00+09:00');const p=pace({},day,0,28000,now,{shiftStart:'19:00',shiftEnd:'07:00'});assert.equal(p.end,Date.parse('2026-12-03T06:30:00+09:00'));assert.equal(p.rate,2435);const q=pace({},day,0,28000,Date.parse(day+'T08:00:00+09:00'),{shiftStart:'08:00',shiftEnd:'17:00'});assert.equal(q.left,510*60000);assert.equal(pace({},day,0,28000,now,{off:true,shiftStart:'19:00',shiftEnd:'07:00'}).pending,false)});
@@ -347,3 +347,24 @@ test('analysis diagnosis preserves uncertainty and missing data',()=>{const html
 test('report offers sales and photo without replacing confirmed report',()=>{const n=src.slice(src.indexOf('async function updateWidgetSales('),src.indexOf('async function runNativeWidgetAction('));assert.match(n,/setNumberPadKeyboard/);assert.match(n,/写真を撮る/);assert.match(n,/写真を選ぶ/);assert.match(n,/ShareSheet\.present/);assert.match(n,/commitTaxi\(\{\.\.\.field,localSales:value/)});
 
 test('matched evidence metrics align denominators across midnight and exclude training',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]),core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);const fn=vm.runInNewContext(core+'\n'+html.slice(html.indexOf('function taxiEvidenceMetrics('),html.indexOf('function taxiAnalysisDiagnosis('))+';taxiEvidenceMetrics');const day={day:'2026-11-30',start:'23:00',end:'02:00',matched:true,actual:30,duty:180,amount:3000};const rides=[{day:day.day,number:1,pickup:'23:10',dropoff:'23:30',dropoffArea:'A',amount:1000},{day:day.day,number:2,pickup:'00:10',dropoff:'00:20',amount:2000}];const e=fn({days:[day],rides});assert.equal(e.rideRate,2/3);assert.equal(e.intervalAverage,40);assert.equal(e.long30,1);assert.equal(e.areaCount,1);assert.equal(e.hours[0].minutes,60);assert.equal(e.hours[0].sales,2000);assert.equal(fn({days:[day],rides:[{...rides[0],quality:'研修同乗'},rides[1]]}).days,0);assert.equal(fn({days:[day],rides:[rides[0],{...rides[1],number:3}]}).intervals,0);assert.equal(fn({days:[],rides:[]}).rideRate,null)});
+
+test('month-specific sales goals preserve legacy plans and drive allocation and widget summary',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const allocate=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('let calendarMonth='))+';taxiMonthlyTargets');
+ const p={target:50000,days:{'2026-12-02':{off:true,target:null},'2026-12-04':{off:false,target:60000}},monthlyGoals:{'2026-12':1500000,'2027-01':1800000}};
+ const d=allocate('2026-12','2026-12-01',p,[],null);
+ assert.equal(d.monthGoal,1500000);assert.equal(d.allocated,1500000);assert.equal(d.targets['2026-12-02'],0);assert.equal(d.targets['2026-12-04'],60000);
+ assert.equal(allocate('2027-01','2027-01-01',p,[],null).monthGoal,1800000);
+ assert.equal(allocate('2026-11','2026-11-01',p,[],null).monthGoal,1000000);
+ const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
+ const summary=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget||args.widgetAction!=null)'))+';taxiWidgetSummary');
+ const v=summary({}, {rows:[{kind:'乗務',day:'2026-12-01',amount:30000,rides:0}],at:'2026-12-01T00:00:00Z'},p,'2026-12-02');
+ assert.equal(v.monthGoal,1500000);assert.equal(v.monthRemaining,1470000);assert.equal(v.progress,2);
+});
+
+ test('widget action reports saved or rejected tap without changing button order and return does not wait for network',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');const day='2026-12-01',f={mode:'営業前'},id=k.nativeActionId(f,day,0);assert.equal(k.widgetActionSlot(f,day,{id}),0);assert.equal(k.widgetActionSlot(f,'2026-12-02',{id}),null);assert.equal(k.nativeActionRoute({...f,widgetActionRev:1},day,{id}),null);assert.match(k.widgetActionLabel(f,'attendance',0,{widgetNoticeSlot:0,widgetNotice:'出勤を保存しました'}),/✓$/);assert.match(k.widgetActionLabel(f,'attendance',0,{widgetNoticeSlot:0,widgetNotice:'古い操作・再表示後に確認'}),/確認$/);assert.equal(k.widgetActionLabel(f,'departure',1,{widgetNoticeSlot:0,widgetNotice:'出勤を保存しました'}),k.label('departure'));assert.equal(k.widgetActionActive({mode:'休憩中'},'break'),true);assert.equal(k.widgetActionActive({mode:'空車'},'break'),false);assert.doesNotMatch(src.slice(src.indexOf('async function runNativeWidgetAction('),src.indexOf('async function main(')),/await sync\(month\)/)});
+
+test('research save failure never shows completed tap feedback',()=>{const k=vm.runInNewContext(src.slice(src.indexOf('\nfunction taxiDuty('),src.indexOf('\nconst safeJSON'))+';dutyKit');assert.notEqual(k.widgetActionLabel({},'research',5,{widgetNoticeSlot:5,widgetNotice:'リサーチ保存失敗・本体で確認'}),'調査済')});
+
+
+test('iPhone fullscreen uses safe areas, readable type and preserved sales order',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);assert.match(src,/web\.present\(true\)/);assert.match(html,/padding-top:env\(safe-area-inset-top,0px\)/);assert.match(html,/font-size:clamp\(52px,14vw,64px\)/);assert.match(html,/\.dutyGrid button,\.dutyTools button\{min-height:48px/);assert.match(html,/salesViewport/);assert.match(html,/salesMeasure/);const render=html.slice(html.indexOf('function render(){'),html.indexOf("}else if(tab==='カレンダー')"));const ordered=['class="hero"','class="calendar-summary"','dutyPanel()','data-act="photo"','data-act="report"','data-act="settings"'];let cursor=-1;for(const token of ordered){const index=render.indexOf(token,cursor+1);assert.ok(index>cursor,token);cursor=index}assert.match(html,/\['営業','戦略','カレンダー','履歴','分析'\]/)});
