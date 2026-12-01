@@ -647,13 +647,21 @@ body.yos-daystream-web .top::before{display:none}
  #yosCompatPanel[data-conflict="1"]>summary{color:#efa6b5}
  .move-sheet-content{background:var(--bg2);border-color:var(--line)}
 }
+#yosChicOverview:not([hidden]){display:block;min-height:0;padding:9px 12px}
+#yosChicOverview[data-empty]{display:none}
+#yosChicOverview>div{text-align:left}
+#notice{margin:0 16px}
+#yosChicOverview strong{font-size:16px}
+.flow-tools .native-tools{padding:0}
+/* Explicitly hide closed disclosure contents, including nested details in WebKit. */
+.flow-tools:not([open]) > :not(summary),.native-tools:not([open]) > :not(summary){display:none!important}
 </style><script src="./source-adapters.js"></script><script src="../../life/calendar/native-bridge.js"></script></head><body class="yos-daystream-web">
 <div class="app">
   <div class="top">
     <div class="flow-edit-bar"><button id="flowBack" type="button" aria-label="編集を閉じる">‹</button><strong>タイムラインを編集</strong><button id="flowDone" type="button">完了</button></div>
     <div class="flow-date-row" role="group" aria-label="タイムラインの日付"><div class="flow-date-pill"><button id="flowPrev" type="button" aria-label="前の日">‹</button><strong id="dateTitle">今日</strong><button id="flowNext" type="button" aria-label="次の日">›</button><span id="dayCaption" hidden></span></div>
         <button class="iconbtn" type="button" id="dateBtn" aria-label="月カレンダーを開く" aria-controls="monthPicker" aria-expanded="false"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></button>
-    <button id="flowEdit" type="button" aria-label="タイムラインを編集" title="編集">✎</button></div>
+    </div>
     <div class="week" id="weekStrip" aria-label="日付切り替え"></div>
     <input type="date" id="datePicker" hidden aria-label="表示日付（内部）">
     <section class="month-pop" id="monthPicker" hidden aria-label="日付を選ぶ月カレンダー">
@@ -662,17 +670,18 @@ body.yos-daystream-web .top::before{display:none}
       <p class="coverage" id="monthCoverage"></p>
     </section>
   </div>
-  <section id="yosChicOverview" aria-label="表示日の概要"><div><small>一日のタイプ</small><strong id="yosChicType">—</strong></div><div><small>次の予定まで</small><strong id="yosChicNext">—</strong></div><div><small>進捗</small><strong id="yosChicProgress">—</strong></div></section>
+  <section id="yosChicOverview" aria-label="次の予定"><div><small id="yosChicNextLabel">次の予定</small><strong id="yosChicNext">—</strong></div></section>
   <div class="calendar-modes" id="calendarModes" role="group" aria-label="DAYSTREAM表示切替"><button type="button" data-view="day" aria-pressed="true">日</button><button type="button" data-view="week" aria-pressed="false">週</button><button type="button" data-view="month" aria-pressed="false">月</button><a id="yosTimelineSync" aria-label="Notion同期" href="scriptable:///run?scriptName=YOS%20DAYSTREAM%20Notion" title="iPhoneのScriptableでNotionを取得してタイムラインを開く">YOS Tasksを同期</a></div>
   
-  <details class="native-tools"><summary>接続・データ</summary><div class="yos-web-port" role="navigation" aria-label="DAYSTREAM Web版">
+  <section id="yosWebHistoryPanel" class="yos-web-port-dialog" hidden aria-label="行動学習の候補"><div id="yosWebHistoryRows"></div></section>
+  <details class="flow-tools"><summary>その他の操作</summary>      <details class="native-tools"><summary>接続・データ</summary><div class="yos-web-port" role="navigation" aria-label="DAYSTREAM Web版">
 <a href="../">YOS</a><strong>DAYSTREAM · WEB</strong>
 <button id="yosWebImport" type="button">データ読込</button><button id="yosWebExport" type="button">書き出し</button>
 <button id="yosWebHistory" type="button">行動学習</button>
 <span class="yos-web-port-note" id="yosWebSourceState">端末内だけに保存 · Notion/Appleカレンダー自動同期は未接続 · Scriptableのデータは変更しません</span>
 <input id="yosWebFile" type="file" accept=".json,.txt,.ics,application/json,text/plain,text/calendar" hidden>
-</div></details><section id="yosWebHistoryPanel" class="yos-web-port-dialog" hidden aria-label="行動学習の候補"><div id="yosWebHistoryRows"></div></section>
-  <details class="flow-tools"><summary>表示・操作</summary>      <div class="actions">
+</div></details><div class="actions">
+        <button id="flowEdit" type="button" aria-label="タイムラインを編集" title="編集">編集モード</button>
         <button class="iconbtn" id="searchBtn" aria-label="検索"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button>
 
         <button class="iconbtn" id="moreBtn" aria-label="メニュー"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
@@ -684,8 +693,9 @@ body.yos-daystream-web .top::before{display:none}
     <div class="metric"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16A8 8 0 0 1 8 4 8 8 0 1 0 20 16Z"/></svg>睡眠予定</label><strong id="sleepInfo">—</strong></div>
   </section>
   <div class="searchrow" id="searchRow" hidden><input id="searchInput" type="search" placeholder="予定・タスクを検索" aria-label="検索"></div>
-  <div class="microtools"><div class="notice" id="notice" aria-live="polite">端末内の予定を表示します</div><button class="zoomBtn" id="yosTestToggle" type="button" hidden aria-label="テスト予定を表示">テスト表示</button><button class="zoomBtn" id="elasticBtn" type="button" aria-pressed="true" aria-label="時間枠の自動サイズ調整を切り替え">自動サイズ ON</button><button class="zoomBtn" id="zoomBtn" type="button" aria-label="タイムラインの表示倍率を切り替え">詳細に拡大</button></div>
+  <div class="microtools"><button class="zoomBtn" id="yosTestToggle" type="button" hidden aria-label="テスト予定を表示">テスト表示</button><button class="zoomBtn" id="elasticBtn" type="button" aria-pressed="true" aria-label="時間枠の自動サイズ調整を切り替え">自動サイズ ON</button><button class="zoomBtn" id="zoomBtn" type="button" aria-label="タイムラインの表示倍率を切り替え">詳細に拡大</button></div>
   </details>
+  <div class="notice" id="notice" aria-live="polite">端末内の予定を表示します</div>
   <div class="all-day" id="dayAllDay" hidden aria-label="終日の予定"></div>
   <div class="editor-backdrop" id="editorBackdrop" aria-hidden="true"></div>
   <div class="editor" id="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><b id="editorTitle">予定を追加</b><div class="fields"><input id="newTitle" placeholder="名前" style="flex:1 1 160px" aria-label="名前"><input id="newTime" type="time" value="10:00" aria-label="開始時刻"><div class="duration-control"><input id="newDuration" type="number" min="5" max="1440" step="5" value="30" aria-label="所要時間（分）"><label for="newDuration">分</label></div><select id="newKind" aria-label="種類"><option value="task">タスク</option><option value="habit">習慣</option><option value="schedule">予定</option></select></div><span class="edit-end" id="editEnd">終了予定：10:30</span><div id="shortcutField"><label for="shortcutPicker">ショートカット（任意）</label><select id="shortcutPicker" class="shortcut-picker" aria-label="登録済みショートカットから選ぶ"><option value="">候補から選ぶ</option></select><input id="newShortcut" maxlength="100" placeholder="既存ショートカットの正式名称" aria-label="起動するiPhoneショートカット名" style="width:100%;margin:5px 0 9px"><small style="color:#d5dce7">設定したショートカットはここから実行できます。実行しても自動完了にはなりません。</small><a id="runShortcut" class="editor-shortcut-run" href="#" hidden>ショートカットを実行</a></div><div class="editor-actions"><button id="saveBtn">追加する</button><button id="cancelEditor" class="light" type="button">閉じる</button></div></div>
@@ -1985,14 +1995,14 @@ document.getElementById('prevMonth').onclick=()=>{monthView=new Date(monthView.g
 document.getElementById('nextMonth').onclick=()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()+1,1,12);renderMonth()};
 document.getElementById('monthToday').onclick=()=>{setCalendarMode('day');showDay(localISO(new Date()))};
 function yosChicRefresh(){
- const type=window.YOS_DAYSTREAM_WEB?.dayType(selectedDay);
- document.getElementById('yosChicType').textContent=type||'未設定';
- const movable=items.filter(x=>!x.f),done=movable.filter(x=>x.done);
- document.getElementById('yosChicProgress').textContent=movable.length?Math.round(done.length/movable.length*100)+'%':'—';
  const now=new Date(),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  const next=selectedDay===localISO(now)?items.filter(x=>!x.done&&!x.isTest&&Number.isFinite(x.s)&&x.s>m).sort((a,b)=>a.s-b.s)[0]:null;
  const remain=next?Math.ceil(next.s-m):null;
- document.getElementById('yosChicNext').textContent=remain===null?'—':String(Math.floor(remain/60)).padStart(2,'0')+'時間'+String(remain%60).padStart(2,'0')+'分';
+ document.getElementById('yosChicNextLabel').textContent=next?'次の予定まで':'次の予定';
+ const hours=remain===null?0:Math.floor(remain/60),minutes=remain===null?0:remain%60;
+ const remaining=hours?hours+'時間'+(minutes?minutes+'分':''):minutes+'分';
+ document.getElementById('yosChicNext').textContent=next?next.t+' · '+remaining:'—';
+ document.getElementById('yosChicOverview').toggleAttribute('data-empty',!next);
 }
 function updateNow(){
  yosChicRefresh();
