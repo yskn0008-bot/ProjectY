@@ -640,13 +640,14 @@ async function main(){
  }
  await shown;
 }
-function taxiMonthGoal(month,p){const n=p?.monthlyGoals?.[month];return Number.isSafeInteger(n)&&n>=1&&n<=10000000?n:1000000}
 function taxiWidgetSummary(f,snapshot,p,day,now=Date.now(),displayMonth=day.slice(0,7)){
  const d=new Function(CORE+";return calculate")()(snapshot.rows);
  const monthSales=d.days.length?d.total:null,monthGoal=taxiMonthGoal(displayMonth,p);
  const at=Date.parse(snapshot.at),freshness=Number.isFinite(at)?"取得 "+new Date(at+32400000).toISOString().slice(5,16).replace("T"," ")+" JST":"記録未取得";
  return {monthSales,monthGoal,monthRemaining:monthSales===null?null:Math.max(0,monthGoal-monthSales),progress:monthSales===null?null:monthSales/monthGoal*100,shiftCount:d.days.length||null,freshness};
 }
+function taxiMonthGoal(month,p){const n=p?.monthlyGoals?.[month];return Number.isSafeInteger(n)&&n>=1&&n<=10000000?n:1000000}
+
 function taxiWidgetDetails(f,snapshot,p,day,events,goals={},research=null,displayMonth=day.slice(0,7),targets={}){
  const base=taxiWidgetSummary(f,snapshot,p,day,Date.now(),displayMonth),d=new Function(CORE+";return calculate")()(snapshot.rows),month=displayMonth,[y,m]=month.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),days=p.days||{};
  const calendar=Array.from({length:n},(_,i)=>{const key=month+"-"+String(i+1).padStart(2,"0"),v=days[key],r=d.days.find(x=>x.day===key),ev=events?.items?.find(x=>x.date===key),goal=goals[key]??v?.target,sales=r&&Number.isFinite(r.amount)?r.amount:null;return {day:key,state:r?"actual":v?.off===true?"off":v?.off===false?"work":"unset",event:!!(ev||v?.event),eventTitle:String(ev?.title||v?.event||"").slice(0,40),sales,target:targets[key]??v?.target??null,missed:key<day&&sales!==null&&Number.isFinite(goal)&&goal>0&&sales<goal}});
