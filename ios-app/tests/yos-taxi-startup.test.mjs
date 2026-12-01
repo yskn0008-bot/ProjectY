@@ -347,3 +347,17 @@ test('analysis diagnosis preserves uncertainty and missing data',()=>{const html
 test('report offers sales and photo without replacing confirmed report',()=>{const n=src.slice(src.indexOf('async function updateWidgetSales('),src.indexOf('async function runNativeWidgetAction('));assert.match(n,/setNumberPadKeyboard/);assert.match(n,/写真を撮る/);assert.match(n,/写真を選ぶ/);assert.match(n,/ShareSheet\.present/);assert.match(n,/commitTaxi\(\{\.\.\.field,localSales:value/)});
 
 test('matched evidence metrics align denominators across midnight and exclude training',()=>{const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]),core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);const fn=vm.runInNewContext(core+'\n'+html.slice(html.indexOf('function taxiEvidenceMetrics('),html.indexOf('function taxiAnalysisDiagnosis('))+';taxiEvidenceMetrics');const day={day:'2026-11-30',start:'23:00',end:'02:00',matched:true,actual:30,duty:180,amount:3000};const rides=[{day:day.day,number:1,pickup:'23:10',dropoff:'23:30',dropoffArea:'A',amount:1000},{day:day.day,number:2,pickup:'00:10',dropoff:'00:20',amount:2000}];const e=fn({days:[day],rides});assert.equal(e.rideRate,2/3);assert.equal(e.intervalAverage,40);assert.equal(e.long30,1);assert.equal(e.areaCount,1);assert.equal(e.hours[0].minutes,60);assert.equal(e.hours[0].sales,2000);assert.equal(fn({days:[day],rides:[{...rides[0],quality:'研修同乗'},rides[1]]}).days,0);assert.equal(fn({days:[day],rides:[rides[0],{...rides[1],number:3}]}).intervals,0);assert.equal(fn({days:[],rides:[]}).rideRate,null)});
+
+test('month-specific sales goals preserve legacy plans and drive allocation and widget summary',()=>{
+ const html=JSON.parse(src.match(/^const UI=(.*);$/m)[1]);
+ const allocate=vm.runInNewContext(html.slice(html.indexOf('const taxiHolidays='),html.indexOf('let calendarMonth='))+';taxiMonthlyTargets');
+ const p={target:50000,days:{'2026-12-02':{off:true,target:null},'2026-12-04':{off:false,target:60000}},monthlyGoals:{'2026-12':1500000,'2027-01':1800000}};
+ const d=allocate('2026-12','2026-12-01',p,[],null);
+ assert.equal(d.monthGoal,1500000);assert.equal(d.allocated,1500000);assert.equal(d.targets['2026-12-02'],0);assert.equal(d.targets['2026-12-04'],60000);
+ assert.equal(allocate('2027-01','2027-01-01',p,[],null).monthGoal,1800000);
+ assert.equal(allocate('2026-11','2026-11-01',p,[],null).monthGoal,1000000);
+ const core=JSON.parse(src.match(/^const CORE=(.*);$/m)[1]);
+ const summary=vm.runInNewContext('const CORE='+JSON.stringify(core)+';'+src.slice(src.indexOf('\nfunction taxiWidgetSummary('),src.indexOf('\nif(config.runsInWidget||args.widgetAction!=null)'))+';taxiWidgetSummary');
+ const v=summary({}, {rows:[{kind:'乗務',day:'2026-12-01',amount:30000,rides:0}],at:'2026-12-01T00:00:00Z'},p,'2026-12-02');
+ assert.equal(v.monthGoal,1500000);assert.equal(v.monthRemaining,1470000);assert.equal(v.progress,2);
+});
