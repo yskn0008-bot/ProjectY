@@ -125,6 +125,8 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('YOS_DAYSTREAM_DIRECT_IMPORTED_V1')),null);
   assert.equal(await page.locator('#weekStrip').isVisible(),false);
   assert.equal(await page.locator('.flow-tools').getAttribute('open'),null);
+  assert.equal(await page.locator('#flowEdit').isVisible(),false);
+  await page.locator('.flow-tools > summary').click();
   await page.locator('#flowEdit').click();
   assert.equal(await page.getByText('タイムラインを編集',{exact:true}).first().isVisible(),true);
   assert.equal(await page.locator('.flow-date-row').isVisible(),false);
