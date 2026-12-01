@@ -10,14 +10,17 @@ try{
  assert.equal(res.status(),200);
  await page.locator('#timelinePanel').waitFor();
  const dateTop=await page.locator('.flow-date-row').boundingBox();
- const connectionTop=await page.locator('.native-tools summary').boundingBox();
+ const controlsTop=await page.locator('.flow-tools > summary').boundingBox();
+ assert.equal(await page.locator('.native-tools summary').isVisible(),false,'connection stays inside extra controls');
  const header=await page.locator('.top').boundingBox();
  assert.ok(header && header.y<=12 && dateTop && dateTop.y<=36,'brand and date start at the top on a normal mobile viewport');
  assert.equal(await page.locator('.top').evaluate(el=>getComputedStyle(el,'::before').display),'none','redundant brand hidden');
- assert.equal(await page.locator('#yosChicOverview').isVisible(),true);
+ assert.equal(await page.locator('#yosChicOverview').getAttribute('data-empty'),'');
+ assert.equal(await page.locator('#yosChicOverview').isVisible(),false);
  assert.equal(await page.locator('#yosCompatPanel').getAttribute('open'),null);
- assert.ok(connectionTop && dateTop.y+dateTop.height<=connectionTop.y,'connection controls are below the date');
+ assert.ok(controlsTop && dateTop.y+dateTop.height<=controlsTop.y,'extra controls are below the date');
 
+ await page.locator('.flow-tools > summary').click();
  await page.locator('.native-tools summary').click();
  await page.locator('#yosWebImport').waitFor();
  assert.equal(await page.locator('#yosWebHistory').isVisible(),true);
@@ -203,6 +206,7 @@ try{
  assert.equal(started.kind,'start');
  assert.equal(started.count,3);
  const downloadTask=page.waitForEvent('download');
+ await page.locator('.flow-tools').evaluate(el=>{el.open=true});
  await page.locator('.native-tools').evaluate(el=>{el.open=true});
  await page.locator('#yosWebExport').click();
  const download=await downloadTask;
