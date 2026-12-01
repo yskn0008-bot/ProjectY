@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "kind": "yos-ai-approved-release-retry",
   "approval_basis": "source already merged to main",
-  "source_sha": "ffa852ae59f2de75d5236c1183872cab6828dfe5",
+  "source_sha": "d9ba334ded073b2e66b85cc7741ddab2c364e47f",
   "attempt": 1,
-  "requested_at": "2026-12-01T02:48:33.516Z",
-  "previous_failed_sha": "0f2f86fe033e16f3031a7f0c235219850daaf0f9",
+  "requested_at": "2026-12-01T19:57:32.643Z",
+  "previous_failed_sha": "01d264e9a82176e8e8856fd233e6ca12cfecf6e3",
   "reason": "vercel-rate-limit"
 }
