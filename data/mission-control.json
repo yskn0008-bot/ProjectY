@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-01T10:38:26+09:00",
+  "updated_at": "2026-12-01T10:40:38+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -53,6 +53,16 @@
       "updated_at": "2026-11-30T07:20:42Z"
     },
     {
+      "id": "github-pr-1010",
+      "title": "PR #1010 fix(home): isolate floor KLAP diagnostics and bounded connection setup",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1010",
+      "updated_at": "2026-11-30T06:59:43Z"
+    },
+    {
       "id": "github-pr-1016",
       "title": "PR #1016 feat(widget03): Health / Fitness / Self / LIFE Scriptable widgets (12 sizes)",
       "type": "GitHub PR",
@@ -100,17 +110,7 @@
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1030",
-      "updated_at": "2026-12-01T01:36:23Z"
-    },
-    {
-      "id": "github-pr-1031",
-      "title": "PR #1031 YOS TAXI: iPhone fullscreen and unified visual hierarchy",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1031",
-      "updated_at": "2026-12-01T01:37:42Z"
+      "updated_at": "2026-12-01T01:39:15Z"
     },
     {
       "id": "github-issue-10",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-01T10:38:26+09:00",
+      "last_update": "2026-12-01T10:40:38+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 94件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-01T10:38:26+09:00",
+      "last_update": "2026-12-01T10:40:38+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-01T10:38:26+09:00",
+      "last_update": "2026-12-01T10:40:38+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "4fdb4d33085fc6e38588d7aa350a82037f20eebf0f6d05614d7e8c7a19c77982"
+  "github_snapshot_hash": "45e85bbc3e96e00494cc68b1146bb052c5802ed96da3d631d3f04484fe635b84"
 }
