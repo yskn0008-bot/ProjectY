@@ -653,6 +653,8 @@ body.yos-daystream-web .top::before{display:none}
 #notice{margin:0 16px}
 #yosChicOverview strong{font-size:16px}
 .flow-tools .native-tools{padding:0}
+/* Explicitly hide closed disclosure contents, including nested details in WebKit. */
+.flow-tools:not([open]) > :not(summary),.native-tools:not([open]) > :not(summary){display:none!important}
 </style><script src="./source-adapters.js"></script><script src="../../life/calendar/native-bridge.js"></script></head><body class="yos-daystream-web">
 <div class="app">
   <div class="top">
