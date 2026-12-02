@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-01T13:28:42+09:00",
+  "updated_at": "2026-12-02T13:13:32+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-c75b7e3d6dc0",
+      "title": "chore(yos-ai): retry deferred approved release (1/4)",
+      "completed_at": "2026-12-01T19:57:34Z",
+      "result": "GitHub mainへ反映（c75b7e3）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c75b7e3d6dc056ad39e31eb60e8c689f025c4ca8"
+    },
+    {
       "id": "github-commit-401352eeddd8",
       "title": "Remove the blue background glow in DAYSTREAM (#1033)",
       "completed_at": "2026-12-01T04:27:59Z",
@@ -241,13 +248,6 @@
       "completed_at": "2026-12-01T02:48:36Z",
       "result": "GitHub mainへ反映（01d264e）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/01d264e9a82176e8e8856fd233e6ca12cfecf6e3"
-    },
-    {
-      "id": "github-commit-de5b38b62947",
-      "title": "YOS TAXI｜月間目標設定・カレンダー売上強調・戦略簡潔化 (#1030)",
-      "completed_at": "2026-12-01T01:46:19Z",
-      "result": "GitHub mainへ反映（de5b38b）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/de5b38b62947639acd384716e70a444bdd32f14b"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-01T13:28:42+09:00",
+      "last_update": "2026-12-02T13:13:32+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-01T13:28:42+09:00",
+      "last_update": "2026-12-02T13:13:32+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-01T13:28:42+09:00",
+      "last_update": "2026-12-02T13:13:32+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "fe634f781f98d8939b0546ed10ace01df44656e50cb30ca4c6c6af0c46668801"
+  "github_snapshot_hash": "0fbd31e6050ef0cf276db082d72ddc799565e65f9104e506bbddb2ac94a18e31"
 }
