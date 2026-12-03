@@ -1432,6 +1432,7 @@ html,body,.app{background:#141516;color:#f1efeb}
  // Keep the original buttons and handlers; only their DOM positions change.
  (function taxiLayoutSwap(){
    const sales=$('sales-view'), control=$('status-btn'), strategy=$('cockpit-yos');
+   if(!sales || !control || !strategy || typeof document.createComment!=='function' || typeof control.before!=='function' || typeof strategy.before!=='function')return;
    const key='yos-taxi:sales-card-order:v1';
    const positions=[document.createComment('taxi-control-position'),document.createComment('taxi-strategy-position')];
    control.before(positions[0]); strategy.before(positions[1]);
