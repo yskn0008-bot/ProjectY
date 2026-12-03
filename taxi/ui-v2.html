@@ -512,6 +512,12 @@ html,body,.app{background:#141516;color:#f1efeb}
 @media(max-height:760px){.view.sales .sales-card{flex:3 0 133px;min-height:133px;padding:8px 10px;gap:5px}.view.sales .sales-card .metrics .main-value{font-size:clamp(32px,10vw,45px)}.view.sales .pace-card{padding:6px 8px}.view.sales .cockpit-tile{padding:5px 7px}.view.sales .quick{flex:1 0 48px}.view.sales .pace-card p{font-size:12px}}
 @media(max-height:650px){.view.sales .sales-card{flex:0 0 123px;min-height:123px}.view.sales .pace-card,.view.sales .cockpit-actions{flex:0 0 auto}.view.sales .quick{flex:0 0 48px}.view.sales .pace-grid small,.view.sales .cockpit-tile small,.view.sales .cockpit-tile span{font-size:12px}}
 
+
+/* TAXI: hold one card, tap the other to swap without running it. */
+#sales-view [data-taxi-swap]{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+#sales-view [data-taxi-selected]{outline:2px solid #f0cf8c;outline-offset:-3px}
+#sales-view [data-taxi-destination]{outline:1px dashed #f0cf8c;outline-offset:-3px}
+.taxi-swap-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -538,11 +544,13 @@ html,body,.app{background:#141516;color:#f1efeb}
 <div class="header-inner"><div class="slash"></div><div class="branding"><h1>YOS TAXI</h1><p>沖縄交通｜営業ダッシュボード</p></div><span class="preview-id">開発版・未同期</span></div>
 </header>
 <main class="view active sales" id="sales-view" aria-label="営業・売上画面">
-<button class="panel status-card" id="status-btn" type="button" aria-label="営業状態・営業開始終了を操作"><span class="status-dot off" id="status-dot"></span><strong class="status-label"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button>
+<span class="taxi-swap-sr" id="taxi-swap-hint">長押し、または Shift+Enter で、営業コントロールと営業戦略の位置を交換できます。</span>
+<span class="taxi-swap-sr" id="taxi-swap-status" role="status"></span>
+<button class="panel status-card" id="status-btn" data-taxi-swap="control" aria-describedby="taxi-swap-hint" type="button" aria-label="営業状態・営業開始終了を操作"><span class="status-dot off" id="status-dot"></span><strong class="status-label"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button>
 <section class="panel sales-card" aria-label="売上と目標"><div class="metrics"><div><span>本日の売上</span><strong class="main-value" id="sales-value">—</strong></div><div><span>目標</span><strong id="target-value">—</strong></div><div><span>達成率</span><strong class="gold" id="progress-value">—</strong></div></div><div class="bar"><b id="progress-bar"></b></div></section>
 <section class="panel pace-card" aria-label="売上ペース管理"><div class="pace-heading">本日の営業ペース </div><div class="pace-grid"><div><small>残り営業可能時間</small><strong id="remaining-shift">未確認</strong></div><div><small>目標まで</small><strong id="remaining-target">未確認</strong></div><div><small>必要売上時給</small><strong id="required-hourly">算出不可</strong></div><div><small>現在の売上時給</small><strong id="confirmed-hourly">算出不可</strong></div></div><p id="pace-note">既存勤務予定・目標・日報を確認後に表示します。</p></section><div class="quick"><button type="button" class="photo" id="photo-btn"><svg><use href="#icon-camera"/></svg><span class="copy"><b>経過日報を送る</b><small>写真を選択・共有（未同期）</small></span><svg class="arrow"><use href="#icon-arrow"/></svg></button></div>
 <input id="photo-input" type="file" accept="image/*" hidden>
-<section class="cockpit-actions" aria-label="営業支援"><div class="panel cockpit-tile"><small>空車・待機タイマー</small><strong id="cockpit-wait-time">--:--</strong><span id="cockpit-wait-next">待機未開始</span><button type="button" id="cockpit-wait-toggle">営業中に利用</button></div><button type="button" class="panel cockpit-tile" id="cockpit-research"><small>営業リサーチ</small><strong>情報を確認 ›</strong><span id="cockpit-research-status">天候・イベント・交通</span></button></section><button type="button" class="panel cockpit-consult" id="cockpit-yos">YOSに営業相談する ›</button><button type="button" class="decision" id="decision-btn"><small>◎ 次の判断（仮説）</small><strong id="decision-text">那覇中心部の需要を確認</strong><span id="decision-sub">同一待機は15分を目安に再評価</span></button>
+<section class="cockpit-actions" aria-label="営業支援"><div class="panel cockpit-tile"><small>空車・待機タイマー</small><strong id="cockpit-wait-time">--:--</strong><span id="cockpit-wait-next">待機未開始</span><button type="button" id="cockpit-wait-toggle">営業中に利用</button></div><button type="button" class="panel cockpit-tile" id="cockpit-research"><small>営業リサーチ</small><strong>情報を確認 ›</strong><span id="cockpit-research-status">天候・イベント・交通</span></button></section><button type="button" class="panel cockpit-consult" id="cockpit-yos" data-taxi-swap="strategy" aria-describedby="taxi-swap-hint">YOSに営業相談する ›</button><button type="button" class="decision" id="decision-btn"><small>◎ 次の判断（仮説）</small><strong id="decision-text">那覇中心部の需要を確認</strong><span id="decision-sub">同一待機は15分を目安に再評価</span></button>
 <section class="panel periods" aria-label="時間帯別営業プラン"><button class="period" type="button" data-band="0"><time>17–22</time><b>久茂地・牧志</b><small>回転を重視</small><svg><use href="#icon-arrow"/></svg></button><button class="period" type="button" data-band="1"><time>22–02</time><b>松山・久茂地</b><small>重点（仮説）</small><svg><use href="#icon-arrow"/></svg></button><button class="period" type="button" data-band="2"><time>02–05</time><b>降車先・帰庫動線</b><small>残存需要</small><svg><use href="#icon-arrow"/></svg></button></section>
 <section class="panel kpis" aria-label="営業指標"><div><span class="kpi-label"><svg><use href="#icon-people"/></svg>降車記録</span><strong class="kpi-value" id="ride-count">0件</strong></div><div><span class="kpi-label"><svg><use href="#icon-coin"/></svg>売上時給</span><strong class="kpi-value" id="hourly-value">—</strong></div><div><span class="kpi-label"><svg><use href="#icon-tag"/></svg>平均単価</span><strong class="kpi-value" id="average-value">—</strong></div><div class="pending"><span class="kpi-label"><svg><use href="#icon-alert"/></svg>未照合</span><strong class="kpi-value" id="pending-count">0件</strong></div></section>
 <div class="footer-card"><svg><use href="#icon-info"/></svg><span id="last-reflected">日報の最終反映：なし</span><i></i><svg><use href="#icon-link"/></svg><span id="sync-status">Notion未接続</span></div>
@@ -1420,6 +1428,101 @@ html,body,.app{background:#141516;color:#f1efeb}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderWait();renderYosSend()}});
  addEventListener('pageshow',()=>{renderWait();renderYosSend()});
  window.YOSTaxiPreview={debugState:()=>structuredClone(state),recordDropoff:stampDropoff,navigate,activeBand,waitClock:{get:()=>waitView(),start:startWait,stop:finishWait,refresh:renderWait},fieldReport:{list:()=>structuredClone(currentFields()),record:reportField,undo:undoField,refresh:renderField,prepareYosRequest:prepareYosFieldRequest,sendToYos:sendFieldToYos}};
+
+ // Keep the original buttons and handlers; only their DOM positions change.
+ (function taxiLayoutSwap(){
+   const sales=$('sales-view'), control=$('status-btn'), strategy=$('cockpit-yos');
+   if(!sales || !control || !strategy || typeof document.createComment!=='function' || typeof control.before!=='function' || typeof strategy.before!=='function')return;
+   const key='yos-taxi:sales-card-order:v1';
+   const positions=[document.createComment('taxi-control-position'),document.createComment('taxi-strategy-position')];
+   control.before(positions[0]); strategy.before(positions[1]);
+   const announce=text=>{$('taxi-swap-status').textContent=text;toast(text)};
+   function apply(swapped){
+     const focused=document.activeElement;
+     positions[0].after(swapped?strategy:control);
+     positions[1].after(swapped?control:strategy);
+     if(focused===control||focused===strategy)focused.focus({preventScroll:true});
+   }
+   let swapped=false;
+   try{swapped=localStorage.getItem(key)==='strategy-first'}catch{}
+   if(swapped)apply(true);
+   let hold=null, selected=null, swallow=null, expiry=null;
+   const getCard=e=>e.target.closest?.('#sales-view [data-taxi-swap]')??null;
+   function cancelHold(){if(hold)clearTimeout(hold.timer);hold=null}
+   function clearSelection(){
+     clearTimeout(expiry);
+     selected?.removeAttribute('data-taxi-selected');
+     control.removeAttribute('data-taxi-destination');
+     strategy.removeAttribute('data-taxi-destination');
+     selected=null;
+   }
+   function select(card){
+     clearSelection();
+     selected=card;
+     card.setAttribute('data-taxi-selected','');
+     (card===control?strategy:control).setAttribute('data-taxi-destination','');
+     announce('入れ替え先をタップ');
+     expiry=setTimeout(clearSelection,10000);
+   }
+   function exchange(card){
+     const source=selected;
+     clearSelection();
+     if(card===source)return;
+     const value=swapped?'control-first':'strategy-first';
+     try{
+       localStorage.setItem(key,value);
+       if(localStorage.getItem(key)!==value)throw Error('layout save');
+     }catch{
+       announce('配置を保存できませんでした');
+       return;
+     }
+     swapped=!swapped;
+     apply(swapped);
+     announce('配置を保存しました');
+   }
+   sales.addEventListener('pointerdown',e=>{
+     swallow=null;
+     if(!e.isPrimary){cancelHold();clearSelection();return}
+     const card=getCard(e);
+     if(!card||e.button!==0||selected)return;
+     cancelHold();
+     const next={card,id:e.pointerId,x:e.clientX,y:e.clientY,ready:false};
+     next.timer=setTimeout(()=>{if(hold===next)next.ready=true},500);
+     hold=next;
+   });
+   document.addEventListener('pointermove',e=>{
+     if(hold?.id===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12){
+       if(hold.ready)swallow={card:hold.card,until:performance.now()+850};
+       cancelHold();
+     }
+   });
+   document.addEventListener('pointerup',e=>{
+     if(hold?.id!==e.pointerId)return;
+     const completed=hold;
+     cancelHold();
+     if(!completed.ready)return;
+     swallow={card:completed.card,until:performance.now()+850};
+     if(getCard(e)===completed.card)select(completed.card);
+   });
+   document.addEventListener('pointercancel',()=>{cancelHold();clearSelection()});
+   sales.addEventListener('contextmenu',e=>{if(getCard(e))e.preventDefault()});
+   document.addEventListener('click',e=>{
+     const card=getCard(e);
+     if(swallow&&e.detail>0&&card===swallow.card&&performance.now()<swallow.until){
+       swallow=null;e.preventDefault();e.stopImmediatePropagation();return;
+     }
+     if(!selected)return;
+     if(!card){clearSelection();return}
+     e.preventDefault();e.stopImmediatePropagation();exchange(card);
+   },true);
+   document.addEventListener('keydown',e=>{
+     if(e.key==='Escape'){cancelHold();clearSelection();return}
+     const card=getCard(e);
+     if(e.key==='Enter'&&e.shiftKey&&card){e.preventDefault();select(card)}
+   });
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHold();clearSelection()}});
+   window.addEventListener('blur',()=>{cancelHold();clearSelection()});
+ })();
  if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
 })();
 </script>
