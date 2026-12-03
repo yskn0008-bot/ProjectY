@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-03T22:15:20+09:00",
+  "updated_at": "2026-12-03T23:53:40+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -31,16 +31,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1014",
       "updated_at": "2026-11-30T08:27:14Z"
-    },
-    {
-      "id": "github-pr-1034",
-      "title": "PR #1034 YOS TAXI TODAY R1 — safe publication candidate",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1034",
-      "updated_at": "2026-12-03T13:14:23Z"
     },
     {
       "id": "github-pr-1035",
@@ -111,6 +101,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1027",
       "updated_at": "2026-11-30T18:02:06Z"
+    },
+    {
+      "id": "github-pr-999",
+      "title": "PR #999 YOS JOURNAL｜既存制作ショートカットをproduction modeへ接続",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
+      "updated_at": "2026-11-30T05:28:39Z"
     },
     {
       "id": "github-issue-10",
@@ -215,39 +215,39 @@
   ],
   "recently_completed": [
     {
-      "id": "github-commit-c75b7e3d6dc0",
-      "title": "chore(yos-ai): retry deferred approved release (1/4)",
-      "completed_at": "2026-12-01T19:57:34Z",
-      "result": "GitHub mainへ反映（c75b7e3）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c75b7e3d6dc056ad39e31eb60e8c689f025c4ca8"
+      "id": "github-commit-f80b8cd2cbab",
+      "title": "Merge pull request #1034 from yskn0008-bot/yos-taxi-today-r1-safe-20261203",
+      "completed_at": "2026-12-03T14:52:48Z",
+      "result": "GitHub mainへ反映（f80b8cd）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f80b8cd2cbabf8b657e900d073f8b939d5db0ff0"
     },
     {
-      "id": "github-commit-401352eeddd8",
-      "title": "Remove the blue background glow in DAYSTREAM (#1033)",
-      "completed_at": "2026-12-01T04:27:59Z",
-      "result": "GitHub mainへ反映（401352e）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/401352eeddd899f8758bdcadee67e80b161e3c1b"
+      "id": "github-commit-5acad633fd67",
+      "title": "Pin tested TODAY R1 candidate only",
+      "completed_at": "2026-12-03T13:13:33Z",
+      "result": "GitHub mainへ反映（5acad63）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5acad633fd673ff9f8c7a41f0e6ff632cc097684"
     },
     {
-      "id": "github-commit-f08f824f048e",
-      "title": "DAYSTREAM｜予定が空の日の表示を整理 (#1032)",
-      "completed_at": "2026-12-01T04:13:32Z",
-      "result": "GitHub mainへ反映（f08f824）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f08f824f048e54facbd0c15cf91ad107f2efc968"
+      "id": "github-commit-15fe2bf7f2f9",
+      "title": "Retain startup and guarded action assertions for approved four-tab TODAY design",
+      "completed_at": "2026-12-03T13:13:30Z",
+      "result": "GitHub mainへ反映（15fe2bf）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/15fe2bf7f2f942248718a9d23eb76ffb221ec67a"
     },
     {
-      "id": "github-commit-024bd373211f",
-      "title": "DAYSTREAM・Timeline｜予定の操作を簡素化 (#1029)",
-      "completed_at": "2026-12-01T04:06:26Z",
-      "result": "GitHub mainへ反映（024bd37）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/024bd373211f6051eaefa18c8ea2828919321a77"
+      "id": "github-commit-cb4a18376205",
+      "title": "Preserve existing salary estimate on analysis without changing TODAY cockpit",
+      "completed_at": "2026-12-03T13:13:27Z",
+      "result": "GitHub mainへ反映（cb4a183）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/cb4a1837620599b951291bc839d2732ea32fc7b2"
     },
     {
-      "id": "github-commit-01d264e9a821",
-      "title": "chore(yos-ai): retry deferred approved release (1/4)",
-      "completed_at": "2026-12-01T02:48:36Z",
-      "result": "GitHub mainへ反映（01d264e）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/01d264e9a82176e8e8856fd233e6ca12cfecf6e3"
+      "id": "github-commit-68e2ec96790d",
+      "title": "Pin only TAXI TODAY R1 safe candidate in existing catalog",
+      "completed_at": "2026-12-03T13:06:29Z",
+      "result": "GitHub mainへ反映（68e2ec9）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/68e2ec96790d3f6737795853bcba69d1d0a06eba"
     },
     {
       "id": "complete-002",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1034をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-03T22:15:20+09:00",
+      "last_update": "2026-12-03T23:53:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-03T22:15:20+09:00",
+      "last_update": "2026-12-03T23:53:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1034をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-03T22:15:20+09:00",
+      "last_update": "2026-12-03T23:53:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "9c0da48d9590d05ebf2b206dd230a85ac292bc40a704a830c9070fa34d052285"
+  "github_snapshot_hash": "91c8691c4d1fbb786b51c593532b0f9004a3cad7c9bb9fd5dc72fcd7bedf62b3"
 }
