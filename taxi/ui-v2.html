@@ -622,6 +622,12 @@ body:has(#sales-view.active){background:#101313}
 #sales-view #status-btn[data-phase="ended"] {background:#242927;border-color:#393f3c}
 #sales-view #status-btn[data-phase="ended"] .today-icon {color:#94a49b}
 #sales-view .today-wait-command svg {color:#bccce1}
+
+.app:has(#sales-view.active)>.header{display:none}
+#sales-view #status-btn .shift-runtime-status {display:none}
+#sales-view .today-state .status-label {display:inline;font-size:17px;font-weight:740;line-height:1.12}
+#sales-view .today-actions #photo-btn .copy {display:block}
+#sales-view .today-actions #photo-btn .copy b {display:block;font-size:clamp(12px,4.58vw,16px);white-space:normal;line-height:1.1;word-break:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -655,7 +661,7 @@ body:has(#sales-view.active){background:#101313}
 <main class="view active sales" id="sales-view" aria-label="営業・売上画面">
 <span class="taxi-swap-sr" id="taxi-swap-hint">長押し、または Shift+Enter で、営業コントロールと営業戦略の位置を交換できます。</span>
 <span class="taxi-swap-sr" id="taxi-swap-status" role="status"></span>
-<section class="today-intro" aria-label="営業日"><div><span>TODAY / 営業</span><strong id="today-date">—</strong></div><div class="today-state"><i id="today-state-dot"></i><span id="today-state-label">営業前</span></div></section>
+<section class="today-intro" aria-label="営業日"><div><span>TODAY / 営業</span><strong id="today-date">—</strong></div><div class="today-state"><i id="today-state-dot"></i><span class="status-label" id="today-state-label">営業前</span></div></section>
 <section class="panel today-meter" aria-label="売上と営業ペース">
  <div class="today-values">
   <div class="today-k"><small>売上 <span class="today-goal">/ 目標 <span id="target-value">—</span></span></small><strong id="sales-value">—</strong></div>
@@ -666,9 +672,9 @@ body:has(#sales-view.active){background:#101313}
  <div class="today-meter-foot"><span>達成率 <b id="progress-value">—</b></span><span id="today-started">開始時刻 未記録</span></div>
 </section>
 <section class="today-actions" aria-label="営業操作">
- <div class="today-swap-slot"><button class="panel status-card" id="status-btn" data-taxi-swap="control" aria-describedby="taxi-swap-hint" type="button" aria-label="営業状態・営業開始終了を操作"><svg class="today-icon" aria-hidden="true"><use id="today-shift-glyph" href="#taxi-shift-start"/></svg><b id="today-shift-action">営業開始</b><span class="status-dot off" id="status-dot"></span><strong class="status-label"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button></div>
+ <div class="today-swap-slot"><button class="panel status-card" id="status-btn" data-taxi-swap="control" aria-describedby="taxi-swap-hint" type="button" aria-label="営業状態・営業開始終了を操作"><svg class="today-icon" aria-hidden="true"><use id="today-shift-glyph" href="#taxi-shift-start"/></svg><b id="today-shift-action">営業開始</b><span class="status-dot off" id="status-dot"></span><strong class="shift-runtime-status"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button></div>
  <button type="button" id="cockpit-wait-toggle" class="today-command today-wait-command" aria-label="営業中に利用" title="営業中に利用"><svg aria-hidden="true"><use id="today-wait-glyph" href="#taxi-wait-start"/></svg></button>
- <button type="button" class="photo" id="photo-btn" aria-label="撮影・日報" title="撮影・日報"><svg aria-hidden="true"><use href="#icon-camera"/></svg><span class="copy"><b>撮影・日報</b></span><svg class="arrow"><use href="#icon-arrow"/></svg></button>
+ <button type="button" class="photo" id="photo-btn" aria-label="経過日報を送る" title="経過日報を送る"><svg aria-hidden="true"><use href="#icon-camera"/></svg><span class="copy"><b>経過日報を送る</b></span><svg class="arrow"><use href="#icon-arrow"/></svg></button>
  <button type="button" class="panel cockpit-tile" id="cockpit-research" aria-label="営業リサーチ" title="営業リサーチ"><svg class="today-icon" aria-hidden="true"><use href="#icon-target"/></svg><b>リサーチ</b><span id="cockpit-research-status">天候・イベント・交通</span></button>
 </section>
 <input id="photo-input" type="file" accept="image/*" hidden>
@@ -1094,15 +1100,15 @@ body:has(#sales-view.active){background:#101313}
  $('today-state-label').textContent=$('status-label').textContent;
  $('today-state-dot').classList.toggle('on',active);
  const shiftPhase=active?'active':isEnded()?'ended':'idle',shiftAction=active?'営業終了':isEnded()?'営業終了済み':'営業開始';
- const shift=$('status-btn');shift.dataset.phase=shiftPhase;shift.setAttribute('aria-label',shiftAction);shift.title=shiftAction;$('today-shift-action').textContent=shiftAction;
- $('today-shift-glyph').setAttribute('href',active?'#taxi-shift-stop':isEnded()?'#taxi-shift-done':'#taxi-shift-start');
+ const shift=$('status-btn');shift.dataset.phase=shiftPhase;shift.setAttribute?.('aria-label',shiftAction);shift.title=shiftAction;$('today-shift-action').textContent=shiftAction;
+ $('today-shift-glyph').setAttribute?.('href',active?'#taxi-shift-stop':isEnded()?'#taxi-shift-done':'#taxi-shift-start');
  $('today-started').textContent=stamp?'営業開始 '+time(stamp):'開始時刻 未記録';
  const left=$('remaining-shift'),tm=left.textContent.match(/^(\d+)h(?: (\d+)m)?$/);
  if(tm){
    left.title=tm[1]+'時間'+(tm[2]??'00')+'分';
    putTodayClock(left,tm[1]+':'+(tm[2]??'00'));
- }else if(!left.firstElementChild){left.removeAttribute('title');}
- for(const id of ['confirmed-hourly','required-hourly'])if($(id).textContent==='算出不可')$(id).textContent='—';
+ }else if(!left.firstElementChild){left.removeAttribute?.('title');}
+
  decorateTodayNumbers();
  }
  function renderHistory(){const list=$('history-list');list.replaceChildren();const events=dayEvents().slice().reverse();if(!events.length){const el=document.createElement('div');el.className='log';el.textContent='この営業日の記録はまだありません。';list.append(el)}events.forEach(e=>{const row=document.createElement(e.type==='dropoff'?'button':'div');if(e.type==='dropoff')row.type='button';row.className='log'+(e.voidedAt?' voided':'');const a=document.createElement('div');const title=document.createElement('b');title.textContent=e.type==='dropoff'?(e.voidedAt?'降車記録・取消済':'降車時刻'):e.type==='shift_start'?'営業開始':'営業終了';const caption=document.createElement('small');caption.textContent=' '+time(e.at,true)+' ・ '+(e.type==='dropoff'?(e.voidedAt?'取消履歴':'日報未照合'):'端末内記録');a.append(title,document.createElement('br'),caption);const b=document.createElement('span');b.className='badge';b.textContent=e.type==='dropoff'?'訂正':'端末内';row.append(a,b);if(e.type==='dropoff')row.addEventListener('click',()=>{openSheet(e.voidedAt?'降車記録を復帰':'降車記録を取り消す',`記録時刻 ${time(e.at,true)}。取り消しても履歴は削除しません。`,[{text:e.voidedAt?'取消を戻す':'記録を取消',primary:true,run:()=>{const s=structuredClone(state);const target=s.events.find(x=>x.id===e.id);if(!target)return;if(target.voidedAt)delete target.voidedAt;else target.voidedAt=instant();if(save(s)){render();toast('降車記録の状態を更新しました')}}}])});list.append(row)})}
@@ -1306,8 +1312,8 @@ body:has(#sales-view.active){background:#101313}
    btn.dataset.running=String(v.running);
    btn.disabled=waitData.error||(!v.running&&!isActive());
    const action=v.running?'待機終了':isActive()?'待機開始':'営業中に利用';
-   btn.setAttribute('aria-label',action);btn.title=action;
-   $('today-wait-glyph').setAttribute('href',v.running?'#taxi-wait-stop':'#taxi-wait-start');
+   btn.setAttribute?.('aria-label',action);btn.title=action;
+   $('today-wait-glyph').setAttribute?.('href',v.running?'#taxi-wait-stop':'#taxi-wait-start');
    $('cockpit-wait-next').textContent=v.running?v.next:'待機未開始';
    if(v.running){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(v.startedAt))/1000));putTodayClock(clock,String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'))}else putTodayClock(clock,'--:--');
  }
