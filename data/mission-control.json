@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-04T12:37:21+09:00",
+  "updated_at": "2026-12-04T12:40:51+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -41,16 +41,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1035",
       "updated_at": "2026-12-03T13:13:40Z"
-    },
-    {
-      "id": "github-pr-1037",
-      "title": "PR #1037 TAXI Web: simplify today screen and shift controls",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1037",
-      "updated_at": "2026-12-04T03:36:37Z"
     },
     {
       "id": "github-pr-1005",
@@ -111,6 +101,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1027",
       "updated_at": "2026-11-30T18:02:06Z"
+    },
+    {
+      "id": "github-pr-999",
+      "title": "PR #999 YOS JOURNAL｜既存制作ショートカットをproduction modeへ接続",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
+      "updated_at": "2026-11-30T05:28:39Z"
     },
     {
       "id": "github-issue-10",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-e021f56ff45b",
+      "title": "TAXI Web: simplify today screen and shift controls (#1037)",
+      "completed_at": "2026-12-04T03:39:50Z",
+      "result": "GitHub mainへ反映（e021f56）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/e021f56ff45b3dfb143df7cddd49701e496e0e59"
+    },
+    {
       "id": "github-commit-a3780e6732e8",
       "title": "TAXI Web: swap sales cards with a long press (#1036)",
       "completed_at": "2026-12-03T15:21:23Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/15fe2bf7f2f942248718a9d23eb76ffb221ec67a"
     },
     {
-      "id": "github-commit-cb4a18376205",
-      "title": "Preserve existing salary estimate on analysis without changing TODAY cockpit",
-      "completed_at": "2026-12-03T13:13:27Z",
-      "result": "GitHub mainへ反映（cb4a183）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/cb4a1837620599b951291bc839d2732ea32fc7b2"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1037をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-04T12:37:21+09:00",
+      "last_update": "2026-12-04T12:40:51+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-04T12:37:21+09:00",
+      "last_update": "2026-12-04T12:40:51+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1037をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-04T12:37:21+09:00",
+      "last_update": "2026-12-04T12:40:51+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "d60e5ad487f9c527562fb3e291d7afdc8c0e13b791f623e39c56fff63bf274d2"
+  "github_snapshot_hash": "9c909d903efcb8dabf03f8fabd6f5ea42a13654066507c0567dfe6e603dcea8d"
 }
