@@ -1392,14 +1392,16 @@ test('daily cockpit uses recorded shift and existing target without inventing br
   await expect(page.locator('#remaining-shift')).toHaveText('未確認');
   await page.locator('#status-btn').click();
   await page.locator('#modal-actions button.primary').click();
-  await expect(page.locator('#remaining-shift')).toHaveText('9h 00m');
+  await expect(page.locator('#remaining-shift')).toHaveText('9:00');
   await expect(page.locator('#required-hourly')).toHaveText('¥3,333');
   await expect(page.locator('#confirmed-hourly')).toHaveText('算出不可');
   await page.locator('#cockpit-wait-toggle').click();
-  await expect(page.locator('#cockpit-wait-toggle')).toHaveText('待機終了');
+  await expect(page.locator('#cockpit-wait-toggle')).toHaveAccessibleName('待機終了');
+  await expect(page.locator('#today-wait-glyph')).toHaveAttribute('href','#taxi-wait-stop');
   await expect(page.locator('#cockpit-wait-time')).toHaveText('00:00');
   await page.locator('#cockpit-wait-toggle').click();
-  await expect(page.locator('#cockpit-wait-toggle')).toHaveText('待機開始');
+  await expect(page.locator('#cockpit-wait-toggle')).toHaveAccessibleName('待機開始');
+  await expect(page.locator('#today-wait-glyph')).toHaveAttribute('href','#taxi-wait-start');
 });
 
 test('real-device feedback: sales hierarchy, matte strategy, contrast and preserved tap targets', async ({page},testInfo)=>{
@@ -1409,14 +1411,22 @@ test('real-device feedback: sales hierarchy, matte strategy, contrast and preser
   const sales=await page.evaluate(()=>{
     const box=id=>document.querySelector(id).getBoundingClientRect();
     const font=id=>parseFloat(getComputedStyle(document.querySelector(id)).fontSize);
-    return {height:box('.sales-card').height,salesFont:font('#sales-value'),targetFont:font('#target-value'),gap:box('.pace-card').top-box('.sales-card').bottom,wait:box('#cockpit-wait-toggle').height,scroll:document.querySelector('#sales-view').scrollHeight-document.querySelector('#sales-view').clientHeight};
+    const meter=box('.today-meter'), actions=box('.today-actions'), timer=box('.today-timer');
+    const buttons=['#status-btn','#cockpit-wait-toggle','#photo-btn','#cockpit-research'].map(id=>{const b=box(id);return {w:b.width,h:b.height};});
+    const values=['#sales-value','#target-value','#remaining-shift','#required-hourly','#confirmed-hourly'].map(id=>{const b=box(id);return b.top>=meter.top&&b.left>=meter.left&&b.right<=meter.right&&b.bottom<=meter.bottom;});
+    const main=document.querySelector('#sales-view'), bounds=main.getBoundingClientRect();
+    return {salesFont:font('#sales-value'),targetFont:font('#target-value'),values,buttons,
+      ordered:meter.bottom<=actions.top&&actions.bottom<=timer.top&&timer.bottom<=bounds.bottom,
+      scroll:main.scrollHeight-main.clientHeight};
   });
-  expect(sales.height).toBeGreaterThanOrEqual(153);
-  expect(sales.salesFont).toBeGreaterThanOrEqual(36);
+  expect(sales.salesFont).toBeGreaterThanOrEqual(30);
   expect(sales.salesFont).toBeGreaterThan(sales.targetFont);
-  expect(sales.gap).toBeLessThanOrEqual(6);
-  expect(sales.wait).toBeGreaterThanOrEqual(44);
+  expect(sales.values.every(Boolean)).toBe(true);
+  expect(sales.ordered).toBe(true);
+  for(const button of sales.buttons){expect(button.w).toBeGreaterThanOrEqual(44);expect(button.h).toBeGreaterThanOrEqual(44);}
   expect(sales.scroll).toBeLessThanOrEqual(2);
+  await expect(page.locator('#status-btn')).toHaveAccessibleName('営業開始');
+  await expect(page.locator('#today-shift-glyph')).toHaveAttribute('href','#taxi-shift-start');
   await page.screenshot({path:resolve(artifactRoot,testInfo.project.name+'-field-sales.png')});
   await page.locator('[data-page="strategy"]').click();
   const colors=await page.evaluate(()=>{

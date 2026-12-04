@@ -518,10 +518,125 @@ html,body,.app{background:#141516;color:#f1efeb}
 #sales-view [data-taxi-selected]{outline:2px solid #f0cf8c;outline-offset:-3px}
 #sales-view [data-taxi-destination]{outline:1px dashed #f0cf8c;outline-offset:-3px}
 .taxi-swap-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* TAXI TODAY: presentation only, preserving existing actions and data. */
+body:has(#sales-view.active){background:#101313}
+.app:has(#sales-view.active){background:#141717;box-shadow:none;--today-line:#343a38;--today-dim:#aebbb6;--today-mint:#9bd6bc}
+.app:has(#sales-view.active) .header{min-height:0;padding:calc(12px + var(--safe-top)) 18px 9px;border-bottom:1px solid #2c3230;align-items:center}
+.app:has(#sales-view.active) :is(.mount,.slash,.branding p){display:none}
+.app:has(#sales-view.active) .header-inner{padding:0}
+.app:has(#sales-view.active) .branding h1{font-style:normal;font-size:17px;font-weight:820;letter-spacing:.15em;text-shadow:none}
+.app:has(#sales-view.active) .preview-id{display:block;align-self:center;color:#b8c2be;border-color:#3d4944;background:none;font-size:10px;font-weight:650}
+#sales-view.active{padding:9px 14px 8px;gap:9px;overflow:auto;overscroll-behavior:contain;background:none;font-variant-numeric:tabular-nums}
+#sales-view>section,#sales-view>details{flex:0 0 auto}
+#sales-view .today-intro{display:flex;align-items:flex-end;justify-content:space-between;padding:0 2px 1px;gap:4px}
+.today-intro>div:first-child{display:grid;gap:3px}
+.today-intro>div>span:first-child{font-size:10px;letter-spacing:.14em;color:#a6b7af;font-weight:740}
+#today-date{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.035em}
+.today-state{display:flex;align-items:center;gap:7px;border:1px solid #3a4840;border-radius:100px;padding:6px 9px;color:#ebf1ed;font-size:11px;font-weight:700}
+.today-state i{height:6px;width:6px;flex:0 0 6px;border-radius:50%;background:#929d99}.today-state i.on{background:var(--today-mint)}
+#sales-view :is(.today-meter,.today-timer,.today-aion,.today-details){background:#1e2221;border:1px solid var(--today-line);box-shadow:none;border-radius:15px}
+.today-meter{padding:12px 13px 9px}
+.today-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:10px}
+.today-k small{display:block;color:var(--today-dim);font-size:clamp(11px,3.17vw,13px);white-space:nowrap;font-weight:620}
+.today-goal{font-size:.91em;color:#b5c6bc}
+.today-k strong{display:block;margin-top:3px;color:#f1f5f3;font-size:clamp(24px,7.2vw,33px);line-height:1.12;font-weight:800;letter-spacing:-.063em;white-space:nowrap}
+#sales-view .bar{height:5px;margin:11px 0 6px;background:#363e3a}
+#sales-view .bar b{background:#96cbb4;box-shadow:none}
+.today-meter-foot{display:flex;justify-content:space-between;color:#bac7c0;font-size:11px;line-height:1.35}
+.today-meter-foot b{color:#ebf2ee}
+.today-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sales-view :is(.today-actions button,.today-swap-slot button){min-width:0;min-height:55px;flex:auto;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:5px 2px;border-radius:11px;border:1px solid #393f3c;background:#242927;color:#e2eae5;font-size:11px;line-height:1.23;font-weight:730;box-shadow:none}
+#sales-view .today-actions button:active,#sales-view .today-swap-slot button:active{background:#343f38}
+#sales-view .today-actions svg,#sales-view .today-swap-slot svg{width:19px;height:19px;color:#b5cebf;stroke-width:1.75}
+#sales-view .today-actions #status-btn{background:#26362f;border-color:#436453;color:#bce5d1}
+#sales-view #status-btn .today-icon{color:#9bd6bc}
+#sales-view .today-wait-command::before{content:"◷";font-size:20px;line-height:20px;color:#bccce1}
+#sales-view .today-wait-command[data-running=true]{background:#283545;border-color:#4a5e78;color:#dce8ff}
+#sales-view .today-wait-command:disabled{opacity:.63}
+#sales-view :is(.status-dot,.status-label,.status-divider,.status-note,#cockpit-research-status,.photo .arrow){display:none}
+.today-timer{padding:10px 13px;display:flex;justify-content:space-between;align-items:center;gap:9px}
+.today-timer div{display:grid;gap:3px}.today-timer small{font-size:11px;font-weight:750;color:#c1cce0}.today-timer div strong{font-size:12px;color:#c6d0cb;line-height:1.22}
+#cockpit-wait-time{font-size:27px;font-weight:780;letter-spacing:-.04em;line-height:1;color:#dbe7f7;white-space:nowrap}
+.today-aion{padding:9px 11px 10px}
+.today-aion-top{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:13px}
+.today-aion-mark{display:grid;place-items:center;width:19px;height:19px;border:1px solid #59667b;border-radius:6px;color:#c8d3ed;font-size:11px;font-weight:820}
+.today-local-flag{margin-left:auto;color:#b3c0b9;font-size:10px}
+.today-aion-body{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:7px;align-items:stretch}
+#sales-view .today-aion .decision{border:0;border-radius:7px;min-height:0;display:grid;align-content:center;background:none;padding:0 4px 0 0;box-shadow:none;gap:3px;overflow:visible}
+#sales-view .decision::after{display:none}
+#sales-view .today-aion .decision strong{color:#edf4ef;white-space:normal;font-size:clamp(15px,4.1vw,17px);max-width:100%;line-height:1.2}
+#sales-view .today-aion .decision span{color:#bac7c0;white-space:normal;line-height:1.35;font-size:11px}
+#sales-view .today-aion .decision small{color:#a4b9b0;font-size:10px;line-height:1.1}
+.today-details summary{min-height:44px;padding:11px 12px;color:#bdcbc3;font-size:12px;cursor:pointer}
+.today-details[open]{padding-bottom:6px}.today-details .panel,.today-details .footer-card{margin:5px;background:#212826;border-color:#47514d;box-shadow:none}
+.today-source{padding:0 10px;font-size:12px;color:#bbc9c1}.today-source p{margin:4px 0}
+.app:has(#sales-view.active) .nav{background:#191e1c;border-color:#353e39;flex:0 0 calc(51px + var(--safe-bottom));height:auto;margin-top:0;padding:2px 6px calc(3px + var(--safe-bottom))}
+.app:has(#sales-view.active) .nav button{color:#aebdb5;min-height:44px;gap:3px;font-size:10px}
+.app:has(#sales-view.active) .nav button.active{color:#a2dcbe}
+.app:has(#sales-view.active) .nav button.active:after{height:2px;box-shadow:none;background:#a2dcbe;width:23px}
+@media(min-height:740px){#sales-view.active{padding-top:13px;gap:12px}.today-meter{padding:15px 15px 12px}.today-values{row-gap:13px}#sales-view .today-actions button{min-height:65px}.today-timer{min-height:66px}.today-aion{padding:11px 13px 12px}}
+@media(max-width:340px){#sales-view.active{padding-left:10px;padding-right:10px}.today-meter{padding-inline:9px}.today-k strong{font-size:23px}}
+.app:has(#sales-view.active)>.header{display:flex}
+.app:has(#sales-view.active) .branding h1{color:#eff5f1}
+.app:has(#sales-view.active) .nav{box-shadow:none}
+.app:has(#sales-view.active) .nav button.active{background:#24342d;box-shadow:none;border-radius:8px}
+#sales-view .today-aion .decision{text-align:left;justify-items:start;justify-content:stretch}
+#sales-view #cockpit-wait-toggle{font-size:11px}
+#sales-view #cockpit-wait-toggle:disabled{background:#242927;color:#c5ceca;border-color:#393f3c}
+@media(min-height:740px){
+#sales-view.active{padding-top:16px;gap:14px}
+.today-meter{padding-block:17px 14px}.today-values{row-gap:17px}
+#sales-view .today-actions button{min-height:68px}.today-timer{min-height:69px}
+.today-aion{padding-block:12px 13px}
+}
+
+/* TAXI numeral rhythm. Priority: normal shift amounts, quick reading, zoom legibility. */
+#sales-view .today-k strong {
+ font-variant-numeric:tabular-nums lining-nums; letter-spacing:.018em;
+ font-weight:710; font-size:clamp(23px,6.8vw,28px); line-height:1.12; white-space:normal;
+}
+#sales-view .today-k #sales-value,#sales-view .today-k #remaining-shift {font-size:clamp(24px,8.2vw,32px);font-weight:735}
+#sales-view .today-k strong .taxi-unit,#cockpit-wait-time .taxi-unit {
+ font-size:.625em;font-weight:650;letter-spacing:0;color:#c6d4ce;
+}
+#sales-view .taxi-unit-prefix {margin-inline-end:.13em}
+#sales-view .taxi-unit-suffix {margin-inline-start:.10em}
+#sales-view .taxi-time-group {display:inline-block;white-space:nowrap}
+#sales-view .taxi-time-group+.taxi-time-group {margin-inline-start:.16em}
+#sales-view #cockpit-wait-time {
+ font-variant-numeric:tabular-nums lining-nums;letter-spacing:.035em;
+ font-size:clamp(23px,7.2vw,28px);font-weight:710;line-height:1.12;white-space:nowrap;
+}
+#sales-view #cockpit-wait-time .taxi-timer-sep {opacity:.76}
+
+
+/* Operational glyphs, fixed targets and named actions. */
+#sales-view .today-values .today-k:nth-child(even) {text-align:right}
+#sales-view .today-actions button {min-height:60px}
+#sales-view .today-actions button svg {width:25px;height:25px}
+#sales-view .today-actions :is(#today-shift-action,#photo-btn .copy,#cockpit-research b) {display:none}
+#sales-view .today-wait-command::before {content:none}
+#sales-view #status-btn[data-phase="active"] {background:#382a26;border-color:#65463b}
+#sales-view #status-btn[data-phase="active"] .today-icon {color:#f0beaa}
+#sales-view #status-btn[data-phase="ended"] {background:#242927;border-color:#393f3c}
+#sales-view #status-btn[data-phase="ended"] .today-icon {color:#94a49b}
+#sales-view .today-wait-command svg {color:#bccce1}
+
+.app:has(#sales-view.active)>.header{display:none}
+#sales-view #status-btn .shift-runtime-status {display:none}
+#sales-view .today-state .status-label {display:inline;font-size:17px;font-weight:740;line-height:1.12}
+#sales-view .today-actions #photo-btn .copy {display:block}
+#sales-view .today-actions #photo-btn .copy b {display:block;font-size:clamp(12px,4.58vw,16px);white-space:normal;line-height:1.1;word-break:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute;overflow:hidden" aria-hidden="true">
+<symbol id="taxi-shift-start" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="taxi-shift-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="taxi-shift-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.7 5.4-5.5"/></symbol>
+<symbol id="taxi-wait-start" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M9 3h6m-3 0v3m5.5 2 1.5-1.5m-7 3.5v4l2 1"/></symbol>
+<symbol id="taxi-wait-stop" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M9 3h6m-3 0v3m5.5 2 1.5-1.5"/><rect x="9.8" y="11.3" width="4.4" height="4.4" rx=".7" fill="currentColor" stroke="none"/></symbol>
 <symbol id="icon-car" viewBox="0 0 24 24"><path d="M4.5 15.5h15l-1.2-5.1a2 2 0 0 0-2-1.7H7.7a2 2 0 0 0-2 1.7l-1.2 5.1Z"/><path d="M7 8.7 8 5.6h8l1 3.1M4 12h16M6.5 15.5v3M17.5 15.5v3M7.5 13h.1M16.5 13h.1"/></symbol>
 <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.8 7-13a7 7 0 0 0-14 0c0 6.2 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/></symbol>
@@ -546,14 +661,37 @@ html,body,.app{background:#141516;color:#f1efeb}
 <main class="view active sales" id="sales-view" aria-label="営業・売上画面">
 <span class="taxi-swap-sr" id="taxi-swap-hint">長押し、または Shift+Enter で、営業コントロールと営業戦略の位置を交換できます。</span>
 <span class="taxi-swap-sr" id="taxi-swap-status" role="status"></span>
-<button class="panel status-card" id="status-btn" data-taxi-swap="control" aria-describedby="taxi-swap-hint" type="button" aria-label="営業状態・営業開始終了を操作"><span class="status-dot off" id="status-dot"></span><strong class="status-label"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button>
-<section class="panel sales-card" aria-label="売上と目標"><div class="metrics"><div><span>本日の売上</span><strong class="main-value" id="sales-value">—</strong></div><div><span>目標</span><strong id="target-value">—</strong></div><div><span>達成率</span><strong class="gold" id="progress-value">—</strong></div></div><div class="bar"><b id="progress-bar"></b></div></section>
-<section class="panel pace-card" aria-label="売上ペース管理"><div class="pace-heading">本日の営業ペース </div><div class="pace-grid"><div><small>残り営業可能時間</small><strong id="remaining-shift">未確認</strong></div><div><small>目標まで</small><strong id="remaining-target">未確認</strong></div><div><small>必要売上時給</small><strong id="required-hourly">算出不可</strong></div><div><small>現在の売上時給</small><strong id="confirmed-hourly">算出不可</strong></div></div><p id="pace-note">既存勤務予定・目標・日報を確認後に表示します。</p></section><div class="quick"><button type="button" class="photo" id="photo-btn"><svg><use href="#icon-camera"/></svg><span class="copy"><b>経過日報を送る</b><small>写真を選択・共有（未同期）</small></span><svg class="arrow"><use href="#icon-arrow"/></svg></button></div>
+<section class="today-intro" aria-label="営業日"><div><span>TODAY / 営業</span><strong id="today-date">—</strong></div><div class="today-state"><i id="today-state-dot"></i><span class="status-label" id="today-state-label">営業前</span></div></section>
+<section class="panel today-meter" aria-label="売上と営業ペース">
+ <div class="today-values">
+  <div class="today-k"><small>売上 <span class="today-goal">/ 目標 <span id="target-value">—</span></span></small><strong id="sales-value">—</strong></div>
+  <div class="today-k"><small>売上時給</small><strong id="confirmed-hourly">—</strong></div>
+  <div class="today-k"><small>残り時間</small><strong id="remaining-shift">未確認</strong></div>
+  <div class="today-k"><small>必要売上時給</small><strong id="required-hourly">—</strong></div>
+ </div><div class="bar" aria-hidden="true"><b id="progress-bar"></b></div>
+ <div class="today-meter-foot"><span>達成率 <b id="progress-value">—</b></span><span id="today-started">開始時刻 未記録</span></div>
+</section>
+<section class="today-actions" aria-label="営業操作">
+ <div class="today-swap-slot"><button class="panel status-card" id="status-btn" data-taxi-swap="control" aria-describedby="taxi-swap-hint" type="button" aria-label="営業状態・営業開始終了を操作"><svg class="today-icon" aria-hidden="true"><use id="today-shift-glyph" href="#taxi-shift-start"/></svg><b id="today-shift-action">営業開始</b><span class="status-dot off" id="status-dot"></span><strong class="shift-runtime-status"><span id="status-label">営業前</span>・<span id="current-clock">--:--</span></strong><span class="status-divider"></span><span class="status-note" id="report-clock">日報未反映</span></button></div>
+ <button type="button" id="cockpit-wait-toggle" class="today-command today-wait-command" aria-label="営業中に利用" title="営業中に利用"><svg aria-hidden="true"><use id="today-wait-glyph" href="#taxi-wait-start"/></svg></button>
+ <button type="button" class="photo" id="photo-btn" aria-label="経過日報を送る" title="経過日報を送る"><svg aria-hidden="true"><use href="#icon-camera"/></svg><span class="copy"><b>経過日報を送る</b></span><svg class="arrow"><use href="#icon-arrow"/></svg></button>
+ <button type="button" class="panel cockpit-tile" id="cockpit-research" aria-label="営業リサーチ" title="営業リサーチ"><svg class="today-icon" aria-hidden="true"><use href="#icon-target"/></svg><b>リサーチ</b><span id="cockpit-research-status">天候・イベント・交通</span></button>
+</section>
 <input id="photo-input" type="file" accept="image/*" hidden>
-<section class="cockpit-actions" aria-label="営業支援"><div class="panel cockpit-tile"><small>空車・待機タイマー</small><strong id="cockpit-wait-time">--:--</strong><span id="cockpit-wait-next">待機未開始</span><button type="button" id="cockpit-wait-toggle">営業中に利用</button></div><button type="button" class="panel cockpit-tile" id="cockpit-research"><small>営業リサーチ</small><strong>情報を確認 ›</strong><span id="cockpit-research-status">天候・イベント・交通</span></button></section><button type="button" class="panel cockpit-consult" id="cockpit-yos" data-taxi-swap="strategy" aria-describedby="taxi-swap-hint">YOSに営業相談する ›</button><button type="button" class="decision" id="decision-btn"><small>◎ 次の判断（仮説）</small><strong id="decision-text">那覇中心部の需要を確認</strong><span id="decision-sub">同一待機は15分を目安に再評価</span></button>
+<section class="panel today-timer" aria-label="待機タイマー">
+ <div><small>待機タイマー</small><strong id="cockpit-wait-next">待機未開始</strong></div><strong id="cockpit-wait-time">--:--</strong>
+</section>
+<section class="panel today-aion" aria-label="営業戦略">
+ <div class="today-aion-top"><span class="today-aion-mark">A</span><b>AION</b><span class="today-local-flag">自動連携なし</span></div>
+ <div class="today-aion-body"><button type="button" class="decision" id="decision-btn"><small>次の一手 / 参考仮説</small><strong id="decision-text">那覇中心部の需要を確認</strong><span id="decision-sub">同一待機は15分を目安に再評価</span></button>
+ <div class="today-swap-slot"><button type="button" class="panel cockpit-consult" id="cockpit-yos" data-taxi-swap="strategy" aria-describedby="taxi-swap-hint"><svg class="today-icon" aria-hidden="true"><use href="#icon-link"/></svg><b>YOS相談</b></button></div></div>
+</section>
+<details class="today-details"><summary>営業の詳細・記録状況</summary>
+<div class="today-source"><span>目標まで <b id="remaining-target">未確認</b></span><p id="pace-note">既存勤務予定・目標・日報を確認後に表示します。</p></div>
 <section class="panel periods" aria-label="時間帯別営業プラン"><button class="period" type="button" data-band="0"><time>17–22</time><b>久茂地・牧志</b><small>回転を重視</small><svg><use href="#icon-arrow"/></svg></button><button class="period" type="button" data-band="1"><time>22–02</time><b>松山・久茂地</b><small>重点（仮説）</small><svg><use href="#icon-arrow"/></svg></button><button class="period" type="button" data-band="2"><time>02–05</time><b>降車先・帰庫動線</b><small>残存需要</small><svg><use href="#icon-arrow"/></svg></button></section>
 <section class="panel kpis" aria-label="営業指標"><div><span class="kpi-label"><svg><use href="#icon-people"/></svg>降車記録</span><strong class="kpi-value" id="ride-count">0件</strong></div><div><span class="kpi-label"><svg><use href="#icon-coin"/></svg>売上時給</span><strong class="kpi-value" id="hourly-value">—</strong></div><div><span class="kpi-label"><svg><use href="#icon-tag"/></svg>平均単価</span><strong class="kpi-value" id="average-value">—</strong></div><div class="pending"><span class="kpi-label"><svg><use href="#icon-alert"/></svg>未照合</span><strong class="kpi-value" id="pending-count">0件</strong></div></section>
 <div class="footer-card"><svg><use href="#icon-info"/></svg><span id="last-reflected">日報の最終反映：なし</span><i></i><svg><use href="#icon-link"/></svg><span id="sync-status">Notion未接続</span></div>
+</details>
 </main>
 <main class="view strategy" id="strategy-view" aria-label="運行戦略画面">
 <section class="strategy-action" id="strategy-action" data-decision="unknown" aria-label="現在の判断">
@@ -934,7 +1072,45 @@ html,body,.app{background:#141516;color:#f1efeb}
  const strategyDetail=['退勤・ホテル／GO・無線が中心','飲食移動は回転と次客の早さ','深夜割増。待機過多は避ける','帰宅需要を検証。供給過多に注意','降車後の再乗車と帰庫を比較'];
  function updatePlan(){const band=activeBand(),item=advice[band]||['次の営業に向けて需要を確認','時間帯による初期仮説・現地需要は未確認'];$('decision-text').textContent=item[0];$('decision-sub').textContent=item[1];document.querySelectorAll('[data-band]').forEach(x=>{const slot=Number(x.dataset.band);x.classList.toggle('selected',slot===band);x.classList.toggle('current',slot===(band<0?0:band))});const localHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',hourCycle:'h23'}).format(new Date()));const stratSlot=localHour>=17&&localHour<20?0:localHour>=20&&localHour<22?1:localHour>=22?2:localHour<2?3:localHour>=2&&localHour<5?4:-1;document.querySelectorAll('[data-strat]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.strat)===stratSlot));}
  function render(){const now=new Date();$('current-clock').textContent=time(now);const active=isActive(),ended=isEnded();$('status-label').textContent=shiftLedgerError?'乗務記録読込エラー':active?'営業中':ended?'営業終了':'営業前';$('status-dot').className='status-dot '+(active?'':ended?'end':'off');const d=drops();$('ride-count').textContent=d.length+'件';$('pending-count').textContent=d.filter(e=>!e.matched).length+'件';$('analysis-drops').textContent=d.length+'件';$('report-clock').textContent='日報未反映';$('last-reflected').textContent='最終反映：なし（日報）';$('sync-status').textContent='Notion未接続';// Pending Notion integration: never infer a fare from a tap or metadata from a photograph.
- $('remaining-shift').textContent='未確認';$('remaining-target').textContent='未確認';$('required-hourly').textContent='算出不可';$('confirmed-hourly').textContent='算出不可';$('sales-value').textContent='—';$('target-value').textContent='—';$('progress-value').textContent='—';$('progress-bar').style.width='0%';$('hourly-value').textContent='—';$('average-value').textContent='—';renderConfirmedRevenue();renderDailyPace();updatePlan();renderWait();renderField();renderHistory()}
+ $('remaining-shift').textContent='未確認';$('remaining-target').textContent='未確認';$('required-hourly').textContent='算出不可';$('confirmed-hourly').textContent='算出不可';$('sales-value').textContent='—';$('target-value').textContent='—';$('progress-value').textContent='—';$('progress-bar').style.width='0%';$('hourly-value').textContent='—';$('average-value').textContent='—';renderConfirmedRevenue();renderDailyPace();renderToday();updatePlan();renderWait();renderField();renderHistory()}
+ function decorateTodayNumbers(){
+   function unit(t,position){const el=document.createElement('span');el.className='taxi-unit taxi-unit-'+position;el.textContent=t;return el;}
+   for(const id of ['sales-value','confirmed-hourly','required-hourly']){
+     const el=$(id),raw=el.textContent,match=raw.match(/^[¥￥]([0-9,]+)$/);
+     if(match&&!el.firstElementChild)el.replaceChildren(unit(raw[0],'prefix'),document.createTextNode(match[1]));
+   }
+   const el=$('remaining-shift'),m=el.textContent.match(/^(\d+)時間(\d+)分$/);
+   if(m&&!el.firstElementChild){
+     const group=(number,label)=>{const g=document.createElement('span');g.className='taxi-time-group';g.append(number,unit(label,'suffix'));return g;};
+     el.replaceChildren(group(m[1],'時間'),group(m[2],'分'));
+   }
+ }
+ function putTodayClock(el,value){
+   if(el.textContent===value&&el.firstElementChild)return;
+   const pieces=value.match(/^(\d+):(\d{2})$/);
+   if(!pieces){el.textContent=value;return;}
+   const sep=document.createElement('span');sep.className='taxi-timer-sep';sep.textContent=':';
+   el.replaceChildren(pieces[1],sep,pieces[2]);
+ }
+ function renderToday(){
+ const date=$('today-date');if(!date)return;
+ const now=new Date(),active=isActive(),stamp=state.businessDate===dateKey()?state.shiftStart:null;
+ const d=new Date(dateKey(now)+'T12:00:00+09:00');
+ date.textContent=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short'}).format(d);
+ $('today-state-label').textContent=$('status-label').textContent;
+ $('today-state-dot').classList.toggle('on',active);
+ const shiftPhase=active?'active':isEnded()?'ended':'idle',shiftAction=active?'営業終了':isEnded()?'営業終了済み':'営業開始';
+ const shift=$('status-btn');shift.dataset.phase=shiftPhase;shift.setAttribute?.('aria-label',shiftAction);shift.title=shiftAction;$('today-shift-action').textContent=shiftAction;
+ $('today-shift-glyph').setAttribute?.('href',active?'#taxi-shift-stop':isEnded()?'#taxi-shift-done':'#taxi-shift-start');
+ $('today-started').textContent=stamp?'営業開始 '+time(stamp):'開始時刻 未記録';
+ const left=$('remaining-shift'),tm=left.textContent.match(/^(\d+)h(?: (\d+)m)?$/);
+ if(tm){
+   left.title=tm[1]+'時間'+(tm[2]??'00')+'分';
+   putTodayClock(left,tm[1]+':'+(tm[2]??'00'));
+ }else if(!left.firstElementChild){left.removeAttribute?.('title');}
+
+ decorateTodayNumbers();
+ }
  function renderHistory(){const list=$('history-list');list.replaceChildren();const events=dayEvents().slice().reverse();if(!events.length){const el=document.createElement('div');el.className='log';el.textContent='この営業日の記録はまだありません。';list.append(el)}events.forEach(e=>{const row=document.createElement(e.type==='dropoff'?'button':'div');if(e.type==='dropoff')row.type='button';row.className='log'+(e.voidedAt?' voided':'');const a=document.createElement('div');const title=document.createElement('b');title.textContent=e.type==='dropoff'?(e.voidedAt?'降車記録・取消済':'降車時刻'):e.type==='shift_start'?'営業開始':'営業終了';const caption=document.createElement('small');caption.textContent=' '+time(e.at,true)+' ・ '+(e.type==='dropoff'?(e.voidedAt?'取消履歴':'日報未照合'):'端末内記録');a.append(title,document.createElement('br'),caption);const b=document.createElement('span');b.className='badge';b.textContent=e.type==='dropoff'?'訂正':'端末内';row.append(a,b);if(e.type==='dropoff')row.addEventListener('click',()=>{openSheet(e.voidedAt?'降車記録を復帰':'降車記録を取り消す',`記録時刻 ${time(e.at,true)}。取り消しても履歴は削除しません。`,[{text:e.voidedAt?'取消を戻す':'記録を取消',primary:true,run:()=>{const s=structuredClone(state);const target=s.events.find(x=>x.id===e.id);if(!target)return;if(target.voidedAt)delete target.voidedAt;else target.voidedAt=instant();if(save(s)){render();toast('降車記録の状態を更新しました')}}}])});list.append(row)})}
  // Read-only official-source briefing; never feeds the decision card or shift ledger.
  let strategyResearchFeed=null,strategyResearchRequested=false;
@@ -1133,9 +1309,13 @@ html,body,.app{background:#141516;color:#f1efeb}
    let total=0;for(const [d,v] of days){total+=v;const row=document.createElement('div');row.className='trend-row';const label=document.createElement('span'),track=document.createElement('i'),amount=document.createElement('b');label.textContent=d+'日';track.style.width=Math.min(100,total/1000000*100)+'%';amount.textContent=money(total);row.append(label,track,amount);trend.append(row)}
  }
  function renderCockpitWait(){const v=waitView(),btn=$('cockpit-wait-toggle'),clock=$('cockpit-wait-time');if(!btn||!clock)return;
-   btn.disabled=waitData.error||(!v.running&&!isActive());btn.textContent=v.running?'待機終了':isActive()?'待機開始':'営業中に利用';
+   btn.dataset.running=String(v.running);
+   btn.disabled=waitData.error||(!v.running&&!isActive());
+   const action=v.running?'待機終了':isActive()?'待機開始':'営業中に利用';
+   btn.setAttribute?.('aria-label',action);btn.title=action;
+   $('today-wait-glyph').setAttribute?.('href',v.running?'#taxi-wait-stop':'#taxi-wait-start');
    $('cockpit-wait-next').textContent=v.running?v.next:'待機未開始';
-   if(v.running){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(v.startedAt))/1000));clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}else clock.textContent='--:--';
+   if(v.running){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(v.startedAt))/1000));putTodayClock(clock,String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'))}else putTodayClock(clock,'--:--');
  }
  function renderMonthly(){
    // A shift that crosses midnight belongs to its starting business day (08:00 JST cutover).
@@ -1424,7 +1604,7 @@ html,body,.app{background:#141516;color:#f1efeb}
  $('strategy-advice-load').addEventListener('click',loadStrategyAdvice);
  $('revenue-paste-ocr').addEventListener('click',pasteRevenueOcr);
  $('status-btn').addEventListener('click',changeShift);$('photo-btn').addEventListener('click',()=>$('photo-input').click());$('photo-input').addEventListener('change',e=>{handleFile(e.target.files?.[0]);e.target.value=''});$('decision-btn').addEventListener('click',()=>navigate('strategy'));document.querySelectorAll('[data-band]').forEach(x=>x.addEventListener('click',()=>{const band=Number(x.dataset.band);navigate('strategy');const target=document.querySelectorAll('[data-strat]')[[1,3,4][band]];target?.focus()}));document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.page)));document.querySelectorAll('[data-strat]').forEach(x=>x.addEventListener('click',()=>{const labels=['退勤・宿泊需要を検証。GO・無線中心','飲食・観光の回転を検証','22時以降、待機過多を避ける','帰宅需要の重点候補。供給過多に注意','降車地での再乗車と帰庫動線を比較'];openSheet('時間帯別の営業方針',labels[Number(x.dataset.strat)]+'。これらは初期仮説であり、現地の需要や安全な待機可否は未確認です。')}));$('close-modal').addEventListener('click',closeSheet);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeSheet()});$('history-info-btn').addEventListener('click',()=>{location.href='./index.html?legacy=1'});$('export-btn').addEventListener('click',exportJson);
- renderMonthly();render();handleShortcutLink();setInterval(()=>{const now=new Date();$('current-clock').textContent=time(now);updatePlan();renderWait();renderDailyPace();renderYosSend();if(strategyResearchFeed)renderStrategyResearch()},15000);setInterval(()=>{if($('sales-view').classList.contains('active'))renderCockpitWait()},1000);
+ renderMonthly();render();handleShortcutLink();setInterval(()=>{const now=new Date();$('current-clock').textContent=time(now);updatePlan();renderWait();renderDailyPace();renderToday();renderYosSend();if(strategyResearchFeed)renderStrategyResearch()},15000);setInterval(()=>{if($('sales-view').classList.contains('active'))renderCockpitWait()},1000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderWait();renderYosSend()}});
  addEventListener('pageshow',()=>{renderWait();renderYosSend()});
  window.YOSTaxiPreview={debugState:()=>structuredClone(state),recordDropoff:stampDropoff,navigate,activeBand,waitClock:{get:()=>waitView(),start:startWait,stop:finishWait,refresh:renderWait},fieldReport:{list:()=>structuredClone(currentFields()),record:reportField,undo:undoField,refresh:renderField,prepareYosRequest:prepareYosFieldRequest,sendToYos:sendFieldToYos}};
