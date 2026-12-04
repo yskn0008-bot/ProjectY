@@ -16,13 +16,13 @@ function fixture(day,marker=mark){
  for(let n=1;n<=3;n++)rows.push({type:'divider'},B('heading_3','0'+n+' / SCIENCE｜合成記事'+n),B('paragraph','概要'),B('paragraph','根拠'),B('paragraph','日常への視点：行動'),B('paragraph','研究の限界：限界'),B('paragraph','原著論文','https://doi.org/10.1234/test'+day.replaceAll('-','')+n));
  rows.push({type:'divider'});return rows;
 }
-async function scenario({pages=[{results:[...fixture(today),...fixture(old)],has_more:false}],key=true,fail=false,cache=null,input=null}={}){
- let calls=[],out='',completed=0,opened=[],view;
- class R{constructor(url){this.url=url;calls.push(this);}async loadJSON(){if(fail)throw Error('network');this.response={statusCode:200};return pages[calls.length-1];}}
+async function scenario({pages=[{results:[...fixture(today),...fixture(old)],has_more:false}],key=true,fail=false,cache=null,input=null,draftPages=[{results:[],has_more:false}],draftFail=false}={}){
+ let calls=[],draftCalls=[],out='',completed=0,opened=[],view;
+ class R{constructor(url){this.url=url;this.draft=url.startsWith('https://api.notion.com/v1/blocks/3d35ca88-2895-81ef-9dc8-d5f11ff8e213/children?');const list=this.draft?draftCalls:calls;this.index=list.length;list.push(this);}async loadJSON(){if(this.draft?draftFail:fail)throw Error('network');this.response={statusCode:200};return (this.draft?draftPages:pages)[this.index];}}
  class W{constructor(){view=this;}async loadHTML(s){out=s;}async present(){}}
  const fm={documentsDirectory:()=>'/local',joinPath:(a,b)=>a+'/'+b,fileExists:()=>!!cache,readString:()=>JSON.stringify(cache),writeString:()=>{throw Error('must not write')}};
  await run(R,{contains:()=>key,get:()=>'mock-secret-123456'},W,{local:()=>fm},{open:u=>opened.push(u)},{complete:()=>completed++},{shortcutParameter:input});
- return {calls,out,packet:JSON.parse(out.match(/const packet=(.*);\n/)[1]),completed,view,opened};
+ return {calls,draftCalls,out,packet:JSON.parse(out.match(/const packet=(.*);\n/)[1]),completed,view,opened};
 }
 const privateCount=r=>r.packet.editions.filter(e=>e.reviewScope==='private_original_checked').length;
 test('fixed existing catalog name and exact source SHA',()=>{const e=catalog.targets.find(t=>t.id==='journal');assert.equal(e.name,'YOS JOURNAL');assert.equal(e.sha256,createHash('sha256').update(src).digest('hex'));});
@@ -63,4 +63,19 @@ test('auto-review limitations stay visible and source navigation allowlisted',as
  assert.equal(r.view.shouldAllowRequest({url:'yos-journal-source:'+encodeURIComponent(link)}),false);assert.deepEqual(r.opened,[link]);
  assert.equal(r.view.shouldAllowRequest({url:'yos-journal-source:'+encodeURIComponent('https://evil.example/')}),false);
  assert.deepEqual(r.opened,[link]);assert.equal(r.view.shouldAllowRequest({url:'https://api.notion.com/'}),false);
+});
+
+test('saved drafts use a separate read-only Inbox path and preserve reviewed editions',async()=>{
+ const body='【YOS_EDITORIAL_DRAFT_V1】\n【状態: 編集済み・出典独立照合待ち】\n'+('合成原稿 </script><script>evil()</script>\n'.repeat(75))+'【資料と照合状況】\n【公開不可・要審査】\n<<YOS_JOURNAL_RESEARCH_PROVENANCE_V1>>\n合成資料';
+ const row=(at,id)=>[B('paragraph',at+' · YOS JOURNAL Draft · journal:'+id+'-'+body.length),...Array.from({length:Math.ceil(body.length/1200)},(_,i)=>B('paragraph',body.slice(i*1200,(i+1)*1200))),{type:'divider'}];
+ const a=row('2026-11-30T15:00:56.776Z','1234567890abcdef'),b=row('2026-11-30T15:01:54.211Z','abcdef1234567890');
+ const r=await scenario({draftPages:[{results:[B('paragraph','unrelated private Inbox data'),...a,...b.slice(0,2)],has_more:true,next_cursor:'draft-next'},{results:b.slice(2),has_more:false}]});
+ assert.equal(privateCount(r),2);assert.equal(r.calls.length,1);assert.equal(r.draftCalls.length,2);assert.equal(r.packet.draftStatus,'ok');
+ assert.equal(r.packet.savedDrafts.length,2);assert.ok(r.packet.savedDrafts[0].id.startsWith('journal:abcdef1234567890-'));
+ assert.equal(r.packet.savedDrafts[0].body,body.split('<<YOS_JOURNAL_RESEARCH_PROVENANCE_V1>>')[0].trim());
+ for(const req of [...r.calls,...r.draftCalls]){assert.equal(req.method,'GET');assert.equal(req.onRedirect(),null);}
+ assert.doesNotMatch(r.out,/unrelated private Inbox data|mock-secret-123456|evil\(\)<\/script>/);
+ assert.match(r.out,/body\.textContent=d\.body/);
+ const offline=await scenario({draftFail:true});assert.equal(privateCount(offline),2);assert.equal(offline.packet.draftStatus,'failed');assert.deepEqual(offline.packet.savedDrafts,[]);
+ const incomplete=await scenario({draftPages:[{results:b.slice(0,-1),has_more:false}]});assert.equal(incomplete.packet.savedDrafts.length,0);
 });
