@@ -1,3 +1,4 @@
+import {loadNotionTaxiMonth, validTaxiMonth} from '../taxi/month.js';
 import type {IdentityGate} from '../auth/identity-gate.js';
 import type {IdentityVerifier} from '../auth/types.js';
 import type {GoogleWorkloadAuthConfig} from '../config.js';
@@ -54,6 +55,7 @@ export interface CreateTaskDashboardHandlerOptions extends CorsOptions {
   notionToken?: string;
   habitRedis?: RedisCommandClient;
   notionDataSourceId?: string;
+  taxiDataSourceId?: string;
   fetchImpl?: FetchLike;
 }
 
@@ -78,7 +80,17 @@ export function createTaskDashboardHandler(options: CreateTaskDashboardHandlerOp
 
     // Explicit opt-in: legacy MY WAY callers retain their Google projection contract.
     // A failed authoritative read must never masquerade as a successful stale fallback.
-    const source = new URL(request.url).searchParams.get('source');
+    const url = new URL(request.url);
+    const source = url.searchParams.get('source');
+    if (source === 'taxi-notion-month') {
+      if (request.method !== 'GET') return secureJson({error:'Read only'},405,origin,{Allow:'GET, OPTIONS'});
+      const month = url.searchParams.get('month') ?? '';
+      if (!validTaxiMonth(month)) return secureJson({error:'Invalid month'},400,origin);
+      if (!options.notionToken || !options.taxiDataSourceId) return secureJson({error:'Taxi Notion source not configured'},503,origin);
+      try {
+        return secureJson(await loadNotionTaxiMonth({month,notionToken:options.notionToken,dataSourceId:options.taxiDataSourceId,fetchImpl}),200,origin);
+      } catch { return secureJson({error:'Taxi Notion source unavailable'},503,origin); }
+    }
     if (source !== null && source !== 'notion') return secureJson({error: 'Unknown task source'}, 400, origin);
     if (request.method === 'PATCH' && source !== 'notion') return secureJson({error: 'Completion requires Notion source'}, 400, origin);
     if (source === 'notion') {
