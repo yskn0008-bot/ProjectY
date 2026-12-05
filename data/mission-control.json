@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-05T16:43:54+09:00",
+  "updated_at": "2026-12-05T16:47:49+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -41,16 +41,6 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1035",
       "updated_at": "2026-12-03T13:13:40Z"
-    },
-    {
-      "id": "github-pr-1038",
-      "title": "PR #1038 Add private on-device snapshot import to TAXI",
-      "type": "GitHub PR",
-      "status": "review",
-      "priority": 1,
-      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1038",
-      "updated_at": "2026-12-05T07:43:13Z"
     },
     {
       "id": "github-pr-1005",
@@ -111,6 +101,16 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1027",
       "updated_at": "2026-11-30T18:02:06Z"
+    },
+    {
+      "id": "github-pr-999",
+      "title": "PR #999 YOS JOURNAL｜既存制作ショートカットをproduction modeへ接続",
+      "type": "GitHub PR",
+      "status": "draft",
+      "priority": 2,
+      "next_action": "未確認条件を満たすまでDraftのまま維持する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
+      "updated_at": "2026-11-30T05:28:39Z"
     },
     {
       "id": "github-issue-10",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-ead8f2f0ae25",
+      "title": "Add on-device TAXI snapshot import (#1038)",
+      "completed_at": "2026-12-05T07:47:10Z",
+      "result": "GitHub mainへ反映（ead8f2f）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ead8f2f0ae25e3bc31d1abf413df065063ddfd71"
+    },
+    {
       "id": "github-commit-e021f56ff45b",
       "title": "TAXI Web: simplify today screen and shift controls (#1037)",
       "completed_at": "2026-12-04T03:39:50Z",
@@ -243,13 +250,6 @@
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5acad633fd673ff9f8c7a41f0e6ff632cc097684"
     },
     {
-      "id": "github-commit-15fe2bf7f2f9",
-      "title": "Retain startup and guarded action assertions for approved four-tab TODAY design",
-      "completed_at": "2026-12-03T13:13:30Z",
-      "result": "GitHub mainへ反映（15fe2bf）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/15fe2bf7f2f942248718a9d23eb76ffb221ec67a"
-    },
-    {
       "id": "complete-002",
       "title": "iPhone向けMission Control Dashboardを実装",
       "completed_at": "2026-07-17T17:55:00+09:00",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1038をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-05T16:43:54+09:00",
+      "last_update": "2026-12-05T16:47:49+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-05T16:43:54+09:00",
+      "last_update": "2026-12-05T16:47:49+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1038をレビューして公開判断する",
+      "next_action": "PR #1035をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-05T16:43:54+09:00",
+      "last_update": "2026-12-05T16:47:49+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "1f5b9e798d8837e51fe8f54790ecab6d8790f8f2c75ea6a77e8c72642acfcbc4"
+  "github_snapshot_hash": "6254b7dc58f8559a09a3c70827c5f2a3751a8f9aee0317adcd0c6f82080b2967"
 }
