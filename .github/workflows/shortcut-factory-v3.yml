@@ -408,6 +408,20 @@ jobs:
             --reader-source server/yos-ai/src/routes/journal-reader.mjs \
             --inbox-source journal/notion-private-draft-readback.mjs
 
+      - name: Connect the verified JOURNAL candidate to the existing production mode
+        run: |
+          set -euo pipefail
+          python3 tools/shortcut-factory/patch_journal_production_wire.py 'tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut' /tmp/YOS-JOURNAL-PRODUCTION-unsigned.shortcut
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p=Path('/tmp/YOS-JOURNAL-PRODUCTION-unsigned.shortcut')
+          a=plistlib.loads(p.read_bytes())['WFWorkflowActions']
+          assert len(a)==135
+          print('Existing production mode connection: 135 actions')
+          PY
+          mv /tmp/YOS-JOURNAL-PRODUCTION-unsigned.shortcut 'tools/shortcut-factory/artifacts/YOS-JOURNAL-RESEARCH-unsigned.shortcut'
+
       - name: Sign candidate through existing HubSign adapter
         shell: bash
         run: |
