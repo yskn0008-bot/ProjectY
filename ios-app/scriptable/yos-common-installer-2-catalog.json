@@ -1,5 +1,13 @@
 {
   "schema": 1,
   "repository": "yskn0008-bot/ProjectY",
-  "targets": []
+  "targets": [
+    {
+      "id": "lifestyle",
+      "name": "YOS LIFESTYLE",
+      "path": "ios-app/scriptable/YOS LIFESTYLE.js",
+      "commit": "93edebea1480bc9d8a07d0fa26127c7fc991fced",
+      "sha256": "e6abda94f6ac33ee9ce865f4e61736a60f611d5c0ef2bd0a1185ead264742cdc"
+    }
+  ]
 }
