@@ -1,0 +1,27 @@
+{
+  "status": "handoff-only",
+  "catalog": "ios-app/scriptable/yos-common-installer-catalog.json",
+  "entries": [
+    {
+      "id": "widget03-health",
+      "name": "YOS Widget health",
+      "path": "ios-app/scriptable/YOS Widget health.js",
+      "commit": "714d05c7abcc89803c46b43afbc76872c0db8df5",
+      "blobSha": "d51a5341f137626953e31a8aae7a0383a31321cd",
+      "requires": "YOS Health Automation"
+    },
+    {
+      "id": "widget03-self",
+      "name": "YOS Widget self",
+      "path": "ios-app/scriptable/YOS Widget self.js",
+      "commit": "714d05c7abcc89803c46b43afbc76872c0db8df5",
+      "blobSha": "c3c783e2dfde80602add78a74fa0fe9758bca207",
+      "requires": "Self"
+    }
+  ],
+  "blocked": [
+    "fitness",
+    "life"
+  ],
+  "instructions": "System must compute SHA256 from pinned UTF-8 bytes, verify names and collisions against both live catalogs and device, then append only id/name/path/commit/sha256. Never replace existing targets. Not a live catalog."
+}
