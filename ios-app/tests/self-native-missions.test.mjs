@@ -50,3 +50,33 @@ test('Album references existing PHOTO storage and bounds dates to the verified p
  const a=source.indexOf('const HTML=')+11,z=source.indexOf(';\nfunction createSelfMissionStore',a),html=JSON.parse(source.slice(a,z));
  assert.ok(html.includes('id="selfHistoryDialog"'));assert.ok(html.includes('action:\'mission-history\''));assert.ok(html.includes('x.shootDate>=d.start&&x.shootDate<=d.end&&x.shootDate<=today'));assert.ok(html.includes('const blob=await getBlob(r)'));assert.ok(html.includes('URL.revokeObjectURL(albumURL)'));assert.ok(html.includes("c.saveState==='candidate'"));assert.ok(html.includes("保存済"));
 });
+
+test('Clarity actual bridge formats: new space headers, old dots, Share metadata and exact chunks',()=>{
+ const a=source.indexOf('function createSelfBridge('),b=source.indexOf('\nif(typeof module',a),bridge=new Function(source.slice(a,b)+'\nreturn createSelfBridge;')()(()=>{}, {tasks:[]});
+ const p=x=>({type:'paragraph',paragraph:{rich_text:[{plain_text:x}]}}),d={type:'divider'},at='2026-11-30T00:00:00.000Z';
+ const input=[p(at+' · Clarity Text · clarity:sample01'),p('  洗顔について'),p('相談  '),d,p(at+' · Clarity.Voice · clarity:sample02'),p('眉毛を整える'),d,p(at+' · Clarity Share · share:sample03 · source=text'),p('髪型の資料'),d];
+ const out=bridge.extract(input);
+ assert.equal(out.length,3);assert.equal(out.find(x=>x.id==='clarity:sample01').raw,'  洗顔について相談  ');assert.equal(out.find(x=>x.id==='clarity:sample02').raw,'眉毛を整える');assert.equal(out.find(x=>x.id==='share:sample03').raw,'髪型の資料');
+ assert.equal(bridge.extract([p(at+' · Memo · clarity:sample04 洗顔の相談')]).length,1);
+ assert.equal(bridge.extract([p(at+' · Clarity Text · clarity:sample01'),p('洗顔の相談')]).length,0);
+ assert.equal(bridge.extract([p(at+' · Clarity Text · clarity:sample01'),p('洗顔'),p('あ'.repeat(1500)),d]).length,0);
+ assert.equal(bridge.extract([...input,...input.slice(0,4)]).some(x=>x.id==='clarity:sample01'),false);
+ assert.equal(bridge.extract([p(at+' · Clarity Share · share:sample03 · source=unknown'),p('髪型'),d]).length,0);
+});
+test('Photo comparison uses distinct dated same-category originals; conditions remain unconfirmed',()=>{
+ const a=source.indexOf('const HTML=')+11,b=source.indexOf(';\nfunction createSelfMissionStore',a),html=JSON.parse(source.slice(a,b));
+ const x=html.indexOf('function selfPhotoComparison('),y=html.indexOf('\nconst comparisonLoads',x),compare=new Function(html.slice(x,y)+'\nreturn selfPhotoComparison;')();
+ const records=[{id:'a',category:'顔正面',shootDate:'2026-11-18'},{id:'b',category:'顔正面',shootDate:'2026-11-29'},{id:'c',category:'顔側面',shootDate:'2026-11-30'},{id:'d',category:'顔正面',shootDate:''},{id:'e',category:'顔正面',shootDate:'2026-12-01'},{id:'f',category:'顔正面',shootDate:'2026-11-18'}],today='2026-11-30';
+ const before=JSON.stringify(records);assert.deepEqual(compare(records,'','',today),{state:'candidate',a:'a',b:'b',days:11,category:'顔正面'});
+ assert.equal(compare(records,'a','c',today).state,'mismatch');assert.equal(compare(records,'a','a',today).state,'unconfirmed');assert.equal(compare(records,'a','e',today).state,'unconfirmed');assert.equal(compare(records,'a','f',today).state,'mismatch');assert.equal(compare(records,'a','d',today).state,'unconfirmed');
+ assert.equal(compare([...records,records[0]],'a','b',today).state,'unconfirmed');assert.equal(JSON.stringify(records),before);
+ assert.ok(html.includes("本人が同条件を確認済み"));assert.ok(html.includes("比較だけに有効"));assert.ok(html.includes("comparisonReady[id]=key"));assert.ok(html.includes("comparisonLoads[id]===seq"));
+});
+
+test('Clarity modern envelope never interprets embedded headers as a second receipt',()=>{
+ const a=source.indexOf('function createSelfBridge('),b=source.indexOf('\nif(typeof module',a),bridge=new Function(source.slice(a,b)+'\nreturn createSelfBridge;')()(()=>{}, {tasks:[]});
+ const p=x=>({type:'paragraph',paragraph:{rich_text:[{plain_text:x}]}}),d={type:'divider'},at='2026-11-30T00:00:00.000Z';
+ const out=bridge.extract([p(at+' · Clarity Text · clarity:outer001'),p('洗顔'),p(at+' · Clarity Text · clarity:nested01'),p('髪型'),d,p(at+' · Clarity Text · clarity:valid001'),p('歯磨き'),d]);
+ assert.deepEqual(out.map(x=>x.id),['clarity:valid001']);
+ assert.equal(bridge.extract([p(at+' · Clarity Text · clarity:outer001'),p('洗顔'),p(at+' · Clarity.Text · clarity:nested01'),p('髪型')]).length,0);
+});
