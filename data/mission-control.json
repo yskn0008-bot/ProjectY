@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-05T16:41:37+09:00",
+  "updated_at": "2026-12-05T16:42:48+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -50,7 +50,7 @@
       "priority": 1,
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1038",
-      "updated_at": "2026-12-05T07:40:56Z"
+      "updated_at": "2026-12-05T07:41:48Z"
     },
     {
       "id": "github-pr-1005",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-05T16:41:37+09:00",
+      "last_update": "2026-12-05T16:42:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-05T16:41:37+09:00",
+      "last_update": "2026-12-05T16:42:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-05T16:41:37+09:00",
+      "last_update": "2026-12-05T16:42:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "bdd6682394fefed2c3afde4803bceec2bbdc622f10f613ddc24ede97aa3202eb"
+  "github_snapshot_hash": "f7814d4f3b3cfe37a6fc440890a14567a3218f752f75e2204b30ac3b7880ffbd"
 }
