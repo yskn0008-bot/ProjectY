@@ -633,6 +633,10 @@ body:has(#sales-view.active){background:#101313}
 .aion-import summary,.aion-import button{min-height:44px}
 .aion-import summary{cursor:pointer;align-content:center;font-weight:bold}
 .aion-import textarea{width:100%;box-sizing:border-box;font-size:16px}
+#aion-file-open{box-sizing:border-box;min-height:46px;width:100%;border:1px solid #b9d9ed;border-radius:12px;background:#d6eafb;color:#172e40;font:inherit;font-weight:750;cursor:pointer}
+#aion-file-open:disabled{opacity:.65}
+#aion-file-status:not(:empty){display:block;margin:8px 0 0}
+#taxi-notion-connect{margin-top:8px}
 .aion-copy[hidden]{display:none!important}
 .aion-copy p{font-size:13px;line-height:1.6;margin:5px 0}
 .aion-copy .aion-number{font-size:29px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
@@ -742,7 +746,11 @@ body:has(#sales-view.active){background:#101313}
 <button type="button" class="strategy-foot" id="m100-rule-btn" aria-label="M100営業判断ルールを停車中に確認"><span>◎ M100｜営業判断の型（仮説）</span><strong>判断ルールの詳細を開く ›</strong></button>
 </main>
 <main class="view monthly" id="monthly-view" aria-label="月次売上画面"><section class="panel monthly-head"><div class="month-nav"><button type="button" id="month-prev" aria-label="前月">‹</button><h2 id="monthly-title">2026年11月</h2><button type="button" id="month-next" aria-label="翌月">›</button></div><div class="month-filters" aria-label="カレンダー表示設定"><label><input type="checkbox" id="cal-show-sales" checked>売上</label><label><input type="checkbox" id="cal-show-plans" checked>予定</label><label><input type="checkbox" id="cal-show-events" checked>イベント</label></div></section>
-<section class="panel aion-copy"><button id="taxi-notion-connect" type="button">Notionの営業記録につなぐ</button><small id="taxi-notion-state" role="status"></small></section>
+<section class="panel aion-copy">
+<button id="aion-file-open" type="button">営業データのファイルを開く</button>
+<input id="aion-file-input" type="file" accept=".json,application/json" hidden>
+<small id="aion-file-status" role="status" aria-live="polite"></small>
+<button id="taxi-notion-connect" type="button">Notionの営業記録につなぐ</button><small id="taxi-notion-state" role="status"></small></section>
 <section class="panel aion-copy" id="aion-month" hidden><small id="aion-month-time"></small><h2>Notionの確定日計</h2><strong id="aion-total" class="aion-number"></strong><div id="aion-rows"></div><p>下の端末内集計には加算しません。</p></section>
 <section class="panel monthly-calendar" id="monthly-calendar" aria-label="月間カレンダー"></section><section class="panel monthly-summary" aria-label="確認済み日報のみを集計"><div><small id="monthly-sum-label">確認済み日報の累積</small><strong id="monthly-sum-value">未登録</strong></div><div><small>月商目標（参考）</small><strong id="monthly-goal-value">¥1,000,000</strong></div><div><small>確認済み比率（暫定）</small><strong id="monthly-progress-value">—</strong></div></section><section class="panel monthly-extra"><div><small>見込み給与（控除前・参考）</small><strong id="monthly-pay">—</strong><small id="monthly-pay-note">歩合50%／60万円超53%</small></div><div><small>残り勤務可能時間</small><strong id="monthly-hours-left">—</strong><small id="monthly-hours-note">勤務設定・実績を確認</small></div></section><section class="panel monthly-notice" id="monthly-notice">日報の確認額は未登録です。</section><div class="month-links"><a href="./calendar.html">勤務予定・目標の設定 ›</a><button type="button" id="monthly-analysis-open">詳細分析 ›</button></div></main><main class="view history" id="history-view" aria-label="記録履歴画面"><div class="section-head">端末内｜降車・乗務記録</div><div class="panel history-sub">本画面は端末内の降車時刻を保存します。日報との自動照合・Notion保存は未接続。旧UIの記録は保持しています。</div><div id="history-list" class="history-list"></div><div class="history-controls"><button class="secondary-btn" id="export-btn">JSONバックアップを保存</button><button class="secondary-btn" id="history-info-btn">旧UIの記録を開く</button></div><div class="footer-card"><svg><use href="#icon-info"/></svg>保存先：この端末内のみ。Notion未連携</div></main>
 <main class="view analysis" id="analysis-view" aria-label="営業分析画面"><div class="section-head">営業分析｜<span id="analysis-month-title"></span></div><section class="panel weekday-panel"><strong>曜日別平均売上（写真確認額）</strong><div class="weekday-bars" id="weekday-bars"></div><small id="weekday-note">確認済みの日報のみ。勤務終了額とは限りません。</small></section><section class="panel weekday-panel"><strong>月間売上推移（参考）</strong><div id="monthly-trend"></div><small>確認済み累積額のみ・未登録日は補完しません。</small></section><div class="section-head">当日の記録</div><div class="statgrid"><div class="stat"><small>降車ボタン記録</small><strong id="analysis-drops">0件</strong></div><div class="stat"><small>当営業日の日報確認額</small><strong id="analysis-sales">未登録</strong></div><div class="stat"><small>実車時間率</small><strong>未計測</strong></div><div class="stat"><small>空車時間</small><strong>未計測</strong></div></div><div class="panel analysis-note"><p id="analysis-revenue-note">写真確認額は端末内の記録だけを表示します。Notion未同期。</p>過去の紙日報に降車時刻がない場合、正確な空車時間は算出できません。新しい降車タップと、日報から得る乗車時刻・乗車番号を照合できたものだけ分析に利用します。</div><div class="panel analysis-memo">計画中：<br>① 日報写真と前回写真の差分読取<br>② 降車時刻との一意な照合<br>③ Notion正本へ認証付きの安全な登録<br>④ 30乗務の実績で那覇戦略の再校正</div><div class="footer-card"><svg><use href="#icon-info"/></svg>未確認情報を実績・確定売上として扱わない</div></main>
@@ -1831,6 +1839,35 @@ form.addEventListener('submit',e=>{
  e.preventDefault();
  try{save(id('aion-paste').value);id('aion-paste').value='';id('aion-status').textContent='取り込みました。端末内だけに保存しました。';paint()}
  catch(err){id('aion-status').textContent=err===2?'同じか古い資料です。既存表示は変えていません。':'取り込めませんでした。既存の乗務記録には触れていません。'}
+});
+const fileInput=id('aion-file-input'),fileOpen=id('aion-file-open'),fileStatus=id('aion-file-status');
+let importing=false;
+fileOpen.addEventListener('click',()=>{if(!importing)fileInput.click()});
+fileInput.addEventListener('change',async()=>{
+ const file=fileInput.files?.[0];
+ fileInput.value='';
+ if(!file||importing)return;
+ importing=true;
+ fileOpen.disabled=true;
+ try{
+  if(file.size<1||file.size>8192)throw 1;
+  const raw=await (typeof file.text==='function'?file.text():new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.onabort=reject;reader.readAsText(file);
+  }));
+  const data=parse(raw.replace(/^\uFEFF/,''));
+  const expected=readMonth();
+  const imported=data.day.slice(0,7);
+  if(expected&&imported!==expected)throw 4;
+  save(JSON.stringify(data));paint();
+  const total=data.rows.filter(r=>r.status==='confirmed').reduce((sum,r)=>sum+r.yen,0);
+  const confirmed=data.rows.some(r=>r.status==='confirmed');
+  fileStatus.textContent='取り込み完了：'+(confirmed?'確定 '+money(total):'確定日計なし')+'。このiPhoneに保存しました。';
+  if(live.has(imported))fileStatus.textContent+=' 表示中はNotionのライブ取得が優先されます。';
+ }catch(err){
+  fileStatus.textContent=err===2?'同じか古い資料です。既存表示は変えていません。':err===4?'ファイルと表示中の月が違います。月を合わせて選び直してください。':'営業データのJSONを読み取れませんでした。既存の記録は変えていません。';
+ }finally{
+  importing=false;fileOpen.disabled=false;
+ }
 });
 let queued=false;const deferPaint=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();if(!document.hidden)void readLive()})};
 new MutationObserver(deferPaint).observe(id('monthly-title'),{childList:true,characterData:true,subtree:true});
