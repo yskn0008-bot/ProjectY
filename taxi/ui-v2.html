@@ -633,10 +633,14 @@ body:has(#sales-view.active){background:#101313}
 .aion-import summary,.aion-import button{min-height:44px}
 .aion-import summary{cursor:pointer;align-content:center;font-weight:bold}
 .aion-import textarea{width:100%;box-sizing:border-box;font-size:16px}
-#aion-file-open{box-sizing:border-box;min-height:46px;width:100%;border:1px solid #b9d9ed;border-radius:12px;background:#d6eafb;color:#172e40;font:inherit;font-weight:750;cursor:pointer}
-#aion-file-open:disabled{opacity:.65}
-#aion-file-status:not(:empty){display:block;margin:8px 0 0}
-#taxi-notion-connect{margin-top:8px}
+.month-tools{display:flex;align-items:center;justify-content:center;gap:4px}
+.month-tools .month-filters{flex:0 1 auto;min-width:0}
+#aion-file-open{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:transparent;color:#e6d8bf;cursor:pointer}
+#aion-file-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#aion-file-open:active{background:#ffffff14}
+#aion-file-open:focus-visible{outline:2px solid #e6d8bf;outline-offset:-3px}
+#aion-file-open:disabled{opacity:.45}
+#aion-file-status:not(:empty){display:block;font-size:12px;line-height:1.45;padding:0 8px 4px;color:#e6d8bf}
 .aion-copy[hidden]{display:none!important}
 .aion-copy p{font-size:13px;line-height:1.6;margin:5px 0}
 .aion-copy .aion-number{font-size:29px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
@@ -745,13 +749,7 @@ body:has(#sales-view.active){background:#101313}
 <div class="strat-list"><button class="strat-row" data-strat="0"><time>17–20</time><span class="strat-copy"><b>久茂地・泉崎・旭橋</b><small>退勤・ホテル・飲食／GO・無線</small></span></button><button class="strat-row" data-strat="1"><time>20–22</time><span class="strat-copy"><b>久茂地・牧志・安里</b><small>短中距離の回転と次客獲得を重視</small></span></button><button class="strat-row" data-strat="2"><time>22–00</time><span class="strat-copy"><b>松山・久茂地・前島</b><small>深夜割増・長い付け待ちは避ける</small></span></button><button class="strat-row" data-strat="3"><time>00–02</time><span class="strat-copy"><b>松山・久茂地・若狭</b><small>帰宅需要、空車の多さに注意</small></span></button><button class="strat-row" data-strat="4"><time>02–05</time><span class="strat-copy"><b>降車地・帰庫動線</b><small>残存需要と帰庫への回送を比較</small></span></button></div>
 <button type="button" class="strategy-foot" id="m100-rule-btn" aria-label="M100営業判断ルールを停車中に確認"><span>◎ M100｜営業判断の型（仮説）</span><strong>判断ルールの詳細を開く ›</strong></button>
 </main>
-<main class="view monthly" id="monthly-view" aria-label="月次売上画面"><section class="panel monthly-head"><div class="month-nav"><button type="button" id="month-prev" aria-label="前月">‹</button><h2 id="monthly-title">2026年11月</h2><button type="button" id="month-next" aria-label="翌月">›</button></div><div class="month-filters" aria-label="カレンダー表示設定"><label><input type="checkbox" id="cal-show-sales" checked>売上</label><label><input type="checkbox" id="cal-show-plans" checked>予定</label><label><input type="checkbox" id="cal-show-events" checked>イベント</label></div></section>
-<section class="panel aion-copy">
-<button id="aion-file-open" type="button">営業データのファイルを開く</button>
-<input id="aion-file-input" type="file" accept=".json,application/json" hidden>
-<small id="aion-file-status" role="status" aria-live="polite"></small>
-<button id="taxi-notion-connect" type="button">Notionの営業記録につなぐ</button><small id="taxi-notion-state" role="status"></small></section>
-<section class="panel aion-copy" id="aion-month" hidden><small id="aion-month-time"></small><h2>Notionの確定日計</h2><strong id="aion-total" class="aion-number"></strong><div id="aion-rows"></div><p>下の端末内集計には加算しません。</p></section>
+<main class="view monthly" id="monthly-view" aria-label="月次売上画面"><section class="panel monthly-head"><div class="month-nav"><button type="button" id="month-prev" aria-label="前月">‹</button><h2 id="monthly-title">2026年11月</h2><button type="button" id="month-next" aria-label="翌月">›</button></div><div class="month-tools"><div class="month-filters" aria-label="カレンダー表示設定"><label><input type="checkbox" id="cal-show-sales" checked>売上</label><label><input type="checkbox" id="cal-show-plans" checked>予定</label><label><input type="checkbox" id="cal-show-events" checked>イベント</label></div><button id="aion-file-open" type="button" aria-label="営業データのファイルを開く" title="営業データのファイルを開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6m-2-2 2 2 2-2"/></svg></button></div><input id="aion-file-input" type="file" accept=".json,application/json" hidden><small id="aion-file-status" role="status" aria-live="polite"></small></section>
 <section class="panel monthly-calendar" id="monthly-calendar" aria-label="月間カレンダー"></section><section class="panel monthly-summary" aria-label="確認済み日報のみを集計"><div><small id="monthly-sum-label">確認済み日報の累積</small><strong id="monthly-sum-value">未登録</strong></div><div><small>月商目標（参考）</small><strong id="monthly-goal-value">¥1,000,000</strong></div><div><small>確認済み比率（暫定）</small><strong id="monthly-progress-value">—</strong></div></section><section class="panel monthly-extra"><div><small>見込み給与（控除前・参考）</small><strong id="monthly-pay">—</strong><small id="monthly-pay-note">歩合50%／60万円超53%</small></div><div><small>残り勤務可能時間</small><strong id="monthly-hours-left">—</strong><small id="monthly-hours-note">勤務設定・実績を確認</small></div></section><section class="panel monthly-notice" id="monthly-notice">日報の確認額は未登録です。</section><div class="month-links"><a href="./calendar.html">勤務予定・目標の設定 ›</a><button type="button" id="monthly-analysis-open">詳細分析 ›</button></div></main><main class="view history" id="history-view" aria-label="記録履歴画面"><div class="section-head">端末内｜降車・乗務記録</div><div class="panel history-sub">本画面は端末内の降車時刻を保存します。日報との自動照合・Notion保存は未接続。旧UIの記録は保持しています。</div><div id="history-list" class="history-list"></div><div class="history-controls"><button class="secondary-btn" id="export-btn">JSONバックアップを保存</button><button class="secondary-btn" id="history-info-btn">旧UIの記録を開く</button></div><div class="footer-card"><svg><use href="#icon-info"/></svg>保存先：この端末内のみ。Notion未連携</div></main>
 <main class="view analysis" id="analysis-view" aria-label="営業分析画面"><div class="section-head">営業分析｜<span id="analysis-month-title"></span></div><section class="panel weekday-panel"><strong>曜日別平均売上（写真確認額）</strong><div class="weekday-bars" id="weekday-bars"></div><small id="weekday-note">確認済みの日報のみ。勤務終了額とは限りません。</small></section><section class="panel weekday-panel"><strong>月間売上推移（参考）</strong><div id="monthly-trend"></div><small>確認済み累積額のみ・未登録日は補完しません。</small></section><div class="section-head">当日の記録</div><div class="statgrid"><div class="stat"><small>降車ボタン記録</small><strong id="analysis-drops">0件</strong></div><div class="stat"><small>当営業日の日報確認額</small><strong id="analysis-sales">未登録</strong></div><div class="stat"><small>実車時間率</small><strong>未計測</strong></div><div class="stat"><small>空車時間</small><strong>未計測</strong></div></div><div class="panel analysis-note"><p id="analysis-revenue-note">写真確認額は端末内の記録だけを表示します。Notion未同期。</p>過去の紙日報に降車時刻がない場合、正確な空車時間は算出できません。新しい降車タップと、日報から得る乗車時刻・乗車番号を照合できたものだけ分析に利用します。</div><div class="panel analysis-memo">計画中：<br>① 日報写真と前回写真の差分読取<br>② 降車時刻との一意な照合<br>③ Notion正本へ認証付きの安全な登録<br>④ 30乗務の実績で那覇戦略の再校正</div><div class="footer-card"><svg><use href="#icon-info"/></svg>未確認情報を実績・確定売上として扱わない</div></main>
 <nav class="nav" aria-label="画面切替"><button type="button" class="active" data-page="sales"><svg><use href="#icon-car"/></svg>営業</button><button type="button" data-page="strategy"><svg><use href="#icon-pin"/></svg>戦略</button><button type="button" id="monthly-open" data-page="monthly" aria-label="カレンダー"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>カレンダー</button><button type="button" data-page="history"><svg><use href="#icon-note"/></svg>履歴</button><button type="button" data-page="analysis"><svg><use href="#icon-bars"/></svg>分析</button></nav>
@@ -1350,6 +1348,7 @@ body:has(#sales-view.active){background:#101313}
    const days=new Date(year,month,0).getDate(),offset=new Date(year,month-1,1).getDay(),cal=$('monthly-calendar');
    const api=window.YosTaxiConfirmedRevenueV1;
    const monthly=api?.monthSummary(monthKey)||{status:'no-data',dayCount:0};
+   const snapshot=window.getTaxiImportedMonth?.(monthKey);
    const legacy=calendarRead();
    cal.replaceChildren();
    for(const name of ['日','月','火','水','木','金','土']){
@@ -1363,9 +1362,10 @@ body:has(#sales-view.active){background:#101313}
      const date=document.createElement('b');date.textContent=String(d);
      const val=document.createElement('small');
      const record=monthly.status!=='corrupt-preserved'&&api?.latest(monthKey+'-'+String(d).padStart(2,'0'));
-     val.textContent=record?'¥'+record.amountYen.toLocaleString('ja-JP'):'—';
+     const imported=snapshot?.rows.get(key);
+     val.textContent=snapshot?(imported?(imported.status==='provisional'?'暫 ':'')+money(imported.yen):'—'):(record?money(record.amountYen):'—');
      const target=positive(plan?.target);
-     if(record&&target&&record.amountYen<target&&(key<dateKey()||state.businessDate===key&&isEnded()))val.classList.add('below-target');
+     if(!snapshot&&record&&target&&record.amountYen<target&&(key<dateKey()||state.businessDate===key&&isEnded()))val.classList.add('below-target');
      val.hidden=!$('cal-show-sales').checked;
      el.append(date,val);
      if(key===dateKey())el.classList.add('today');
@@ -1374,7 +1374,7 @@ body:has(#sales-view.active){background:#101313}
      const events=calendarEvents(key,plan);
      if($('cal-show-events').checked&&events.length){const mark=document.createElement('span');mark.className='cal-event';mark.textContent=events[0].slice(0,9)+(events.length>1?'…':'');el.append(mark)}
      el.addEventListener('click',()=>openSheet(key,[
-       '写真確認額：'+(record?money(record.amountYen)+'（'+record.taxBasis+'）':'未登録'),
+       snapshot?(imported?(imported.status==='provisional'?'暫定額：':'確定日計：')+money(imported.yen):'取り込みデータなし'):'写真確認額：'+(record?money(record.amountYen)+'（'+record.taxBasis+'）':'未登録'),
        '日次目標：'+(target?money(target)+'（税区分一致未確認）':'未設定'),
        '勤務予定：'+(planLabel||'未登録'),
        '実勤務：'+(positive(plan?.actualHours)?plan.actualHours+'時間':'未登録'),
@@ -1405,9 +1405,18 @@ body:has(#sales-view.active){background:#101313}
    }
    renderMonthExtras(monthKey,monthly,legacy);
    renderMonthAnalysis(monthKey,monthly);
+   if(snapshot){
+     $('monthly-sum-label').textContent='確定日計 '+snapshot.count+'日';
+     value.textContent=snapshot.count?money(snapshot.total):'確定なし';
+     progress.textContent='—';
+     $('monthly-pay').textContent='—';
+     $('monthly-pay-note').textContent='取り込み額は給与に未反映';
+     notice.textContent='取り込んだ日計を表示。暫定額・端末の日報とは合算しません。';
+   }
    notice.textContent+=' 日次目標の比較は参考。予定は既存カレンダー、イベントは登録情報で最新状況未確認。';
 
  }
+ window.addEventListener('taxi:snapshot',renderMonthly);
  function navigate(page){if(page==='monthly'||page==='analysis')renderMonthly();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===page+'-view'));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='strategy'&&!strategyResearchRequested){strategyResearchRequested=true;void loadStrategyResearch()}if(page==='monthly')void loadCalendarEvents()}
  function openSheet(title,body,actions=[]){revenueFormEpoch++;revenueSubmissionPending=false;$('revenue-save-btn').disabled=false;$('revenue-save-btn').textContent='確認済み累積売上を記録';$('revenue-form').hidden=true;releaseRevenuePreview();$('modal').classList.remove('dropoff-result','dropoff-result-success','dropoff-result-error','dropoff-result-duplicate');$('dropoff-outcome').hidden=true;$('modal-title').textContent=title;$('modal-body').textContent=body;const area=$('modal-actions');area.replaceChildren();const cancel=document.createElement('button');cancel.textContent='閉じる';cancel.addEventListener('click',closeSheet);area.append(cancel);actions.forEach(a=>{const btn=document.createElement('button');btn.textContent=a.text;btn.classList.toggle('primary',a.primary===true);btn.addEventListener('click',()=>{closeSheet();a.run()});area.append(btn)});$('modal').classList.add('open')}
  function closeSheet(){revenueFormEpoch++;revenueSubmissionPending=false;$('revenue-save-btn').disabled=false;$('revenue-save-btn').textContent='確認済み累積売上を記録';releaseRevenuePreview();$('revenue-form').hidden=true;$('modal').classList.remove('open','m100-open','dropoff-result','dropoff-result-success','dropoff-result-error','dropoff-result-duplicate');$('dropoff-outcome').hidden=true}
@@ -1754,53 +1763,9 @@ function parse(raw) {
 function get(){try{const s=localStorage.getItem(STORE);return s?parse(s):null}catch{return null}}
 const money=n=>'¥'+n.toLocaleString('ja-JP');
 const readMonth=()=>{const m=id('monthly-title')?.textContent.match(/(20\d\d)年(\d\d?)月/);return m?m[1]+'-'+m[2].padStart(2,'0'):''};
-const live=new Map();
-let ownerToken='',requestKey='',nextTry=0;
-async function readLive(force=false){
- const month=readMonth();
- if(!ownerToken||!month||requestKey||(live.get(month)?.fetched>Date.now()-60000&&!force)||(!force&&Date.now()<nextTry))return;
- requestKey=month;
- const st=id('taxi-notion-state');
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),13000);
- try{
-  st.textContent='Notionの営業記録を確認中';
-  const res=await fetch('https://project-y-yos-ai.vercel.app/api/yos/tasks?source=taxi-notion-month&month='+encodeURIComponent(month),{
-   method:'GET',headers:{Authorization:'Bearer '+ownerToken,Accept:'application/json'},
-   credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal
-  });
-  if(res.status===401){ownerToken='';live.clear();window.YOS_AUTH?.resetGoogleIdToken?.();id('taxi-notion-connect').textContent='Notionにつなぎ直す';throw Error('auth')}
-  if(!res.ok)throw Error('source');
-  const val=await res.json(), seen=new Set();
-  if(val?.source!=='notion'||val.month!==month||!Number.isFinite(Date.parse(val.checkedAt))||!Array.isArray(val.rows)||val.rows.length>31||!val.rows.every(x=>{
-   if(!toDay(x?.day)||!x.day.startsWith(month+'-')||seen.has(x.day)||!['confirmed','provisional'].includes(x.status)||!(x.yen===null?x.status==='provisional':Number.isSafeInteger(x.yen)&&x.yen>=0&&x.yen<=1000000))return false;
-   seen.add(x.day);return true;
-  }))throw Error('invalid');
-  live.set(month,{...val,fetched:Date.now()});
-  st.textContent='Notionと照合済み';
- }catch{
-  nextTry=Date.now()+60000;
-  st.textContent=ownerToken?'Notionを更新できません。表示中の記録は前回分です。':'本人確認が必要です';
- }finally{
-  clearTimeout(timer);requestKey='';paint();
-  if(readMonth()!==month)void readLive();
- }
-}
-id('taxi-notion-connect').addEventListener('click',async()=>{
- const btn=id('taxi-notion-connect'),st=id('taxi-notion-state');
- btn.disabled=true;
- const login=id('googleSignIn'), original=login?.parentElement, anchor=login?.nextSibling;
- if(login)btn.after(login);
- try{
-  st.textContent='Googleの本人確認を開始';
-  ownerToken=await window.YOS_AUTH.getGoogleIdToken();
-  btn.textContent='Notionを更新';
-  await readLive(true);
- }catch{st.textContent='本人確認を開始できませんでした'}finally{if(login&&original)original.insertBefore(login,anchor?.parentNode===original?anchor:null);btn.disabled=false}
-});
 function paint(){
  const x=get();
- const research=id('aion-research'), month=id('aion-month');
+ const research=id('aion-research');
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-8*3600000));
  research.hidden=!x||x.day!==today||!x.notes.length;
  id('aion-notes').replaceChildren();
@@ -1808,24 +1773,14 @@ function paint(){
   id('aion-research-time').textContent=x.day+' '+x.checkedAt.slice(11,16)+' 確認 ｜ Notionのコピー';
   for(const v of x.notes){const p=document.createElement('p');p.textContent=v;id('aion-notes').append(p)}
  }
- const selected=readMonth(), synced=live.get(selected);
- const rows=synced?.rows??(x?.day.slice(0,7)===selected?x.rows:[]);
- month.hidden=!synced&&!rows.length;
- id('aion-rows').replaceChildren();
- if(!month.hidden){
-  const confirmed=rows.filter(r=>r.status==='confirmed');
-  const total=confirmed.reduce((sum,r)=>sum+r.yen,0);
-  id('aion-total').textContent=confirmed.length?money(total):'確定なし';
-  id('aion-month-time').textContent=synced?
-   new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'short',timeStyle:'short'}).format(new Date(synced.checkedAt))+' 取得 ｜ Notion正本':
-   x.checkedAt.slice(0,16).replace('T',' ')+' 時点 ｜ Notionのコピー';
-  for(const row of [...rows].sort((a,b)=>a.day.localeCompare(b.day))){
-   const p=document.createElement('p'), label=document.createElement('span'), amount=document.createElement('b');
-   label.textContent=row.day.slice(5).replace('-','/')+' ・ '+(row.status==='confirmed'?'日計':'暫定');
-   amount.textContent=row.yen===null?'未確定':money(row.yen);p.append(label,amount);id('aion-rows').append(p);
-  }
- }
 }
+window.getTaxiImportedMonth=key=>{
+ const x=get();
+ if(x?.day.slice(0,7)!==key||!x.rows.length)return null;
+ const rows=new Map(x.rows.map(r=>[r.day,r]));
+ const confirmed=x.rows.filter(r=>r.status==='confirmed');
+ return {rows,count:confirmed.length,total:confirmed.reduce((a,r)=>a+r.yen,0)};
+};
 function save(raw) {
  const x=parse(raw);
  const prev=get();
@@ -1833,6 +1788,7 @@ function save(raw) {
  const normalized=JSON.stringify(x);
  localStorage.setItem(STORE,normalized);
  if(localStorage.getItem(STORE)!==normalized)throw 3;
+ window.dispatchEvent(new Event('taxi:snapshot'));
 }
 const form=id('aion-import');
 form.addEventListener('submit',e=>{
@@ -1862,17 +1818,14 @@ fileInput.addEventListener('change',async()=>{
   const total=data.rows.filter(r=>r.status==='confirmed').reduce((sum,r)=>sum+r.yen,0);
   const confirmed=data.rows.some(r=>r.status==='confirmed');
   fileStatus.textContent='取り込み完了：'+(confirmed?'確定 '+money(total):'確定日計なし')+'。このiPhoneに保存しました。';
-  if(live.has(imported))fileStatus.textContent+=' 表示中はNotionのライブ取得が優先されます。';
  }catch(err){
   fileStatus.textContent=err===2?'同じか古い資料です。既存表示は変えていません。':err===4?'ファイルと表示中の月が違います。月を合わせて選び直してください。':'営業データのJSONを読み取れませんでした。既存の記録は変えていません。';
  }finally{
   importing=false;fileOpen.disabled=false;
  }
 });
-let queued=false;const deferPaint=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();if(!document.hidden)void readLive()})};
-new MutationObserver(deferPaint).observe(id('monthly-title'),{childList:true,characterData:true,subtree:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();void readLive()}});
-setInterval(()=>{paint();if(!document.hidden&&id('monthly-view')?.classList.contains('active'))void readLive()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
+setInterval(paint,30000);
 paint();
 })();
 
