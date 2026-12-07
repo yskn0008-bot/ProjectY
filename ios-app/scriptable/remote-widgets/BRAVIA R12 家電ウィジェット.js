@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.2: native widget actions, existing script name and parameter bindings retained. */
+/* YOS HOME R23.3: native widget actions, existing script name and parameter bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -1709,7 +1709,7 @@ function updateFlickMode(){const next=detectedFlickMode;if(next!==flickMode){fli
 function drawFlickMode(){
  const pad=document.getElementById("homeFlickPad");
  if(pad.dataset.m2Hold)return;
- const text=flickMode==="video"?"左右にスライドして長押し · 離すと再生":"カーソル操作 · 長押しで連続移動";
+ const text="左右にフリックして長押し · 離すと再生";
  pad.querySelector("span").textContent=text;pad.setAttribute("aria-label",text);
 }
 function setFlickMode(next){if(!["video","navigation"].includes(next))return;detectedFlickMode=next;if(!activeFlickHold())updateFlickMode()}
@@ -2191,7 +2191,7 @@ function installGlassM2(){
  
  const surfaceActive=()=>homeView==="remote"&&activePanel==="tv"&&!homeLayoutEditing&&!document.hidden;
  const allowed=()=>surfaceActive()&&!homeBusy;
- activeFlickHold=()=>Boolean(press?.session);
+ activeFlickHold=()=>Boolean(press);
  function stopSeek(q){
   clearTimeout(q.timer);clearInterval(q.heartbeat);
   if(!q.session)return;
@@ -2212,11 +2212,11 @@ function installGlassM2(){
   q.timer=setTimeout(()=>{
    if(press!==q||!allowed()||q.mode!==flickMode)return;
    q.sought=true;q.session=String(nonce+1);pad.dataset.m2Hold=dir;
-   const label=q.mode==="video"?(dir==="rewind"?"巻き戻し中":"早送り中")+" · 離すと再生":({left:"← 左に",right:"→ 右に",up:"↑ 上に",down:"↓ 下に"}[dir])+"連続移動中";
+   const label=dir==="rewind"||dir==="fastForward"?(dir==="rewind"?"巻き戻し中":"早送り中")+" · 離すと再生":({up:"↑ 上に",down:"↓ 下に"}[dir])+"連続移動中";
    pad.querySelector("span").textContent=label;pad.setAttribute("aria-label",label);
    nativeAction("tvHoldStart",dir,"flick",q.session);
    q.heartbeat=setInterval(()=>{if(surfaceActive()&&q.session)nativeAction("tvHoldHeartbeat",dir,"",q.session);else end()},200);
-  },q.mode==="video"?300:230);
+  },dir==="rewind"||dir==="fastForward"?300:230);
  }
  pad.addEventListener("contextmenu",e=>e.preventDefault());
  pad.addEventListener("pointerdown",e=>{
@@ -2232,8 +2232,8 @@ function installGlassM2(){
   if(Math.max(Math.abs(dx),Math.abs(dy))>12){
    const horizontal=Math.abs(dx)>=24&&Math.abs(dx)>=1.35*Math.abs(dy);
    const vertical=Math.abs(dy)>=24&&Math.abs(dy)>=1.35*Math.abs(dx);
-   const dir=q.mode==="video"?(horizontal?(dx<0?"rewind":"fastForward"):null):
-    horizontal?(dx<0?"left":"right"):vertical?(dy<0?"up":"down"):null;
+   // A horizontal hold is always an explicit seek gesture, even when HDMI playback cannot be auto-detected.
+   const dir=horizontal?(dx<0?"rewind":"fastForward"):q.mode==="navigation"&&vertical?(dy<0?"up":"down"):null;
    aim(q,dir);
   }
  });
@@ -2790,9 +2790,9 @@ function parseQuery(url){const output={},position=String(url).indexOf("?");if(po
 
 const TV_CURSOR_HOLD_ACTIONS=new Set(["left","right","up","down"]);
 function allowTVHoldStart(action,label,currentVideo){
- return label==="flick"?(currentVideo?TV_SEEK_ACTIONS.has(action):TV_CURSOR_HOLD_ACTIONS.has(action)):TV_SEEK_ACTIONS.has(action);
+ return label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
 }
-const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_SEEK_REPEAT_MS=115,TV_HOLD_MIN_REST_MS=20
+const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
 let tvHold=null,tvHoldPromise=Promise.resolve(),tvHoldBarrier=0;
 function stopTVHold(session){
  if(tvHold&&(!session||tvHold.id===session)){const stopped=tvHold;tvHold=null;stopped.release()}
@@ -2811,14 +2811,17 @@ function startTVHold(action,id,flick=false){
   let seekSent=false,seekError=null;
   try{
    await prior;
-   while(active()){
-    // IRCC-IP accepts individual commands, not physical key-down/key-up.
-    // Schedule by send-to-send interval without overlapping requests or building a queue.
+   if(isSeek){
+    // Enter the device's seek mode once. Repeated IRCC seek keys can change speed
+    // or repeatedly jump instead of sustaining one continuous seek.
+    if(active())await sonyAction(action,false,()=>{if(!active())return false;seekSent=true;return true});
+    while(active())await Promise.race([sleep(Math.min(100,Math.max(1,hold.expires-Date.now()))),ended]);
+   }else while(active()){
+    // Cursor holds remain discrete repeated navigation keys; never repeat a seek.
     let sentAt=Date.now();
-    await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();seekSent=isSeek;return true});
+    await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();return true});
     if(active()){
-     const interval=isSeek?TV_SEEK_REPEAT_MS:TV_CURSOR_REPEAT_MS;
-     const rest=Math.max(TV_HOLD_MIN_REST_MS,interval-Math.max(0,Date.now()-sentAt));
+     const rest=Math.max(TV_HOLD_MIN_REST_MS,TV_CURSOR_REPEAT_MS-Math.max(0,Date.now()-sentAt));
      await Promise.race([sleep(rest),ended]);
     }
    }
