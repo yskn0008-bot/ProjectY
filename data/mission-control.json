@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-07T13:51:37+09:00",
+  "updated_at": "2026-12-07T14:06:19+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -103,14 +103,14 @@
       "updated_at": "2026-11-30T18:02:06Z"
     },
     {
-      "id": "github-pr-1045",
-      "title": "PR #1045 Draft: integrate HOME R23 for the verified BRAVIA R12 widget identity",
+      "id": "github-pr-999",
+      "title": "PR #999 YOS JOURNAL｜既存制作ショートカットをproduction modeへ接続",
       "type": "GitHub PR",
       "status": "draft",
       "priority": 2,
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1045",
-      "updated_at": "2026-12-07T04:50:47Z"
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
+      "updated_at": "2026-11-30T05:28:39Z"
     },
     {
       "id": "github-issue-10",
@@ -215,6 +215,27 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-80312c527d95",
+      "title": "Merge HOME R23 catalog registration for BRAVIA R12 widget (#1045)",
+      "completed_at": "2026-12-07T05:05:41Z",
+      "result": "GitHub mainへ反映（80312c5）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/80312c527d9587008e49c7b360d12cc4bf9a3595"
+    },
+    {
+      "id": "github-commit-ed47ed6c89fa",
+      "title": "Stage one exact-name HOME widget catalog target without changing existing entries",
+      "completed_at": "2026-12-07T04:47:41Z",
+      "result": "GitHub mainへ反映（ed47ed6）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/ed47ed6c89fa7c36f4615a9428ef979d776ac9ea"
+    },
+    {
+      "id": "github-commit-aa1796a9b0ad",
+      "title": "Preserve HOME R23 widget behavior under the verified BRAVIA R12 script identity",
+      "completed_at": "2026-12-07T04:46:39Z",
+      "result": "GitHub mainへ反映（aa1796a）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/aa1796a9b0ad6afcf2aa375116db5fea6ee81596"
+    },
+    {
       "id": "github-commit-e909a4462f68",
       "title": "TAXI: show Japan calendar date without changing shift totals (#1044)",
       "completed_at": "2026-12-06T22:01:47Z",
@@ -227,27 +248,6 @@
       "completed_at": "2026-12-06T21:55:46Z",
       "result": "GitHub mainへ反映（c972149）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/c972149b7bfb8a87a23731ecea12316872195b96"
-    },
-    {
-      "id": "github-commit-70ad6aeb64bf",
-      "title": "TAXI: compact local file import in calendar",
-      "completed_at": "2026-12-06T21:43:37Z",
-      "result": "GitHub mainへ反映（70ad6ae）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/70ad6aeb64bf98d70871571dd2d69eaabdbf3c2a"
-    },
-    {
-      "id": "github-commit-be683c41a30f",
-      "title": "TAXI: import monthly sales files without sign-in (#1041)",
-      "completed_at": "2026-12-06T20:11:44Z",
-      "result": "GitHub mainへ反映（be683c4）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/be683c41a30fc898652841d9bbf5afb3417e7cc2"
-    },
-    {
-      "id": "github-commit-08f3d6ad4252",
-      "title": "Isolate owner-only TAXI monthly read from other app handlers (#1040)",
-      "completed_at": "2026-12-05T12:03:45Z",
-      "result": "GitHub mainへ反映（08f3d6a）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/08f3d6ad4252ea642e82b715232f099643b58482"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-07T13:51:37+09:00",
+      "last_update": "2026-12-07T14:06:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-07T13:51:37+09:00",
+      "last_update": "2026-12-07T14:06:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-07T13:51:37+09:00",
+      "last_update": "2026-12-07T14:06:19+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "797a94fec33c75a89146685aabd0cdf43011ba448808d89f364c07c16f4362cc"
+  "github_snapshot_hash": "ba295a85af44931225b23c565911d7e9cde18b973f807c3231f712e79f33c0c0"
 }
