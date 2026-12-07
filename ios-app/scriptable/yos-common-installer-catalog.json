@@ -269,6 +269,13 @@
       "path": "ios-app/scriptable/YOS Widget money.js",
       "commit": "04f97da8db24d5f539adf102fb943ac5ee0fe412",
       "sha256": "6a113d412b3e3bf86f87dc261687ec528fdedd4b705957995306cfad9e909f17"
+    },
+    {
+      "id": "bravia-r12-home-widget",
+      "name": "BRAVIA R12 家電ウィジェット",
+      "path": "ios-app/scriptable/remote-widgets/BRAVIA R12 家電ウィジェット.js",
+      "commit": "aa1796a9b0ad6afcf2aa375116db5fea6ee81596",
+      "sha256": "aa19c1cc71d6093c2d3f346ec20d7f970efb328cb070a0b030c91ae8d0fbf2a6"
     }
   ]
 }
