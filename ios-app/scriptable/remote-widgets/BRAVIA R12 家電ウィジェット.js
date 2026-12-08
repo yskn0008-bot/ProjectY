@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.7: native widget actions, existing script name and parameter bindings retained. */
+/* YOS HOME R23.8: native widget actions, existing script name and parameter bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -58,8 +58,63 @@ function yosIconAccent(kind,device,action){
  if(a.includes("brightness")||a.includes("sharpness")||a.includes("contrast")||a.startsWith("preset")||a==="pictureoff")return "#E8BE7A";
  return "#A6C9FB";
 }
+const yosSlotAllow={"tv":["power","input","home","quick","menu","back","up","down","left","right","confirm","volumeDown","mute","volumeUp","channelDown","channelUp","rewind","play","fastForward","pause","stop","prev","next","pictureOff","on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"],"light":["on","off","all","bright","dark","night"],"ac":["cool","dry","heat","stop","tempDown","tempUp","fan","wind"],"floor":["on","off"]};
+const yosSlotPresets=["day","night","movie","extra1","extra2","extra3","extra4","extra5"];
+function sharedWidgetRecord(){
+ const core=unifiedSlots(yosSlotAllow,yosSlotPresets);
+ const record=homeLayoutStore(core,Keychain).read();
+ return {layout:record.value?.layout||core.initial(null),flick:record.value?.flick||{pad:"middle",bars:"default"},raw:record.raw};
+}
+function sharedSlotId(area,index,slot){return "yos-shared:"+area+":"+index+":"+encodeURIComponent(JSON.stringify(slot))}
+function sharedSlotResolve(id){
+ if(typeof id!=="string"||id.length>1500)return null;
+ const m=/^yos-shared:(upper|lower):(0|[1-9][0-9]*):(.+)$/.exec(id);if(!m)return null;
+ const [,area,n]=m,index=Number(n);
+ try{const slot=sharedWidgetRecord().layout[area][index];if(!slot||sharedSlotId(area,index,slot)!==id)return null;return {area,index,slot,id}}catch(_){return null}
+}
+function sharedWidgetTile(slot,area,index){
+ const remoteLabels={power:["電源","power"],home:["TVホーム","house"],input:["入力","rectangle.portrait.and.arrow.right"],quick:["クイック","bolt"],menu:["メニュー","line.3.horizontal"],back:["戻る","arrow.uturn.backward"],up:["上","chevron.up"],down:["下","chevron.down"],left:["左","chevron.left"],right:["右","chevron.right"],confirm:["決定","circle"],pictureOff:["画面消","moon"],channelUp:["CH＋","chevron.up"],channelDown:["CH−","chevron.down"]};
+ const locals={homeControl:["家電ホーム","house"],audio:["音声出力","headphones"],presets:["画質プリセット","slider.horizontal.3"],guide:["画質の見本","book"],saved:["保存画質","star"],editor:["画質調整","slider.horizontal.3"]};
+ const custom={power:"power",home:"house",tv:"tv",sun:"sun.max",moon:"moon",lamp:"lamp.floor",snow:"snowflake",play:"play.fill",stop:"stop.fill",volume:"speaker.wave.2",star:"star",film:"film",bolt:"bolt",shortcut:"arrow.up.right"};
+ const colors={sand:"#ffe4a8",sky:"#d5e8ff",mint:"#c9ffec",lilac:"#f2ddff",rose:"#ffd9dd",cyan:"#75D9E9",orange:"#FFB879",coral:"#FF9F97",indigo:"#B9B7FF",slate:"#B9C3D3"};
+ if(!slot)return ["","tv",null,"",null,"#888888"];
+ let label,icon;
+ if(slot.kind==="remote"){const tile=[...widgetTV,...widgetLight,...widgetAC,...widgetFloor].find(x=>x[1]===slot.device&&x[2]===slot.action);[label,icon]=tile?[tile[0],tile[3]]:(slot.device==="tv"?remoteLabels[slot.action]:null)||[slot.action,"circle"];if(slot.device!=="tv")label=widgetPages[slot.device][0]+" "+label}
+ else if(slot.kind==="local"){[label,icon]=locals[slot.id]||[slot.id,"circle"]}
+ else if(slot.kind==="feature"){label=slot.id==="broadcast"?"テレビ放送":"HDMI "+slot.id.slice(-1);icon="tv"}
+ else if(slot.kind==="preset"){label=({day:"昼",night:"夜",movie:"映画"})[slot.id]||"追加"+slot.id.slice(-1);icon=({day:"sun.max",night:"moon",movie:"film"})[slot.id]||"star"}
+ else if(slot.kind==="scene"){const tile=widgetScenes.find(x=>x[2]==="scene-"+slot.mode);label=tile?.[0]||slot.mode;icon=tile?.[3]||"moon"}
+ else{label=slot.title||slot.name;icon=slot.kind==="app"?"square.grid.2x2":"arrow.up.right"}
+ if(slot.label)label=slot.label;if(custom[slot.icon])icon=custom[slot.icon];
+ return [label,"tv",null,icon,{id:sharedSlotId(area,index,slot),kind:slot.kind,local:slot.id,shortcut:slot.kind==="shortcut",sleep:slot.kind==="scene"&&slot.mode==="sleep"},colors[slot.color]||yosIconAccent(slot.kind,slot.device,slot.action||slot.id||slot.mode)];
+}
+function sharedWidgetRows(family,pageNum){
+ const {layout,flick}=sharedWidgetRecord();
+ const row=(area,ids)=>ids.map(i=>sharedWidgetTile(layout[area][i],area,i));
+ const ids=[[20,21,22,23,24],[8,9,10,11,18],[0,1,2,3,16],[4,5,6,7,17],[12,13,14,15,19]];
+ let rows=ids.map(a=>row("upper",layout.upper[a[4]]?a:a.slice(0,4)));
+ const fixed=action=>{const t=widgetTV.find(x=>x[2]===action);if(!t)throw Error("未定義の操作");return [...t,{id:"yos-home:tv:"+action,kind:"fixed",fixed:true},yosIconAccent("remote","tv",action)]};
+ // The gesture surface is represented by five ordinary direction buttons in widgets.
+ const padIndex=({top:2,middle:3,bottom:4,controls:0,media:1,keys:2,volume:3,quick:4,end:5})[flick.pad]??3;
+ rows.splice(padIndex,0,["left","up","confirm","down","right"].map(fixed));
+ for(let i=0;i<layout.lower.length;i+=5){const a=Array.from({length:layout.lower[i+4]?5:4},(_,n)=>i+n);if(a.some(j=>layout.lower[j]))rows.push(row("lower",a))}
+ // Retain the previous widget-only functions, after the shared layout.
+ const included=new Set([...layout.upper,...layout.lower].filter(x=>x?.kind==="remote"&&x.device==="tv").map(x=>x.action));
+ for(const a of ["left","up","confirm","down","right"])included.add(a);
+ for(const x of [...layout.upper,...layout.lower]){if(x?.kind==="feature"&&x.id==="hdmi3")included.add("hdmi3");if(x?.kind==="preset"&&["day","night","movie"].includes(x.id))included.add("preset"+x.id[0].toUpperCase()+x.id.slice(1))}
+ const missing=widgetTV.filter(x=>!included.has(x[2])).map(x=>fixed(x[2]));
+ for(let i=0;i<missing.length;i+=4)rows.push(missing.slice(i,i+4));
+ // Small widgets cannot fit four/five buttons in one row with readable labels.
+ if(family==="small")rows=rows.flatMap(r=>Array.from({length:Math.ceil(r.length/2)},(_,i)=>r.slice(i*2,i*2+2)));
+ const per=family==="extraLargePortrait"?8:family==="extraLarge"?6:family==="large"?6:2;
+ const pages=Math.max(1,Math.ceil(rows.length/per)),page=Math.min(Math.max(1,pageNum||1),pages);
+ return {groups:[{title:"",accent:"#E8BE7A",rows:rows.slice((page-1)*per,page*per)}],page,pages};
+}
+function widgetSharedPage(raw){const m=typeof raw==="string"?/^tv(?::([1-9][0-9]?))?$/.exec(raw.trim().toLowerCase()):null;return m?Number(m[1]||1):0}
+function sharedWidgetCommandURL(id){return widgetURL("tv")+"&widgetSlot="+encodeURIComponent(id)}
+function sharedWidgetNativeKind(meta){return meta&&meta.kind!=="local"&&!meta.shortcut&&!meta.sleep}
 function widgetPageValid(page){return typeof page==='string'&&Object.prototype.hasOwnProperty.call(widgetPages,page)}
-function widgetPageName(raw){const p=typeof raw==='string'?raw.trim().toLowerCase():'';return p==='devices'||widgetPageValid(p)?p:'home'}
+function widgetPageName(raw){const p=typeof raw==='string'?raw.trim().toLowerCase():'';return widgetSharedPage(p)?'tv':p==='devices'||widgetPageValid(p)?p:'home'}
 function widgetURL(page,action){
  return 'scriptable:///run/'+encodeURIComponent(typeof Script!=='undefined'&&typeof Script.name==='function'?Script.name():'BRAVIA R12 家電ウィジェット')+'?widgetPage='+encodeURIComponent(page)+(action?'&widgetAction='+encodeURIComponent(action):'');
 }
@@ -189,18 +244,21 @@ function widgetAllowedCommand(page,action){
 }
 function renderHomeWidget(raw,family,status=''){
  const page=widgetPageName(raw),small=family==='small',medium=family==='medium',xl=homeXLSize(family,page),portrait=family==='extraLargePortrait',accessory=!widgetNativeFamilies.includes(family);
- const groups=widgetLayoutApply(widgetGroups(page,family),widgetLayoutRead(page,family).order),title=page==='devices'?'家電コントロール':widgetPages[page][0];
+ let shared=null,layoutProblem=false;
+ if(page==="tv"&&!accessory){try{shared=sharedWidgetRows(family,widgetSharedPage(raw))}catch(_){layoutProblem=true}}
+ const groups=shared?.groups||(layoutProblem?[]:widgetLayoutApply(widgetGroups(page,family),widgetLayoutRead(page,family).order)),title=page==='devices'?'家電コントロール':widgetPages[page][0];
  const w=new ListWidget(),fg='#F7F3EB',muted='#B8B4AD';
  w.backgroundColor=new Color('#111111');w.setPadding(small?8:10,small?8:12,small?8:10,small?8:12);
  if(typeof LinearGradient!=='undefined'){const g=new LinearGradient();g.colors=[new Color('#191816'),new Color('#111111'),new Color('#24201B')];g.locations=[0,.55,1];w.backgroundGradient=g}
  function txt(st,s,size=12,color=fg,bold=false){const t=st.addText(s);t.font=bold?Font.boldSystemFont(size):Font.mediumSystemFont(size);t.textColor=new Color(color);t.lineLimit=1;t.minimumScaleFactor=.55;return t}
- const head=w.addStack();head.centerAlignContent();txt(head,title,small?14:portrait?24:18,fg,true);head.addSpacer();
+ const head=w.addStack();head.centerAlignContent();txt(head,title+(shared&&shared.pages>1?" "+shared.page+"/"+shared.pages:""),small?14:portrait?24:18,fg,true);head.addSpacer();
  if(!small){
-  if(!accessory&&page!=="settings"){const edit=head.addStack();edit.url=widgetLayoutURL(page,family);txt(edit,"配置",10,"#E8BE7A");head.addSpacer(5);if(typeof head.addRefreshButton==="function"){head.addRefreshButton("↻");head.addSpacer(5)}}
+  if(!accessory&&page!=="settings"){const edit=head.addStack();edit.url=shared?widgetURL("tv")+"&widgetRemoteEdit=1":widgetLayoutURL(page,family);txt(edit,"配置",10,"#E8BE7A");head.addSpacer(5);if(typeof head.addRefreshButton==="function"){head.addRefreshButton("↻");head.addSpacer(5)}}
   if(!accessory&&page==="tv"){const home=head.addStack();home.url=widgetURL("home");txt(home,"⌂ 家電",10,"#FFB879",true);head.addSpacer(6)}
   const detail=head.addStack();detail.url=widgetURL(page);txt(detail,"詳細 ›",10,"#E8BE7A");
  }
  if(accessory){w.url=widgetURL(page);txt(w,'タップして開く',10,muted);return w}
+ if(layoutProblem){w.url=widgetURL("tv");txt(w,"配置読込エラー・詳細で確認",10,muted);return w}
  if(status){w.addSpacer(2);txt(w,status,small?9:10,muted)}
  w.addSpacer(small?4:6);
  let fallback=false;
@@ -211,24 +269,25 @@ function renderHomeWidget(raw,family,status=''){
   if(g.title){txt(w,g.title,portrait?15:12,g.accent,true);w.addSpacer(3)}
   for(let ri=0;ri<g.rows.length;ri++){
    const row=w.addStack();row.spacing=4;row.centerAlignContent();
-   for(const [label,p,a,icon] of g.rows[ri]){
+   for(const [label,p,a,icon,meta,tint] of g.rows[ri]){
     const c=row.addStack();c.layoutVertically();c.centerAlignContent();c.backgroundColor=new Color('#282623');c.borderColor=new Color('#494439');c.borderWidth=.5;c.cornerRadius=small?8:10;c.setPadding(2,3,2,3);
     if(typeof Size!=='undefined')c.size=new Size(0,height);
-    const id='yos-home:'+p+':'+a,native=a&&homeXLNativeAction({id},page,family);
+    const id=meta?.id||'yos-home:'+p+':'+a,native=meta?sharedWidgetNativeKind(meta):a&&homeXLNativeAction({id},page,family);
+    if(shared&&!meta){c.backgroundColor=new Color("#1C1C1C");c.borderWidth=0;c.addSpacer();continue}
     if(native&&typeof c.setAction!=='function'&&typeof c.addButton==='function'){c.addSpacer();c.addButton(label,{id});c.addSpacer();continue}
     c.addSpacer();const ir=c.addStack();ir.addSpacer();
-    if(typeof SFSymbol!=='undefined'&&typeof Size!=='undefined'){try{const im=ir.addImage(SFSymbol.named(icon).image);im.tintColor=new Color(yosIconAccent(a?'remote':'open',p,a));im.imageSize=new Size(iconSize,iconSize)}catch(_){txt(ir,'•',iconSize,yosIconAccent(a?'remote':'open',p,a),true)}}else txt(ir,'•',iconSize,yosIconAccent(a?'remote':'open',p,a),true);
+    if(typeof SFSymbol!=='undefined'&&typeof Size!=='undefined'){try{const im=ir.addImage(SFSymbol.named(icon).image);im.tintColor=new Color((tint||yosIconAccent(a?'remote':'open',p,a)));im.imageSize=new Size(iconSize,iconSize)}catch(_){txt(ir,'•',iconSize,(tint||yosIconAccent(a?'remote':'open',p,a)),true)}}else txt(ir,'•',iconSize,(tint||yosIconAccent(a?'remote':'open',p,a)),true);
     ir.addSpacer();if(height>=36)c.addSpacer(2);
     const tr=c.addStack();tr.addSpacer();txt(tr,label,small?10:portrait?12:11);tr.addSpacer();c.addSpacer();
     if(native&&typeof c.setAction==='function')c.setAction(label,{id});
-    else if(!small)c.url=widgetURL(p,a);
+    else if(!small)c.url=meta&&!meta.fixed?sharedWidgetCommandURL(meta.id):widgetURL(p,a);
     else if(native)fallback=true;
    }
    if(ri+1<g.rows.length)w.addSpacer(4);
   }
   if(gi+1<groups.length)w.addSpacer(portrait?8:5);
  }
- if(fallback||small&&!visibleWidgetControls(page,family).some(e=>e[2]&&e[2]!=='scene-sleep')){w.url=widgetURL(page);if(fallback){w.addSpacer(2);txt(w,'詳細画面で操作',9,'#E8BE7A')}}
+ if(fallback||small&&(shared||!visibleWidgetControls(page,family).some(e=>e[2]&&e[2]!=='scene-sleep'))){w.url=widgetURL(page);if(fallback){w.addSpacer(2);txt(w,'詳細画面で操作',9,'#E8BE7A')}}
  return w;
 }
 
@@ -330,12 +389,12 @@ function homeXLPanelRequestAllowed(q){
  if(q.action==='color')return ['240','275'].includes(q.label);
  return false;
 }
-function widgetLaunchHTML(source,page){
+function widgetLaunchHTML(source,page,local=null,edit=false){
  if(page==="devices")return homeXLDeviceHTML();
  if(!widgetPageValid(page)||page==='home')return source;
  const anchor='installGlassM3();';
  if(source.split(anchor).length!==2)throw Error('ページ起動位置を確認できません');
- const js=page==='settings'?"homeShow('settings');":"homeShow('remote',"+JSON.stringify(page)+");";
+ const js=local==="homeControl"?"homeShow('home');":page==='settings'?"homeShow('settings');":"window.yosWidgetLocal="+JSON.stringify(local)+";window.yosWidgetEdit="+JSON.stringify(edit)+";homeShow('remote',"+JSON.stringify(page)+");";
  return source.replace(anchor,()=>anchor+js);
 }
 async function widgetCommand(page,action){
@@ -358,7 +417,8 @@ async function widgetCommand(page,action){
  if(page==='floor')return await m3Change('floor',action);
  throw Error('未対応のウィジェット操作');
 }
-const widgetNativePage=widgetPageName(typeof args!=='undefined'?args.widgetParameter:null);
+const widgetRawPage=typeof args!=='undefined'?args.widgetParameter:null;
+const widgetNativePage=widgetPageName(widgetRawPage);
 function widgetResultKey(page){return "yos.home.widget.last.v1."+page}
 function readWidgetResult(page){
  try{const v=JSON.parse(Keychain.get(widgetResultKey(page)));if(typeof v?.label==="string"&&Date.now()-v.at<1800000&&Date.now()>=v.at)return v.label.slice(0,34)}catch(_){}
@@ -367,13 +427,20 @@ function readWidgetResult(page){
 function recordWidgetResult(page,label){
  try{Keychain.set(widgetResultKey(page),JSON.stringify({label:String(label).slice(0,34),at:Date.now()}))}catch(_){}
 }
-const widgetNativeRequested=typeof config!=='undefined'&&config.runsInWidget&&typeof args!=='undefined'?homeXLNativeAction(args.widgetAction,widgetNativePage,config.widgetFamily):null;
+function sharedNativeRequest(raw,page,family){
+ if(!widgetSharedPage(page)||!widgetNativeFamilies.includes(family))return null;
+ const fixed=widgetActionReference(raw);
+ if(fixed?.page==="tv")try{if(sharedWidgetRows(family,widgetSharedPage(page)).groups.some(g=>g.rows.some(r=>r.some(t=>t[4]?.fixed&&t[4].id===raw.id))))return fixed}catch(_){}
+ const ref=sharedSlotResolve(raw?.id);if(!ref||!sharedWidgetNativeKind({kind:ref.slot.kind,shortcut:ref.slot.kind==="shortcut",sleep:ref.slot.kind==="scene"&&ref.slot.mode==="sleep"}))return null;
+ try{return sharedWidgetRows(family,widgetSharedPage(page)).groups.some(g=>g.rows.some(r=>r.some(t=>t[4]?.id===ref.id)))?ref:null}catch(_){return null}
+}
+const widgetNativeRequested=typeof config!=='undefined'&&config.runsInWidget&&typeof args!=='undefined'?(sharedNativeRequest(args.widgetAction,widgetRawPage,config.widgetFamily)||(!widgetSharedPage(widgetRawPage)?homeXLNativeAction(args.widgetAction,widgetNativePage,config.widgetFamily):null)):null;
 if(typeof config!=='undefined'&&config.runsInWidget&&!widgetNativeRequested){
- Script.setWidget(renderHomeWidget(widgetNativePage,config.widgetFamily,readWidgetResult(widgetNativePage)));Script.complete();return;
+ Script.setWidget(renderHomeWidget(widgetRawPage,config.widgetFamily,readWidgetResult(widgetNativePage)));Script.complete();return;
 }
 
 const widgetEditRequest=typeof args!=="undefined"&&args.queryParameters||{};
-if(widgetEditRequest.widgetEdit==="1"&&!widgetEditRequest.widgetAction&&widgetNativeFamilies.includes(widgetEditRequest.widgetFamily)&&["home","tv","devices","light","ac","floor"].includes(widgetEditRequest.widgetPage)){
+if(widgetEditRequest.widgetEdit==="1"&&widgetEditRequest.widgetPage!=="tv"&&!widgetEditRequest.widgetAction&&widgetNativeFamilies.includes(widgetEditRequest.widgetFamily)&&["home","tv","devices","light","ac","floor"].includes(widgetEditRequest.widgetPage)){
  await presentWidgetLayoutEditor(widgetEditRequest.widgetPage,widgetEditRequest.widgetFamily);Script.complete();return;
 }
 
@@ -1930,7 +1997,7 @@ function unifiedSlots(allow,presets){
  }
  return {clean,validate,initial,load,seed,replace,swap,append,dispatch,icons};
 }
-const yosSlotAllow={"tv":["power","input","home","quick","menu","back","up","down","left","right","confirm","volumeDown","mute","volumeUp","channelDown","channelUp","rewind","play","fastForward","pause","stop","prev","next","pictureOff"],"light":["on","off","all","bright","dark","night"],"ac":["cool","dry","heat","stop","tempDown","tempUp","fan","wind"],"floor":["on","off"]};
+const yosSlotAllow={"tv":["power","input","home","quick","menu","back","up","down","left","right","confirm","volumeDown","mute","volumeUp","channelDown","channelUp","rewind","play","fastForward","pause","stop","prev","next","pictureOff","on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"],"light":["on","off","all","bright","dark","night"],"ac":["cool","dry","heat","stop","tempDown","tempUp","fan","wind"],"floor":["on","off"]};
 const yosSlotPresets=["day","night","movie","extra1","extra2","extra3","extra4","extra5"];
 function unifiedHomeUI(){
  const root=document.querySelector('[data-panel="tv"]'),pad=document.getElementById("homeFlickPad"),rows=Array.from(root.querySelectorAll(".home-fixed-keys")),upper=rows.flatMap(r=>Array.from(r.querySelectorAll("button"))),lower=document.getElementById("tvAppScroll");
@@ -1945,7 +2012,7 @@ function unifiedHomeUI(){
  for(let i=0;i<5;i++){const b=document.createElement("button");b.type="button";if(i===4)b.dataset.r13Fifth="";toolbar.append(b);upper.push(b)}
  const core=unifiedSlots(yosSlotAllow,yosSlotPresets),roles=["tap","up","down","left","right"],defaults=["back","home","quick","input","volumeDown","mute","volumeUp","stop"];
  const old={slots:defaults,flick:Object.fromEntries(roles.map(r=>[r,"auto"])),pad:"middle"};
- try{const x=JSON.parse(localStorage.getItem("yos.remote.home.custom.v1"));if(x){old.slots=defaults.map((a,i)=>yosSlotAllow.tv.includes(x.slots?.[i])?x.slots[i]:a);old.pad=["top","middle","bottom"].includes(x.pad)?x.pad:"middle";old.flick=Object.fromEntries(roles.map(r=>[r,yosSlotAllow.tv.includes(x.flick?.[r])?x.flick[r]:"auto"]))}}catch(_){}
+ try{const x=JSON.parse(localStorage.getItem("yos.remote.home.custom.v1"));if(x){old.slots=defaults.map((a,i)=>yosSlotAllow.tv.includes(x.slots?.[i])?x.slots[i]:a);old.pad=["top","middle","bottom"].includes(x.pad)?x.pad:"middle";old.flick=Object.fromEntries(roles.map(r=>[r,yosSlotAllow.tv.includes(x.flick?.[r])&&!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.flick?.[r])?x.flick[r]:"auto"]))}}catch(_){}
  let saved={schema:2,layout:core.initial(old),flick:{pad:old.pad,flick:old.flick}},draft=null,base=null,loaded=false,pending=false,apps=[],selected=null,swapSaving=false;
  const node=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e};
  const bar=node("div",undefined);bar.className="home-layout-bar";document.getElementById("homeTVExtras").append(bar);
@@ -1960,7 +2027,7 @@ function unifiedHomeUI(){
  const glyph={default:"",power:"⏻",home:"⌂",tv:"▣",sun:"☀",moon:"☾",lamp:"◉",snow:"❄",play:"▷",stop:"□",volume:"♪",star:"☆",film:"▤",bolt:"ϟ",shortcut:"↗"};
  options(ico,core.icons.map(x=>[x,(glyph[x]||"自動")+" "+x]));
  const labels={light:{on:"点灯",off:"消灯",all:"全灯",bright:"明るい",dark:"暗い",night:"常夜灯"},ac:{cool:"冷房",dry:"除湿",heat:"暖房",stop:"停止",tempDown:"温度−",tempUp:"温度＋",fan:"風量",wind:"風向"},floor:{on:"点灯",off:"消灯"}};
- const opLabel=(d,a)=>d==="tv"?(meta(a)?.label||({"pictureOff":"消画"}[a])||a):(labels[d]?.[a]||a);
+ const opLabel=(d,a)=>d==="tv"?(meta(a)?.label||({"pictureOff":"消画",on:"電源 入",off:"電源 切",brightnessDown:"明るさ−",brightnessUp:"明るさ＋",sharpnessDown:"シャープ−",sharpnessUp:"シャープ＋",contrastDown:"コントラスト−",contrastUp:"コントラスト＋"}[a])||a):(labels[d]?.[a]||a);
  const featureLabel={hdmi1:"HDMI 1",hdmi2:"HDMI 2",hdmi3:"HDMI 3",hdmi4:"HDMI 4",broadcast:"テレビ放送"};
  const presetLabel={day:"昼",night:"夜",movie:"映画",extra1:"追加1",extra2:"追加2",extra3:"追加3",extra4:"追加4",extra5:"追加5"};
  function caption(x){if(x&&x.kind==="remote"&&x.device==="tv"&&!x.label&&(!x.icon||x.icon==="default"))return opLabel("tv",x.action);if(!x)return "＋ 空き";return (glyph[x.icon]||"")+" "+(x.label||(x.kind==="remote"?homeDevices[x.device]+" "+opLabel(x.device,x.action):x.kind==="app"?x.title:x.kind==="shortcut"?x.name:x.kind==="scene"?homeLabels[x.mode]:x.kind==="local"?localLabel[x.id]:x.kind==="feature"?featureLabel[x.id]:presetLabel[x.id]))}
@@ -1972,7 +2039,7 @@ function unifiedHomeUI(){
  unifiedChoice.onchange=()=>{if(!draft||!selected||pending)return;const [k,v]=JSON.parse(unifiedChoice.value);slotType.value=k;refreshChoices();if(k!=="empty"&&k!=="shortcut"){if(!Array.from(choice.options).some(o=>o.value===v))options(choice,[[v,v]]);choice.value=v}if(k!=="shortcut")name.value="";refreshUnified()};
  slotType.onchange=refreshChoices;
  const assign=node("button","選択枠へ登録",panel),add=node("button","下段に空き枠追加",panel);
- const fcontrols=roles.map(r=>{const l=node("label","フリック "+({tap:"中央",up:"上",down:"下",left:"左",right:"右"}[r]),panel),e=node("select",undefined,l);options(e,[["auto","自動"],...yosSlotAllow.tv.map(a=>[a,opLabel("tv",a)])]);return e});
+ const fcontrols=roles.map(r=>{const l=node("label","フリック "+({tap:"中央",up:"上",down:"下",left:"左",right:"右"}[r]),panel),e=node("select",undefined,l);options(e,[["auto","自動"],...yosSlotAllow.tv.filter(a=>!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(a)).map(a=>[a,opLabel("tv",a)])]);return e});
  const pl=node("label","パッド位置",panel),position=node("select",undefined,pl);options(position,[["top","上"],["middle","中央"],["bottom","下"],...["controls","media","keys","volume","quick","end"].map(x=>[x,x])]);const bl=node("label","画質バーの位置",panel),barPosition=node("select",undefined,bl);options(barPosition,[["default","プリセットの下（標準）"],["top","上段アイコンの上"],["middle","音量ボタンの上"],["bottom","音量ボタンの下"],...["controls","media","keys","volume","quick","end"].map(x=>[x,x])]);const pictureBar=document.getElementById("tvPictureBar"),barAnchor=document.createComment("picture bar home");pictureBar.before(barAnchor);
  const save=node("button","変更を保存",panel),cancel=node("button","取消",panel),reset=node("button","初期配置に戻す",panel),reload=node("button","保存済み配置を再読込",bar);
  const chooser=node("section");chooser.id="homeFunctionSheet";chooser.hidden=true;chooser.setAttribute("role","dialog");chooser.setAttribute("aria-modal","true");chooser.setAttribute("aria-label","機能を選ぶ");
@@ -2274,7 +2341,11 @@ function unifiedHomeUI(){
  homeLayoutReply=r=>{pending=false;const keepEditing=swapSaving;swapSaving=false;
   if(r.kind==="layoutRun"){setLayoutStatus(r.message||r.tvExtra||(r.ok?"指示送信・物理状態未確認":"操作失敗"),!r.ok);if(r.ok)nativeResult({...r,home:false});render();return}
   if(!r.ok){loaded=false;setLayoutStatus((r.message||"保存失敗")+(draft?"・取消後に再読込してください":""));render();return}
-  const rec=r.record;try{if(!rec||!(rec.raw===null||typeof rec.raw==="string"))throw Error();base=rec.raw;if(rec.value){saved={schema:2,layout:core.seed(core.validate(rec.value.layout),apps),flick:rec.value.flick}}else{saved={schema:2,layout:core.seed(core.initial(old),apps),flick:{pad:old.pad,flick:old.flick}}}loaded=true;if(draft){if(keepEditing)draft=JSON.parse(JSON.stringify(saved));else finish()}render();setLayoutStatus(r.kind==="layoutSave"?"保存済み":"読込済み",keepEditing);if(!draft&&homeView==="remote"&&activePanel==="tv")scheduleHomeRemoteRead("tv")}catch(_){loaded=false;setLayoutStatus("配置応答不正");render()}
+  const rec=r.record;try{if(!rec||!(rec.raw===null||typeof rec.raw==="string"))throw Error();base=rec.raw;if(rec.value){saved={schema:2,layout:core.seed(core.validate(rec.value.layout),apps),flick:rec.value.flick}}else{saved={schema:2,layout:core.seed(core.initial(old),apps),flick:{pad:old.pad,flick:old.flick}}}loaded=true;if(draft){if(keepEditing)draft=JSON.parse(JSON.stringify(saved));else finish()}render();setLayoutStatus(r.kind==="layoutSave"?"保存済み":"読込済み",keepEditing);if(!draft&&homeView==="remote"&&activePanel==="tv"){
+   if(window.yosWidgetEdit){window.yosWidgetEdit=false;start()}
+   else if(window.yosWidgetLocal){const local=window.yosWidgetLocal;window.yosWidgetLocal=null;if(local==="audio")openTVAudio();else if(local==="guide")openTVExamples();else if(local==="saved")openShortcuts();else if(local==="editor")openPictureEditor();else if(local==="presets"){const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.scrollIntoView({block:"nearest"})}}
+   else scheduleHomeRemoteRead("tv")
+  }}catch(_){loaded=false;setLayoutStatus("配置応答不正");render()}
  };
  homeCustomFlick=(role,m)=>{if(!loaded||draft||pending||homeBusy)return;const a=m==="video"&&["up","down"].includes(role)?saved.flick.flick[role]:null;if(a&&a!=="auto")nativeAction("tv",a,opLabel("tv",a));else nativeAction("homeFlick",role,"",m)};
  const originalPanel=setPanel;setPanel=function(p){if(draft)return;originalPanel(p);if(p==="tv"&&homeView==="remote"&&!loaded&&!pending)load()};
@@ -2828,7 +2899,17 @@ async function yosTVMediaAction(action,slot){
  throw Error('未対応のTV補助操作です');
 }
 
-async function discoverSony(){if(commandIndex)return;const data=await sonyJSON("system","getRemoteControllerInfo"),commands=data&&data.result&&data.result[1];if(!Array.isArray(commands))throw new Error("BRAVIAコマンド取得失敗");commandIndex=new Map();commands.forEach(item=>{if(item&&item.name&&item.value)commandIndex.set(String(item.name).toLowerCase(),String(item.value))})}
+const sonyCommandCacheKey="yos.bravia.ircc.cache.v1";
+function widgetFastIRCC(){return Boolean(widgetNativeRequested||typeof args!=="undefined"&&(args.queryParameters?.widgetSlot||args.queryParameters?.widgetAction||String(args.shortcutParameter||"").startsWith("YOS_HOME_WIDGET:")))}
+function validSonyCommands(entries){return Array.isArray(entries)&&entries.length>0&&entries.length<=450&&entries.every(e=>Array.isArray(e)&&e.length===2&&typeof e[0]==="string"&&e[0].length<=100&&typeof e[1]==="string"&&/^[A-Za-z0-9+/=]{4,256}$/.test(e[1]))}
+async function discoverSony(){
+ if(commandIndex)return;
+ const host=sonyHost();
+ if(widgetFastIRCC())try{const c=JSON.parse(Keychain.get(sonyCommandCacheKey));if(c.host===host&&Number.isFinite(c.at)&&Date.now()>=c.at&&Date.now()-c.at<86400000&&validSonyCommands(c.entries)){commandIndex=new Map(c.entries);return}}catch(_){}
+ const data=await sonyJSON("system","getRemoteControllerInfo"),commands=data&&data.result&&data.result[1];if(!Array.isArray(commands))throw new Error("BRAVIAコマンド取得失敗");
+ commandIndex=new Map();commands.forEach(item=>{if(item&&item.name&&item.value)commandIndex.set(String(item.name).toLowerCase(),String(item.value))});
+ const entries=[...commandIndex];if(validSonyCommands(entries))try{Keychain.set(sonyCommandCacheKey,JSON.stringify({host,at:Date.now(),entries}))}catch(_){}
+}
 function xmlEscape(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
 function irccFailure(message,retryable=false){
  const error=new Error(message);error.retryable=retryable;return error;
@@ -2863,7 +2944,7 @@ async function sendTVAction(action,trackMode=true){
  try{await sonyAction(action,trackMode,()=>{sent=true;return true})}
  finally{if(sent)await resumeFromSeek()}
 }
-async function sonyAction(action,trackMode=true,canSend=()=>true){await discoverSony();let code=null;if(action==="quick"&&Keychain.contains(STORAGE.quick)){const saved=String(Keychain.get(STORAGE.quick)).toLowerCase();if(commandIndex.has(saved))code=commandIndex.get(saved)}for(const alias of ALIASES[action]||[]){if(!code&&commandIndex.has(alias.toLowerCase()))code=commandIndex.get(alias.toLowerCase())}if(!code)throw new Error("BRAVIA未対応："+action);if(!canSend())return false;const r=new Request("http://"+sonyHost()+"/sony/ircc");r.timeoutInterval=3;r.method="POST";r.headers={"Content-Type":"text/xml; charset=UTF-8","X-Auth-PSK":sonyPSK(),SOAPACTION:'"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"'};r.body='<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>'+xmlEscape(code)+'</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>';await confirmSonyIRCC(r);if(trackMode)noteAction(action);
+async function sonyAction(action,trackMode=true,canSend=()=>true){await discoverSony();let code=null;if(action==="quick"&&Keychain.contains(STORAGE.quick)){const saved=String(Keychain.get(STORAGE.quick)).toLowerCase();if(commandIndex.has(saved))code=commandIndex.get(saved)}for(const alias of ALIASES[action]||[]){if(!code&&commandIndex.has(alias.toLowerCase()))code=commandIndex.get(alias.toLowerCase())}if(!code)throw new Error("BRAVIA未対応："+action);if(!canSend())return false;const r=new Request("http://"+sonyHost()+"/sony/ircc");r.timeoutInterval=3;r.method="POST";r.headers={"Content-Type":"text/xml; charset=UTF-8","X-Auth-PSK":sonyPSK(),SOAPACTION:'"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"'};r.body='<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>'+xmlEscape(code)+'</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>';try{await confirmSonyIRCC(r)}catch(e){if(widgetFastIRCC()){commandIndex=null;try{Keychain.remove(sonyCommandCacheKey)}catch(_){}}throw e}if(trackMode)noteAction(action);
  if(["home","menu","input","back","stop","power"].includes(action)){videoState=null;videoNavigationUntil=Date.now()+900;videoStateRevision++}
  if(videoState&&["play","pause","playPause"].includes(action)){
   videoState={...videoState,paused:action==="playPause"?!videoState.paused:action==="pause"};
@@ -3340,11 +3421,9 @@ function unifiedSlots(allow,presets){
  }
  return {clean,validate,initial,load,seed,replace,swap,append,dispatch,icons};
 }
-const yosSlotAllow={"tv":["power","input","home","quick","menu","back","up","down","left","right","confirm","volumeDown","mute","volumeUp","channelDown","channelUp","rewind","play","fastForward","pause","stop","prev","next","pictureOff"],"light":["on","off","all","bright","dark","night"],"ac":["cool","dry","heat","stop","tempDown","tempUp","fan","wind"],"floor":["on","off"]};
-const yosSlotPresets=["day","night","movie","extra1","extra2","extra3","extra4","extra5"];
 function homeLayoutStore(core,kc){
  const key="yos.remote.home.layout.v8", legacyV7="yos.remote.home.layout.v7", legacyV6="yos.remote.home.layout.v6", legacyV5="yos.remote.home.layout.v5", legacyV4="yos.remote.home.layout.v4", legacyV3="yos.remote.home.layout.v3", legacy="yos.remote.home.layout.v2", roles=["tap","up","down","left","right"];
- function flick(x){if(!x||!["top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.pad)||!x.flick||!roles.every(r=>x.flick[r]==="auto"||yosSlotAllow.tv.includes(x.flick[r])))throw Error("不正なフリック設定");const result={pad:x.pad,flick:Object.fromEntries(roles.map(r=>[r,x.flick[r]]))};if(x.bars!==undefined){if(!["default","top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.bars))throw Error("画質バー位置不正");if(x.bars!=="default")result.bars=x.bars}if(x.padRows!==undefined){if(![2,3].includes(x.padRows))throw Error("フリック高さ不正");result.padRows=x.padRows}return result}
+ function flick(x){if(!x||!["top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.pad)||!x.flick||!roles.every(r=>x.flick[r]==="auto"||(yosSlotAllow.tv.includes(x.flick[r])&&!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.flick[r]))))throw Error("不正なフリック設定");const result={pad:x.pad,flick:Object.fromEntries(roles.map(r=>[r,x.flick[r]]))};if(x.bars!==undefined){if(!["default","top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.bars))throw Error("画質バー位置不正");if(x.bars!=="default")result.bars=x.bars}if(x.padRows!==undefined){if(![2,3].includes(x.padRows))throw Error("フリック高さ不正");result.padRows=x.padRows}return result}
  function validate(x){if(x?.schema!==2)throw Error("不正な設定形式");return {schema:2,layout:core.validate(x.layout),flick:flick(x.flick)}}
  function read(){const from=kc.contains(key)?key:kc.contains(legacyV7)?legacyV7:kc.contains(legacyV6)?legacyV6:kc.contains(legacyV5)?legacyV5:kc.contains(legacyV4)?legacyV4:kc.contains(legacyV3)?legacyV3:kc.contains(legacy)?legacy:null;if(!from)return {raw:null,value:null};const raw=kc.get(from);if(typeof raw!=="string"||raw.length>32000)throw Error("設定破損・変更しません");const candidate=JSON.parse(raw);
   const slots=candidate?.layout?.upper;
@@ -3365,7 +3444,7 @@ async function executeHomeSlot(request,record,core,deps){
  if(record.raw!==request.base)throw Error("配置変更・再読込してください");
  const saved=record.value?.layout;
  if(saved){const initialApp=!saved.seeded&&pos.area==="lower"&&slot.kind==="app"&&saved.lower[pos.index]==null;if(!initialApp&&JSON.stringify(saved[pos.area][pos.index])!==JSON.stringify(slot))throw Error("登録内容が一致しません")}
- else if(!((pos.area==="upper"&&slot.kind==="remote"&&slot.device==="tv"&&slot.action!=="pictureOff")||(pos.area==="upper"&&pos.index>=12&&JSON.stringify(core.initial(null).upper[pos.index])===JSON.stringify(slot)&&slot.kind==="preset")||(pos.area==="lower"&&slot.kind==="app")||(pos.area==="lower"&&slot.kind==="feature"&&JSON.stringify(core.initial(null).lower[pos.index])===JSON.stringify(slot))))throw Error("先に配置を保存してください");
+ else if(!((pos.area==="upper"&&slot.kind==="remote"&&slot.device==="tv"&&!["pictureOff","on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(slot.action))||(pos.area==="upper"&&pos.index>=12&&JSON.stringify(core.initial(null).upper[pos.index])===JSON.stringify(slot)&&slot.kind==="preset")||(pos.area==="lower"&&slot.kind==="app")||(pos.area==="lower"&&slot.kind==="feature"&&JSON.stringify(core.initial(null).lower[pos.index])===JSON.stringify(slot))))throw Error("先に配置を保存してください");
  let apps=[];if(slot.kind==="app")apps=await deps.apps();
  if(deps.closed())throw Error("画面終了");
  const r=core.dispatch(slot,{explicit:true,editing:false,busy:false,closed:false,apps,savedPresets:deps.presets()});
@@ -3444,7 +3523,7 @@ async function homeNative(item){
     execute:async r=>{
      if(homeClosed)throw Error("画面終了");
      if(r.device==="tvFeature"){const result=r.action==="broadcast"?await quickTVTuner():await quickHDMI(Number(r.action.slice(-1)),()=>!homeClosed);return {ok:true,message:result.message,tvExtra:result.message}}
-     if(r.device==="tv"){await sendTVAction(r.action);return {ok:true,mode:await inferMode(),flickMode:videoState?"video":"navigation"}}
+     if(r.device==="tv"){if(["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(r.action)){const message=await widgetCommand("tv",r.action);return {ok:true,message}}await sendTVAction(r.action);return {ok:true,mode:await inferMode(),flickMode:videoState?"video":"navigation"}}
      if(r.device==="light"){r11NativePct=null;await runExisting(CONFIG.light.actionScript,r.action);return {ok:true}}
      if(r.device==="ac"){await runExisting(CONFIG.ac.actionScript,r.action);return {ok:true,ac:await readACSummary()}}
      if(r.device==="floor")return controlFloor(r.action,"");
@@ -3554,10 +3633,20 @@ async function homeRemoteRead(device){
 
 const queue=[];let running=false,web=null
 async function processQueue(){if(running)return;running=true;while(queue.length){const item=queue.shift();let result;try{if(homeClosed)break;await tvHoldPromise;if(homeClosed)break;if(item.device==="home"){result=await homeNative(item)}else if(item.device==="homeFlick"){result=await homeFlickNative(item,item.resumeFromHold)}else if(item.device==="homeRead"){result=await homeRemoteRead(item.action)}else if(item.device==="system"&&item.action==="refreshAC")result={ok:true,ac:await readACSummary()};else if(item.device==="tvAudio"){result={ok:true,tvAudioReply:true,audio:await tvAudioAction(item.action,item.slot)}}else if(item.device==="picture"){result={ok:true,picture:await pictureAction(item.action,item.slot)}}else if(item.device==="quick"){result={ok:true,quick:await quickAction(item.action,item.slot)}}else if(item.device==="tvApps"){result=await yosTVMediaAction(item.action,item.slot)}else if(item.device==="tvCursor"){await sendTVAction(item.action,false);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="tvAdaptive"){const currentMode=await inferMode();let action=item.action;if(currentMode==="navigation"&&CROSS_NAV[item.slot])action=CROSS_NAV[item.slot];else if(currentMode==="hybrid"&&HYBRID_CURSOR_ROLES.has(item.slot))action=CROSS_NAV[item.slot];await sendTVAction(action);result={ok:true,label:item.label,action,mode:await inferMode()}}else if(item.device==="tvOriginal"){await sendTVAction(item.action,false);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="tv"){await sendTVAction(item.action);result={ok:true,label:item.label,action:item.action,mode:await inferMode()}}else if(item.device==="lightLevel"){result={ok:true,lightLevel:await r11LightAction(item.action,item.slot)}}else if(item.device==="light"){r11NativePct=null;r11NativePower=null;await runExisting(CONFIG.light.actionScript,item.action);r11NativePower=({on:"点灯指示済み",off:"消灯指示済み",all:"全灯指示済み",night:"常夜灯指示済み"}[item.action]||null);result={ok:true,label:item.label,lightLevel:r11Level()}}else if(item.device==="ac"){await runExisting(CONFIG.ac.actionScript,item.action);result={ok:true,label:item.label,ac:await readACSummary()}}else if(item.device==="floor")result=await controlFloor(item.action,item.label);else throw new Error("不明なデバイスです")}catch(error){result={ok:false,message:error&&error.message?error.message:String(error),seekResumeFailed:error?.seekResumeFailed===true,tvAudioReply:item.device==="tvAudio",discoveryError:item.device==="picture"&&item.action==="discover",home:item.device==="home",kind:item.device==="home"?item.action:null};if(item.device==="light")result.lightLevel=r11Level("照明の操作を確認できません");if(item.device==="ac")result.ac=null}if(item.device==="picture"&&item.action==="set")result.pictureWrite=true;if(item.device==="home"){if(item.action==="powerRead")homeReadQueued=false;else homeQueued=false;result.homeNonce=item.n;}if(result?.action)result.flickMode=videoState?"video":"navigation";try{if(!homeClosed)await web.evaluateJavaScript("nativeResult("+JSON.stringify(result)+")")}catch(_){}}running=false}
+async function executeSharedWidgetSlot(ref){
+ const match=sharedSlotResolve(ref?.id);if(!match)throw Error("配置が変更されています。更新してください");
+ const x=match.slot;
+ if(x.kind==="remote"){if(x.device==="tv"){if(["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.action))return widgetCommand("tv",x.action);await sendTVAction(x.action);return "テレビに指示送信・実動作未確認"}if(x.device==="floor"){await controlFloor(x.action,"");return "ランプに指示送信"}return widgetCommand(x.device,x.action)}
+ if(x.kind==="feature")return (x.id==="broadcast"?await quickTVTuner():await quickHDMI(Number(x.id.slice(-1)))).message||"入力切替指示送信";
+ if(x.kind==="preset"){const r=await pictureLoad(x.id);return r.message||"画質指示送信"}
+ if(x.kind==="app"){const r=await yosTVMediaAction("launchByTitle",x.title);return r.tvExtra||"アプリ起動指示送信"}
+ if(x.kind==="scene"){const r=await homeNative({action:x.mode==="sleep"?"sleep":"run",slot:x.mode==="sleep"?"おやすみマン":x.mode});if(!r.ok)throw Error(r.message||"シーン未確認");return r.message||"シーン指示送信"}
+ throw Error("詳細画面で操作してください");
+}
 if(widgetNativeRequested){
- let status='操作結果未確認';try{const result=await widgetCommand(widgetNativeRequested.page,widgetNativeRequested.action);status=typeof result==='string'&&result?result:'操作結果未確認'}catch(_){status='操作失敗・詳細画面で確認'}
+ let status='操作結果未確認';try{const result=widgetNativeRequested.id?await executeSharedWidgetSlot(widgetNativeRequested):await widgetCommand(widgetNativeRequested.page,widgetNativeRequested.action);status=typeof result==='string'&&result?result:'操作結果未確認'}catch(_){status='操作失敗・詳細画面で確認'}
  recordWidgetResult(widgetNativePage,status);
- Script.setWidget(renderHomeWidget(widgetNativePage,config.widgetFamily,status));Script.complete();return;
+ Script.setWidget(renderHomeWidget(widgetRawPage,config.widgetFamily,status));Script.complete();return;
 }
 function shortcutWidgetCommand(value){
  if(typeof value!=='string')return null;
@@ -3580,6 +3669,15 @@ if(typeof shortcutValue==='string'&&shortcutValue.startsWith('YOS_HOME_WIDGET:')
 const widgetRequest=typeof args!=='undefined'&&args.queryParameters||{};
 const widgetPage=typeof widgetRequest.widgetPage==='string'?widgetRequest.widgetPage:'';
 const widgetAction=typeof widgetRequest.widgetAction==='string'?widgetRequest.widgetAction:'';
+const widgetSlotRequest=typeof widgetRequest.widgetSlot==="string"?widgetRequest.widgetSlot:"";
+let widgetLocalScreen=null;
+if(widgetSlotRequest){
+ const ref=sharedSlotResolve(widgetSlotRequest);
+ if(!ref){const alert=new Alert();alert.title="配置が変更されています";alert.message="ウィジェットを更新してください。家電への指示は送信していません。";alert.addAction("閉じる");await alert.presentAlert();Script.complete();return}
+ if(ref.slot.kind==="local"){widgetLocalScreen=ref.slot.id}
+ else if(ref.slot.kind==="shortcut"){Safari.open("shortcuts://run-shortcut?name="+encodeURIComponent(ref.slot.name));Script.complete();return}
+ else{try{recordWidgetResult("tv",await executeSharedWidgetSlot(ref))}catch(_){const alert=new Alert();alert.title="操作結果未確認";alert.message="自動再送はしていません。";alert.addAction("閉じる");await alert.presentAlert()}Script.complete();return}
+}
 if(widgetAction){
  try{
   const message=await widgetCommand(widgetPage,widgetAction);
@@ -3639,4 +3737,4 @@ web.shouldAllowRequest=request=>{
  queue.push({device,action,label,slot,resumeFromHold,n});processQueue();return false;
 };
 
-await web.loadHTML(widgetLaunchHTML(html,widgetPage),"https://yos-remote.local/");await web.present(true);homeClosed=true;queue.length=0;stopTVHold();stopLightHold();await Promise.allSettled([tvHoldPromise,lightHoldPromise]);Script.complete()
+await web.loadHTML(widgetLaunchHTML(html,widgetPage,widgetLocalScreen,widgetRequest.widgetRemoteEdit==="1"||widgetRequest.widgetEdit==="1"&&widgetPage==="tv"),"https://yos-remote.local/");await web.present(true);homeClosed=true;queue.length=0;stopTVHold();stopLightHold();await Promise.allSettled([tvHoldPromise,lightHoldPromise]);Script.complete()
