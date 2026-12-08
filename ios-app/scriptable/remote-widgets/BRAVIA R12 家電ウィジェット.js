@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.6: native widget actions, existing script name and parameter bindings retained. */
+/* YOS HOME R23.7: native widget actions, existing script name and parameter bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -39,6 +39,25 @@ const widgetPages={
  floor:['フロアランプ','ランプ',widgetFloor],
  settings:['シーン設定','保存内容の編集',[]]
 };
+function yosIconAccent(kind,device,action){
+ const a=String(action||"").toLowerCase();
+ if(kind==="local"){if(a==="homecontrol")return "#FFB879";if(a==="audio")return "#A3D7C4";return "#E8BE7A"}
+ if(kind==="preset")return "#E8BE7A";
+ if(kind==="feature"||kind==="app")return "#D4B9EE";
+ if(kind==="shortcut")return "#B9B7FF";
+ if(kind==="scene"||a.startsWith("scene-"))return "#F0B4D6";
+ if(device==="settings")return "#B9C3D3";
+ if(kind==="open")return "#FFB879";
+ if(["power","on","off"].includes(a))return "#FF9F97";
+ if(device==="light")return "#FFD18D";
+ if(device==="ac")return "#A4E2F5";
+ if(device==="floor")return "#D9B6FF";
+ if(["input","hdmi1","hdmi2","hdmi3","hdmi4","broadcast"].includes(a))return "#D4B9EE";
+ if(["rewind","play","pause","fastforward","stop","prev","next"].includes(a))return "#75D9E9";
+ if(a.includes("volume")||a==="mute")return "#A3D7C4";
+ if(a.includes("brightness")||a.includes("sharpness")||a.includes("contrast")||a.startsWith("preset")||a==="pictureoff")return "#E8BE7A";
+ return "#A6C9FB";
+}
 function widgetPageValid(page){return typeof page==='string'&&Object.prototype.hasOwnProperty.call(widgetPages,page)}
 function widgetPageName(raw){const p=typeof raw==='string'?raw.trim().toLowerCase():'';return p==='devices'||widgetPageValid(p)?p:'home'}
 function widgetURL(page,action){
@@ -178,6 +197,7 @@ function renderHomeWidget(raw,family,status=''){
  const head=w.addStack();head.centerAlignContent();txt(head,title,small?14:portrait?24:18,fg,true);head.addSpacer();
  if(!small){
   if(!accessory&&page!=="settings"){const edit=head.addStack();edit.url=widgetLayoutURL(page,family);txt(edit,"配置",10,"#E8BE7A");head.addSpacer(5);if(typeof head.addRefreshButton==="function"){head.addRefreshButton("↻");head.addSpacer(5)}}
+  if(!accessory&&page==="tv"){const home=head.addStack();home.url=widgetURL("home");txt(home,"⌂ 家電",10,"#FFB879",true);head.addSpacer(6)}
   const detail=head.addStack();detail.url=widgetURL(page);txt(detail,"詳細 ›",10,"#E8BE7A");
  }
  if(accessory){w.url=widgetURL(page);txt(w,'タップして開く',10,muted);return w}
@@ -197,7 +217,7 @@ function renderHomeWidget(raw,family,status=''){
     const id='yos-home:'+p+':'+a,native=a&&homeXLNativeAction({id},page,family);
     if(native&&typeof c.setAction!=='function'&&typeof c.addButton==='function'){c.addSpacer();c.addButton(label,{id});c.addSpacer();continue}
     c.addSpacer();const ir=c.addStack();ir.addSpacer();
-    if(typeof SFSymbol!=='undefined'&&typeof Size!=='undefined'){try{const im=ir.addImage(SFSymbol.named(icon).image);im.tintColor=new Color(a==='off'||a==='stop'?'#B8B4AD':g.accent);im.imageSize=new Size(iconSize,iconSize)}catch(_){txt(ir,'•',iconSize,g.accent,true)}}else txt(ir,'•',iconSize,g.accent,true);
+    if(typeof SFSymbol!=='undefined'&&typeof Size!=='undefined'){try{const im=ir.addImage(SFSymbol.named(icon).image);im.tintColor=new Color(yosIconAccent(a?'remote':'open',p,a));im.imageSize=new Size(iconSize,iconSize)}catch(_){txt(ir,'•',iconSize,yosIconAccent(a?'remote':'open',p,a),true)}}else txt(ir,'•',iconSize,yosIconAccent(a?'remote':'open',p,a),true);
     ir.addSpacer();if(height>=36)c.addSpacer(2);
     const tr=c.addStack();tr.addSpacer();txt(tr,label,small?10:portrait?12:11);tr.addSpacer();c.addSpacer();
     if(native&&typeof c.setAction==='function')c.setAction(label,{id});
@@ -852,6 +872,19 @@ button[data-seeking="true"]{outline:2px solid #a6b9ed;outline-offset:-2px;backgr
 [data-panel="tv"] [data-r13-color="mint"]{--r13-ink:#c9ffec;--r13-fill:#24483e}
 [data-panel="tv"] [data-r13-color="lilac"]{--r13-ink:#f2ddff;--r13-fill:#443455}
 [data-panel="tv"] [data-r13-color="rose"]{--r13-ink:#ffd9dd;--r13-fill:#502f37}
+[data-panel="tv"] [data-r13-color="cyan"]{--r13-ink:#75D9E9;--r13-fill:#203e44}
+[data-panel="tv"] [data-r13-color="orange"]{--r13-ink:#FFB879;--r13-fill:#493522}
+[data-panel="tv"] [data-r13-color="coral"]{--r13-ink:#FF9F97;--r13-fill:#4b2d2a}
+[data-panel="tv"] [data-r13-color="indigo"]{--r13-ink:#B9B7FF;--r13-fill:#323359}
+[data-panel="tv"] [data-r13-color="slate"]{--r13-ink:#B9C3D3;--r13-fill:#313b48}
+[data-panel="tv"] button[data-home-slot]:not([data-r13-color])::before{background-color:var(--yos-icon-ink,#F7F3EB)!important}
+[data-panel="tv"] button[data-home-slot]:not([data-r13-color]) svg{color:var(--yos-icon-ink,#F7F3EB)!important;stroke:currentColor!important}
+[data-panel="tv"] button[data-home-slot]:not([data-r13-color]):is(:not([data-glass-icon]),[data-glass-icon=""]):not([data-r13-kind]){color:var(--yos-icon-ink,#F7F3EB)!important}
+#homeDetailNav button[data-detail="home"]::before{color:#FFB879!important}
+#homePageSwitch #yosHomeControl{display:none}
+#homePageSwitch.glass-tv-page{grid-template-columns:44px minmax(0,1fr) 44px 44px}
+#homePageSwitch.glass-tv-page #yosHomeControl{display:block;grid-column:4;grid-row:1 / 3;min-height:44px;font-size:25px;color:#FFB879!important}
+
 [data-panel="tv"] button[data-r13-color]{color:var(--r13-ink)!important;background:var(--r13-fill)!important;border-color:var(--r13-ink)!important}
 #homeEditRibbon button[aria-pressed="true"]{background:#57472e;border-color:#e8be7a;color:#ffe2a5}
 #homeFunctionSheet{background:#1c1c22;border-color:#54515b;max-height:78vh;max-height:78dvh;color:#f4f0e8}
@@ -867,7 +900,7 @@ button[data-seeking="true"]{outline:2px solid #a6b9ed;outline-offset:-2px;backgr
 #homeFunctionSheet .r13-wheel button{height:42px;min-height:42px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;scroll-snap-align:center;background:transparent;color:#9e99a4;border:0;padding:1px 6px;text-align:center}
 #homeFunctionSheet .r13-wheel button[aria-selected="true"]{background:#2d2930;color:#fff0ce;font-size:15px;font-weight:700}
 .r13-hint{text-align:center;color:#b8b1bf;font-size:11px;margin:5px 0}
-.r13-colors{display:flex;justify-content:space-evenly;gap:2px;margin:4px 0 6px}
+.r13-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:2px;margin:4px 0 6px}
 #homeFunctionSheet .r13-colors button{position:relative;width:44px;min-height:44px;background:none;border:1px solid transparent;padding:0}
 .r13-colors button::after{content:"";position:absolute;inset:9px;background:var(--swatch);border-radius:50%}
 #homeFunctionSheet .r13-colors button[aria-pressed="true"]{border-color:#e8be7a}
@@ -1843,9 +1876,9 @@ function unifiedSlots(allow,presets){
   else if(x.kind==="scene"){if(!scenes.includes(x.mode))throw Error("invalid scene");o.mode=x.mode}
   else if(x.kind==="preset"){if(!presets.includes(x.id))throw Error("invalid preset");o.id=x.id}
   else if(x.kind==="feature"){if(!["hdmi1","hdmi2","hdmi3","hdmi4","broadcast"].includes(x.id))throw Error("invalid feature");o.id=x.id}
-  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
+  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
   else throw Error("invalid kind");
-  if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose"].includes(x.color))throw Error("invalid color");o.color=x.color}
+  if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose","cyan","orange","coral","indigo","slate"].includes(x.color))throw Error("invalid color");o.color=x.color}
   if(x.label!==undefined){if(!safeText(x.label,24))throw Error("invalid label");o.label=x.label}
   if(x.icon!==undefined){if(!icons.includes(x.icon))throw Error("invalid icon");o.icon=x.icon}
   return o;
@@ -1901,6 +1934,7 @@ const yosSlotAllow={"tv":["power","input","home","quick","menu","back","up","dow
 const yosSlotPresets=["day","night","movie","extra1","extra2","extra3","extra4","extra5"];
 function unifiedHomeUI(){
  const root=document.querySelector('[data-panel="tv"]'),pad=document.getElementById("homeFlickPad"),rows=Array.from(root.querySelectorAll(".home-fixed-keys")),upper=rows.flatMap(r=>Array.from(r.querySelectorAll("button"))),lower=document.getElementById("tvAppScroll");
+ const goHome=document.createElement("button");goHome.type="button";goHome.className="tool";goHome.id="yosHomeControl";goHome.textContent="⌂";goHome.setAttribute("aria-label","ホームコントロール");goHome.style.color="#FFB879";goHome.onclick=()=>homeShow("home");document.getElementById("homePageSwitch").append(goHome);
  const quick=document.createElement("div");quick.id="r13Quick";quick.className="home-fixed-keys";quick.setAttribute("aria-label","画質と音声");document.getElementById("homePresetAnchor").after(quick);
  const top=document.createElement("div");top.id="homeTVTopSlots";top.setAttribute("role","group");top.setAttribute("aria-label","よく使う操作");rows[0].before(top);
  for(let i=0;i<4;i++){const b=document.createElement("button");b.type="button";top.append(b);upper.push(b)}
@@ -1963,13 +1997,14 @@ function unifiedHomeUI(){
  }
  for(const el of [unifiedChoice,slotType,choice,name,label,ico,assign,save,cancel,reset,...fcontrols.map(e=>e.parentElement)]){el.hidden=true;el.dataset.r10Internal="1"}
  const cats=[["input","⇥","入力"],["picture","◐","画質"],["audio","◖))","音声"],["tv","▣","テレビ"],["home","⌂","家電"],["app","▦","アプリ"],["scene","☾","シーン"],["shortcut","↗","ショートカット"],["empty","＋","空き"]];
- const palette=[["default","標準","#88847b"],["sand","金","#e8be7a"],["sky","青","#a6c9fb"],["mint","緑","#a3d7c4"],["lilac","紫","#d4b9ee"],["rose","赤","#f0b4b9"]];
- const localLabel={audio:"音声出力",presets:"画質プリセット",guide:"画質の見本",saved:"保存画質",editor:"画質調整"};
- const localGlyph={audio:"◖))",presets:"◐",guide:"▤",saved:"☆",day:"☀",night:"☾",movie:"▣"};
- const category=(k,v)=>k==="feature"?"input":k==="local"?(v==="audio"?"audio":"picture"):k==="preset"?"picture":k==="remote"?(v.startsWith("tv:")?"tv":"home"):k;
+ const palette=[["default","自動","#88847b"],["sand","金","#e8be7a"],["sky","青","#a6c9fb"],["mint","緑","#a3d7c4"],["lilac","紫","#d4b9ee"],["rose","桃","#f0b4b9"],["cyan","水色","#75D9E9"],["orange","橙","#FFB879"],["coral","珊瑚赤","#FF9F97"],["indigo","藍","#B9B7FF"],["slate","灰青","#B9C3D3"]];
+ const localLabel={homeControl:"ホームコントロール",audio:"音声出力",presets:"画質プリセット",guide:"画質の見本",saved:"保存画質",editor:"画質調整"};
+ const localGlyph={homeControl:"⌂",audio:"◖))",presets:"◐",guide:"▤",saved:"☆",day:"☀",night:"☾",movie:"▣"};
+ const category=(k,v)=>k==="feature"?"input":k==="local"?(v==="homeControl"?"home":v==="audio"?"audio":"picture"):k==="preset"?"picture":k==="remote"?(v.startsWith("tv:")?"tv":"home"):k;
  function specOf(x){return !x?["empty",""]:x.kind==="remote"?["remote",x.device+":"+x.action]:x.kind==="app"?["app",x.title]:x.kind==="scene"?["scene",x.mode]:[x.kind,x.id||""]}
  function symbol(k,v){return (k==="local"||k==="preset")&&localGlyph[v]||cats.find(c=>c[0]===category(k,v))?.[1]||"◦"}
  const tilePaths={
+  homeControl:"M3 10l9-7 9 7v10h-6v-7H9v7H3z",
   day:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2",
   night:"M20 15A9 9 0 0 1 9 4a8.5 8.5 0 1 0 11 11z",
   movie:"M4 8h16v12H4zM4 8l-1-4 15-2 2 4M10 8l-2-4m8 3-2-4",
@@ -1980,8 +2015,11 @@ function unifiedHomeUI(){
  function tileIcon(id){
   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","r13-tile-glyph");path.setAttribute("d",tilePaths[id]||tilePaths.presets);svg.append(path);return svg;
  }
+ const yosIconAccent = ${yosIconAccent.toString()};
  function drawDecor(b,slot){
+  b.style.removeProperty("--yos-icon-ink");
   if(!slot)return;
+  if(!slot.color)b.style.setProperty("--yos-icon-ink",yosIconAccent(slot.kind,slot.device,slot.action||slot.id||slot.mode));
   if(slot.color)b.dataset.r13Color=slot.color;else delete b.dataset.r13Color;
   const main=slot.kind==="remote"&&slot.device==="tv"&&["power","menu"].includes(slot.action);
   if((!["preset","local","feature"].includes(slot.kind)&&!main)||slot.label||slot.icon)return;
@@ -2108,7 +2146,7 @@ function unifiedHomeUI(){
   window.addEventListener("blur",reset);
  }
  function act(pos,b){if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv")return;const x=saved.layout[pos.area][pos.index];if(!x){start();return}
-  if(x.kind==="local"){if(x.id==="audio")openTVAudio({currentTarget:b,preventDefault(){},stopPropagation(){}});else if(x.id==="guide")openTVExamples();else if(x.id==="saved")openShortcuts();else if(x.id==="editor")openPictureEditor();else{const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.addEventListener("toggle",()=>{if(!q.open)q.classList.remove("r13-presets-open")});q.scrollIntoView({block:"nearest"});q.querySelector("summary")?.focus({preventScroll:true})}return}
+  if(x.kind==="local"){if(x.id==="homeControl")homeShow("home");else if(x.id==="audio")openTVAudio({currentTarget:b,preventDefault(){},stopPropagation(){}});else if(x.id==="guide")openTVExamples();else if(x.id==="saved")openShortcuts();else if(x.id==="editor")openPictureEditor();else{const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.addEventListener("toggle",()=>{if(!q.open)q.classList.remove("r13-presets-open")});q.scrollIntoView({block:"nearest"});q.querySelector("summary")?.focus({preventScroll:true})}return}
   if(x.kind==="preset"&&!savedPresets[x.id]){openShortcuts();return}
   homeSend("layoutRun",JSON.stringify({pos,slot:x,base}));setLayoutStatus("処理中…")}
  const seekBindings=new Map();
@@ -3248,9 +3286,9 @@ function unifiedSlots(allow,presets){
   else if(x.kind==="scene"){if(!scenes.includes(x.mode))throw Error("invalid scene");o.mode=x.mode}
   else if(x.kind==="preset"){if(!presets.includes(x.id))throw Error("invalid preset");o.id=x.id}
   else if(x.kind==="feature"){if(!["hdmi1","hdmi2","hdmi3","hdmi4","broadcast"].includes(x.id))throw Error("invalid feature");o.id=x.id}
-  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
+  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
   else throw Error("invalid kind");
-  if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose"].includes(x.color))throw Error("invalid color");o.color=x.color}
+  if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose","cyan","orange","coral","indigo","slate"].includes(x.color))throw Error("invalid color");o.color=x.color}
   if(x.label!==undefined){if(!safeText(x.label,24))throw Error("invalid label");o.label=x.label}
   if(x.icon!==undefined){if(!icons.includes(x.icon))throw Error("invalid icon");o.icon=x.icon}
   return o;
