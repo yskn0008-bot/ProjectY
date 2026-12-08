@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.5: native widget actions, existing script name and parameter bindings retained. */
+/* YOS HOME R23.6: native widget actions, existing script name and parameter bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -2872,7 +2872,8 @@ const TV_CURSOR_HOLD_ACTIONS=new Set(["left","right","up","down"]);
 function allowTVHoldStart(action,label,currentVideo){
  return label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
 }
-const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_SEEK_REPEAT_MS=350,TV_HOLD_MIN_REST_MS=20
+const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
+function tvSeekInterval(elapsed){return elapsed<1000?350:elapsed<2500?220:elapsed<4000?140:95}
 let tvHold=null,tvHoldPromise=Promise.resolve(),tvHoldBarrier=0;
 function stopTVHold(session){
  if(tvHold&&(!session||tvHold.id===session)){const stopped=tvHold;tvHold=null;stopped.release()}
@@ -2888,7 +2889,7 @@ function startTVHold(action,id,flick=false){
  tvHold=hold;
  const active=()=>!homeClosed&&tvHold===hold&&Date.now()<hold.expires;
  tvHoldPromise=(async()=>{
-  let seekSent=false,seekError=null;
+  let seekSent=false,seekError=null,seekStartedAt=null;
   try{
    await prior;
    while(active()){
@@ -2896,9 +2897,9 @@ function startTVHold(action,id,flick=false){
     // Repeat only the chosen seek command while the finger lease is alive;
     // never queue overlapping sends or insert Play between seeks.
     let sentAt=Date.now();
-    await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();if(isSeek)seekSent=true;return true});
+    await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();if(isSeek){seekSent=true;if(seekStartedAt===null)seekStartedAt=sentAt}return true});
     if(active()){
-     const rest=Math.max(TV_HOLD_MIN_REST_MS,(isSeek?TV_SEEK_REPEAT_MS:TV_CURSOR_REPEAT_MS)-Math.max(0,Date.now()-sentAt));
+     const rest=Math.max(TV_HOLD_MIN_REST_MS,(isSeek?tvSeekInterval(sentAt-seekStartedAt):TV_CURSOR_REPEAT_MS)-Math.max(0,Date.now()-sentAt));
      await Promise.race([sleep(rest),ended]);
     }
    }
