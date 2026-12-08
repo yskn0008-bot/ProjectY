@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "repository": "yskn0008-bot/ProjectY",
+  "targets": [
+    {
+      "id": "widget03-health",
+      "name": "YOS Widget health",
+      "path": "ios-app/scriptable/YOS Widget health.js",
+      "commit": "714d05c7abcc89803c46b43afbc76872c0db8df5",
+      "sha256": "2c4bbb2383d95a28a7d9af559be2954ce15d91efcbb2db78e6f6a7f298e994f7"
+    },
+    {
+      "id": "widget03-self",
+      "name": "YOS Widget self",
+      "path": "ios-app/scriptable/YOS Widget self.js",
+      "commit": "714d05c7abcc89803c46b43afbc76872c0db8df5",
+      "sha256": "921071b33bf64b0808ba67bd94f735decad8eac685dafa17ae1ac7685bf76a43"
+    }
+  ]
+}
