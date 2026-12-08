@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.3: native widget actions, existing script name and parameter bindings retained. */
+/* YOS HOME R23.4: native widget actions, existing script name and parameter bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -88,6 +88,74 @@ function widgetGroups(page,family){
  }
  return [group('','#E8BE7A',[[widgetOpen('設定を開く','settings','gearshape')]])];
 }
+// Widget-only layout preferences; the remote layout and all device settings remain untouched.
+function widgetLayoutId(tile){return tile[1]+":"+String(tile[2]??"open")}
+function widgetLayoutKey(page,family){return "yos.home.widget.layout.v1."+page+"."+family}
+function widgetLayoutInitial(groups){return groups.map(g=>g.rows.flat().map(widgetLayoutId))}
+function widgetLayoutValid(groups,order){
+ const defaults=widgetLayoutInitial(groups);
+ return Array.isArray(order)&&order.length===defaults.length&&defaults.every((a,i)=>Array.isArray(order[i])&&order[i].length===a.length&&new Set(order[i]).size===a.length&&order[i].every(x=>typeof x==="string"&&a.includes(x)));
+}
+function widgetLayoutRead(page,family){
+ const groups=widgetGroups(page,family),key=widgetLayoutKey(page,family);let raw=null;
+ try{if(Keychain.contains(key))raw=Keychain.get(key)}catch(_){}
+ let order;try{order=JSON.parse(raw)}catch(_){}
+ return {raw,order:widgetLayoutValid(groups,order)?order:widgetLayoutInitial(groups)};
+}
+function widgetLayoutApply(groups,order){
+ if(!widgetLayoutValid(groups,order))return groups;
+ return groups.map((g,i)=>{const byId=new Map(g.rows.flat().map(x=>[widgetLayoutId(x),x]));let n=0;return {...g,rows:g.rows.map(row=>row.map(()=>byId.get(order[i][n++])))}})
+}
+function widgetLayoutSave(page,family,base,order){
+ const groups=widgetGroups(page,family),key=widgetLayoutKey(page,family);
+ if(!widgetLayoutValid(groups,order))throw Error("不正な配置です");
+ if(widgetLayoutRead(page,family).raw!==base)throw Error("配置が変更されています。開き直してください");
+ const raw=JSON.stringify(order);Keychain.set(key,raw);
+ if(Keychain.get(key)!==raw)throw Error("保存を確認できません");
+ return raw;
+}
+function widgetLayoutURL(page,family){return widgetURL(page)+"&widgetEdit=1&widgetFamily="+encodeURIComponent(family)}
+function widgetLayoutEditorJS(){
+ const model=JSON.parse(document.getElementById("model").textContent);
+ let order=model.order.map(a=>a.slice()),selected=null,busy=false,seq=0;
+ const root=document.getElementById("rows"),status=document.getElementById("status"),save=document.getElementById("save"),reset=document.getElementById("reset");
+ function draw(){
+  root.replaceChildren();
+  model.groups.forEach((g,gi)=>{
+   if(g.title){const h=document.createElement("h2");h.textContent=g.title;root.append(h)}
+   const entries=new Map(g.rows.flat().map(t=>[t[1]+":"+String(t[2]??"open"),t[0]]));let n=0;
+   g.rows.forEach(row=>{const line=document.createElement("div");line.className="line";line.style.gridTemplateColumns="repeat("+row.length+",minmax(0,1fr))";
+    row.forEach(()=>{const pos=n++,b=document.createElement("button");b.textContent=entries.get(order[gi][pos]);b.className="tile";b.disabled=busy;b.setAttribute("aria-pressed",String(selected?.gi===gi&&selected.pos===pos));b.onclick=()=>{
+     if(busy)return;
+     if(selected?.gi===gi&&selected.pos!==pos){const old=order[gi][selected.pos];order[gi][selected.pos]=order[gi][pos];order[gi][pos]=old;selected=null;status.textContent="未保存の変更"}
+     else selected=selected?.gi===gi&&selected.pos===pos?null:{gi,pos};
+     draw();
+    };line.append(b)});root.append(line)});
+  });
+  save.disabled=busy||JSON.stringify(order)===JSON.stringify(model.order);reset.disabled=busy;
+ }
+ reset.onclick=()=>{if(busy)return;order=model.groups.map(g=>g.rows.flat().map(t=>t[1]+":"+String(t[2]??"open")));selected=null;status.textContent="初期配置（未保存）";draw()};
+ save.onclick=()=>{if(busy||save.disabled)return;busy=true;selected=null;draw();status.textContent="保存中";window.location.href="/save?data="+encodeURIComponent(JSON.stringify({base:model.raw,order,n:++seq}))};
+ window.layoutReply=(r)=>{busy=false;if(r.ok){model.raw=r.raw;model.order=order.map(a=>a.slice());status.textContent="保存済み。ホーム画面の ↻ で更新"}else status.textContent=r.message||"保存できませんでした";draw()};
+ draw();
+}
+function widgetLayoutEditorHTML(page,family){
+ const record=widgetLayoutRead(page,family),title=page==="devices"?"家電コントロール":widgetPages[page][0];
+ const model=JSON.stringify({groups:widgetGroups(page,family),...record}).replace(/</g,"\\u003c");
+ return '<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#111;color:#f7f3eb;font:15px -apple-system,BlinkMacSystemFont,sans-serif;padding:74px 16px 26px}h1{font-size:24px;margin:0 0 6px}h2{font-size:15px;color:#e8be7a;margin:16px 0 5px}p{color:#b8b4ad;margin:4px 0 12px}.line{display:grid;gap:5px;margin:5px 0}button{font:inherit;color:#f7f3eb;border:1px solid #494439;border-radius:10px;background:#282623;min-height:46px;padding:7px 3px;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:#e8be7a;color:#111;border-color:#e8be7a}.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}#save{background:#e8be7a;color:#111;font-weight:700}button:disabled{opacity:.45}</style><h1>'+title+'　配置編集</h1><p>2つのボタンをタップして入れ替え。同じ家電グループ内で変更できます。</p><div id="rows"></div><div class="actions"><button id="reset">初期配置</button><button id="save">保存</button></div><p id="status" role="status"></p><script type="application/json" id="model">'+model+'</script><script>('+widgetLayoutEditorJS.toString()+')()</script></html>';
+}
+async function presentWidgetLayoutEditor(page,family){
+ const editor=new WebView();let last=0;
+ editor.shouldAllowRequest=request=>{
+  const url=String(request.url||"");
+  if(!url.startsWith("https://yos-widget-layout.local/save?data="))return url==="about:blank"||url==="https://yos-widget-layout.local/"||url==="https://yos-widget-layout.local";
+  let reply;
+  try{const q=JSON.parse(decodeURIComponent(url.split("?data=")[1]));if(!Number.isSafeInteger(q.n)||q.n<=last)throw Error("重複操作");last=q.n;reply={ok:true,raw:widgetLayoutSave(page,family,q.base,q.order)}}
+  catch(e){reply={ok:false,message:String(e.message||e)}}
+  editor.evaluateJavaScript("layoutReply("+JSON.stringify(reply)+")").catch(()=>{});return false;
+ };
+ await editor.loadHTML(widgetLayoutEditorHTML(page,family),"https://yos-widget-layout.local/");await editor.present(true);
+}
 function visibleWidgetControls(page,family){
  return widgetGroups(widgetPageName(page),family).flatMap(g=>g.rows.flat());
 }
@@ -102,13 +170,16 @@ function widgetAllowedCommand(page,action){
 }
 function renderHomeWidget(raw,family,status=''){
  const page=widgetPageName(raw),small=family==='small',medium=family==='medium',xl=homeXLSize(family,page),portrait=family==='extraLargePortrait',accessory=!widgetNativeFamilies.includes(family);
- const groups=widgetGroups(page,family),title=page==='devices'?'家電コントロール':widgetPages[page][0];
+ const groups=widgetLayoutApply(widgetGroups(page,family),widgetLayoutRead(page,family).order),title=page==='devices'?'家電コントロール':widgetPages[page][0];
  const w=new ListWidget(),fg='#F7F3EB',muted='#B8B4AD';
  w.backgroundColor=new Color('#111111');w.setPadding(small?8:10,small?8:12,small?8:10,small?8:12);
  if(typeof LinearGradient!=='undefined'){const g=new LinearGradient();g.colors=[new Color('#191816'),new Color('#111111'),new Color('#24201B')];g.locations=[0,.55,1];w.backgroundGradient=g}
  function txt(st,s,size=12,color=fg,bold=false){const t=st.addText(s);t.font=bold?Font.boldSystemFont(size):Font.mediumSystemFont(size);t.textColor=new Color(color);t.lineLimit=1;t.minimumScaleFactor=.55;return t}
  const head=w.addStack();head.centerAlignContent();txt(head,title,small?14:portrait?24:18,fg,true);head.addSpacer();
- if(!small){head.url=widgetURL(page);txt(head,'詳細 ›',10,'#E8BE7A')}
+ if(!small){
+  if(!accessory&&page!=="settings"){const edit=head.addStack();edit.url=widgetLayoutURL(page,family);txt(edit,"配置",10,"#E8BE7A");head.addSpacer(5);if(typeof head.addRefreshButton==="function"){head.addRefreshButton("↻");head.addSpacer(5)}}
+  const detail=head.addStack();detail.url=widgetURL(page);txt(detail,"詳細 ›",10,"#E8BE7A");
+ }
  if(accessory){w.url=widgetURL(page);txt(w,'タップして開く',10,muted);return w}
  if(status){w.addSpacer(2);txt(w,status,small?9:10,muted)}
  w.addSpacer(small?4:6);
@@ -279,6 +350,11 @@ function recordWidgetResult(page,label){
 const widgetNativeRequested=typeof config!=='undefined'&&config.runsInWidget&&typeof args!=='undefined'?homeXLNativeAction(args.widgetAction,widgetNativePage,config.widgetFamily):null;
 if(typeof config!=='undefined'&&config.runsInWidget&&!widgetNativeRequested){
  Script.setWidget(renderHomeWidget(widgetNativePage,config.widgetFamily,readWidgetResult(widgetNativePage)));Script.complete();return;
+}
+
+const widgetEditRequest=typeof args!=="undefined"&&args.queryParameters||{};
+if(widgetEditRequest.widgetEdit==="1"&&!widgetEditRequest.widgetAction&&widgetNativeFamilies.includes(widgetEditRequest.widgetFamily)&&["home","tv","devices","light","ac","floor"].includes(widgetEditRequest.widgetPage)){
+ await presentWidgetLayoutEditor(widgetEditRequest.widgetPage,widgetEditRequest.widgetFamily);Script.complete();return;
 }
 
 const CONFIG = {
@@ -932,9 +1008,9 @@ button[data-seeking="true"]{outline:2px solid #a6b9ed;outline-offset:-2px;backgr
 <div id="tvAudioLayer" class="config-layer" role="dialog" aria-modal="true" aria-labelledby="tvAudioTitle"><div class="config-card">
   <div class="config-head"><div class="config-title" id="tvAudioTitle">音声出力</div><button type="button" class="tool" id="tvAudioClose">閉じる</button></div>
   <p id="tvAudioStatus" class="config-help" role="status" aria-live="polite">出力先を確認中…</p>
-  <div class="audio-choices"><button type="button" data-audio="speaker" disabled>テレビスピーカー</button><button type="button" data-audio="audioSystem" disabled>オーディオシステム</button></div>
-  <button type="button" class="tool audio-quick" id="tvAudioQuick">テレビのクイック設定を開く</button>
-  <p class="config-help">直接切替が使えない場合はテレビ画面の「音声出力」から選択。</p>
+  <div class="audio-choices" id="tvAudioChoices"><button type="button" data-audio="speaker" disabled>テレビスピーカー</button><button type="button" data-audio="audioSystem" disabled>オーディオシステム</button></div>
+  <button type="button" class="tool audio-quick" id="tvAudioQuick">Bluetooth機器・AirPodsを選ぶ（テレビ画面）</button>
+  <p class="config-help">テレビから取得できる出力先のみ直接切替。Bluetooth機器名を取得できない場合はテレビのクイック設定・リモコンとアクセサリから選択。</p>
 </div></div>
 <div id="brightLayer" class="config-layer" role="dialog" aria-modal="true" aria-label="BRAVIA明るさバー"><div class="config-card">
   <div class="config-head"><div class="config-title">明るさ</div><button class="tool" onclick="closeBrightnessBar(event)">閉じる</button></div>
@@ -1444,16 +1520,18 @@ function closeTVExamples(){tvGuide.classList.remove("open");tvGuideReturn?.focus
 document.getElementById("tvExampleClose").onclick=closeTVExamples;
 tvGuideSelect.onchange=()=>{renderTVExample();tvGuide.scrollTop=0};
 document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{tvGuideSelect.value=b.dataset.guide;renderTVExample();tvGuide.scrollTop=0});
-const audioNames={speaker:"テレビスピーカー",audioSystem:"オーディオシステム"};
+const audioNames={speaker:"テレビスピーカー",audioSystem:"オーディオシステム",speaker_hdmi:"スピーカー＋HDMI",hdmi:"HDMI",bluetooth:"Bluetooth",headphone:"ヘッドホン"};
 function renderTVAudio(){
- for(const b of document.querySelectorAll("[data-audio]")){const k=b.dataset.audio;b.disabled=tvAudioBusy||!tvAudioModel?.choices?.includes(k);b.setAttribute("aria-pressed",String(tvAudioModel?.current===k))}
- document.getElementById("tvAudioStatus").textContent=tvAudioBusy?"テレビに確認中…":!tvAudioModel?"直接切替は未確認です。クイック設定から操作できます。":tvAudioModel.failed?"切替を確認できませんでした。テレビ画面を確認してください。":"現在："+(audioNames[tvAudioModel.current]||"未確認");
+ const box=document.getElementById("tvAudioChoices"),choices=tvAudioModel?.choices||["speaker","audioSystem"];
+ box.replaceChildren();
+ for(const k of choices){const b=document.createElement("button");b.type="button";b.dataset.audio=k;b.textContent=tvAudioModel?.labels?.[k]||audioNames[k]||k;b.disabled=tvAudioBusy||!tvAudioModel?.choices?.includes(k);b.setAttribute("aria-pressed",String(tvAudioModel?.current===k));b.onclick=()=>{if(tvAudioBusy||homeBusy||homeLayoutEditing||!tvAudioModel?.choices?.includes(k)||tvAudioModel.current===k)return;tvAudioBusy=true;renderTVAudio();nativeAction("tvAudio","set","",k)};box.append(b)}
+ document.getElementById("tvAudioStatus").textContent=tvAudioBusy?"テレビに確認中…":!tvAudioModel?"直接切替は未確認です。テレビ画面から操作できます。":tvAudioModel.failed?"切替を確認できませんでした。テレビ画面を確認してください。":"現在："+(tvAudioModel.labels?.[tvAudioModel.current]||audioNames[tvAudioModel.current]||tvAudioModel.current||"未確認");
 }
 function openTVAudio(e){if(homeBusy||homeLayoutEditing)return;cancelTVInput();tvAudioReturn=e?.currentTarget||null;tvAudio.classList.add("open");document.getElementById("tvAudioClose").focus();if(!tvAudioBusy){tvAudioBusy=true;tvAudioModel=null;renderTVAudio();nativeAction("tvAudio","read","")}}
 function closeTVAudio(){tvAudio.classList.remove("open");tvAudioReturn?.focus()}
 document.getElementById("tvAudioClose").onclick=closeTVAudio;
 document.getElementById("tvAudioQuick").onclick=e=>{closeTVAudio();sendTVShortcut(e,"quick","クイック設定")};
-document.querySelectorAll("[data-audio]").forEach(b=>b.onclick=()=>{const k=b.dataset.audio;if(tvAudioBusy||homeBusy||homeLayoutEditing||!tvAudioModel?.choices.includes(k)||tvAudioModel.current===k)return;tvAudioBusy=true;renderTVAudio();nativeAction("tvAudio","set","",k)});
+
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(tvGuide.classList.contains("open")){e.stopPropagation();closeTVExamples()}else if(tvAudio.classList.contains("open")){e.stopPropagation();closeTVAudio()}});
 
 function renderTVStudio(){
@@ -2328,16 +2406,18 @@ async function readTVAudioOutput(){
    const values=flattenPicture(await sonyAudioJSON("getSoundSettings",version,[{target:"outputTerminal"}]));
    const exact=values.filter(v=>v.target==="outputTerminal");
    if(exact.length!==1||exact[0].isAvailable===false)continue;
-   const item=exact[0],choices=["speaker","audioSystem"].filter(k=>pictureOptions(item).includes(k));
-   if(!["speaker","audioSystem"].includes(item.currentValue)||!choices.includes(item.currentValue)||!choices.length)continue;
-   return {current:item.currentValue,choices};
+   const item=exact[0],choices=[...new Set(pictureOptions(item).filter(k=>k.length<=160))];
+   if(!choices.includes(item.currentValue)||!choices.length)continue;
+   const labels=Object.create(null);
+   for(const c of item.candidate){if(!choices.includes(c.value))continue;const name=c.title??c.name??c.label;if(typeof name==="string"&&name.trim()&&name.length<=160)labels[c.value]=name}
+   return {current:item.currentValue,choices,labels};
   }catch(_){}
  }
  return null;
 }
 async function tvAudioAction(action,slot){
  if(action==="read")return await readTVAudioOutput();
- if(action!=="set"||!["speaker","audioSystem"].includes(slot)||homeClosed)return null;
+ if(action!=="set"||typeof slot!=="string"||!slot||slot.length>160||homeClosed)return null;
  const before=await readTVAudioOutput();
  if(!before||!before.choices.includes(slot)||homeClosed)return null;
  if(before.current===slot)return before;
