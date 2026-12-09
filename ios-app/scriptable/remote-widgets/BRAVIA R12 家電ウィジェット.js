@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
+/* YOS HOME R23.14 (YouTube experimental cadence); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -3093,7 +3093,9 @@ function allowTVHoldStart(action,label,currentVideo){
  return label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
 }
 const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
-function tvSeekInterval(elapsed){return elapsed<1000?350:elapsed<2500?220:elapsed<4000?140:95}
+// R23.14: experimental faster cadence only for positively identified YouTube playback.
+function youtubeSeekProfile(state){return /(?:youtube\.com|youtu\.be|com\.google\.android\.youtube\.tv)/i.test(String(state?.uri||'')+' '+String(state?.source||''))}
+function tvSeekInterval(elapsed,youtube=false){return youtube?(elapsed<500?140:elapsed<1500?95:65):(elapsed<1000?350:elapsed<2500?220:elapsed<4000?140:95)}
 let tvHold=null,tvHoldPromise=Promise.resolve(),tvHoldBarrier=0;
 function stopTVHold(session){
  if(tvHold&&(!session||tvHold.id===session)){const stopped=tvHold;tvHold=null;stopped.release()}
@@ -3102,7 +3104,7 @@ function renewTVHold(action,id){
  if(tvHold?.id===id&&tvHold.action===action&&Date.now()<tvHold.expires)tvHold.expires=Date.now()+TV_HOLD_LEASE_MS;
 }
 function startTVHold(action,id,flick=false){
- const isSeek=TV_SEEK_ACTIONS.has(action);
+ const isSeek=TV_SEEK_ACTIONS.has(action),youtube=isSeek&&youtubeSeekProfile(videoState);
  if(!isSeek&&!TV_CURSOR_HOLD_ACTIONS.has(action))return;
  stopTVHold();
  const now=Date.now(),prior=tvHoldPromise;let release;const ended=new Promise(r=>{release=r}),hold={action,id,release,flick,expires:now+TV_HOLD_LEASE_MS};
@@ -3119,7 +3121,7 @@ function startTVHold(action,id,flick=false){
     let sentAt=Date.now();
     await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();if(isSeek){seekSent=true;if(seekStartedAt===null)seekStartedAt=sentAt}return true});
     if(active()){
-     const rest=Math.max(TV_HOLD_MIN_REST_MS,(isSeek?tvSeekInterval(sentAt-seekStartedAt):TV_CURSOR_REPEAT_MS)-Math.max(0,Date.now()-sentAt));
+     const rest=Math.max(TV_HOLD_MIN_REST_MS,(isSeek?tvSeekInterval(sentAt-seekStartedAt,youtube):TV_CURSOR_REPEAT_MS)-Math.max(0,Date.now()-sentAt));
      await Promise.race([sleep(rest),ended]);
     }
    }
