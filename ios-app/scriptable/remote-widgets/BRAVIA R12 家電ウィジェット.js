@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.12: explicit widget action context, native/URL fallback and responsive HOME navigation; existing bindings retained. */
+/* YOS HOME R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -304,8 +304,8 @@ function renderHomeWidget(raw,family,status=''){
     const id=meta?.id||'yos-home:'+p+':'+a,native=meta?sharedWidgetNativeKind(meta):a&&homeXLNativeAction({id},page,family);
     if(shared&&!meta){c.backgroundColor=new Color("#111113");c.borderWidth=0;c.addSpacer();continue}
     const actionId=widgetActionID(raw,family,id);
-    // Link fallback is attached even on native stacks; iOS prioritizes the native control.
-    if(!small)c.url=meta&&!meta.fixed?sharedWidgetCommandURL(meta.id):widgetURL(p,a);
+    // Bind only one interaction path; URL is installed only if native binding fails.
+    const fallbackURL=meta&&!meta.fixed?sharedWidgetCommandURL(meta.id):widgetURL(p,a);
     if(native&&typeof c.setAction!=='function'&&typeof c.addButton==='function'){
      try{c.addSpacer();c.addButton(label,{id:actionId});c.addSpacer();continue}catch(_){}
     }
@@ -315,6 +315,7 @@ function renderHomeWidget(raw,family,status=''){
     const tr=c.addStack();tr.addSpacer();txt(tr,label,small?10:portrait?12:11);tr.addSpacer();c.addSpacer();
     let bound=false;
     if(native&&typeof c.setAction==='function'){try{c.setAction(label,{id:actionId});bound=true}catch(_){}}
+    if(!bound&&!small)c.url=fallbackURL;
     if(native&&!bound&&small)fallback=true;
    }
    if(ri+1<g.rows.length)w.addSpacer(4);
@@ -437,7 +438,7 @@ async function widgetCommand(page,action){
  if(!widgetAllowedCommand(page,action))throw Error('未対応のウィジェット操作');
  // Reuse existing transports and saved settings. No UI is presented from native actions.
  if(page==='tv'){
-  if(action==='on'||action==='off')return await m3Change('tv',action);
+  if(action==='on'||action==='off'){if(homeClosed)throw Error('画面終了');await m3TV('setPowerStatus',[{status:action==='on'}]);return 'テレビ電源指示送信・実状態未確認'}
   if(action==='hdmi3')return (await quickHDMI(3)).message;
   if(/^(brightness|contrast|sharpness)(Down|Up)$/.test(action))return await widgetPictureStep(action);
   if(['presetDay','presetNight','presetMovie'].includes(action)){
