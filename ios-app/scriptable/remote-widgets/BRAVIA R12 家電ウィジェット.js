@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.17 (legacy action IDs across all widget pages); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
+/* YOS HOME R23.18 (widget action normalization and error diagnostics); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -455,7 +455,8 @@ async function widgetCommand(page,action){
  throw Error('未対応のウィジェット操作');
 }
 const widgetRawParameter=typeof args!=='undefined'?args.widgetParameter:null;
-const widgetIncomingAction=typeof args!=='undefined'?args.widgetAction:null;
+const widgetIncomingRaw=typeof args!=='undefined'?args.widgetAction:null;
+const widgetIncomingAction=typeof widgetIncomingRaw==='string'?{id:widgetIncomingRaw}:widgetIncomingRaw;
 const widgetIncomingFamily=typeof config!=='undefined'?config.widgetFamily:null;
 const widgetContext=widgetActionContext(widgetRawParameter,widgetIncomingFamily,widgetIncomingAction);
 const widgetRawPage=widgetContext?.raw??widgetRawParameter;
@@ -3747,7 +3748,7 @@ async function executeSharedWidgetSlot(ref){
  throw Error("詳細画面で操作してください");
 }
 if(widgetNativeRequested){
- let status='操作結果未確認';try{const result=widgetNativeRequested.id?await executeSharedWidgetSlot(widgetNativeRequested):await widgetCommand(widgetNativeRequested.page,widgetNativeRequested.action);status=typeof result==='string'&&result?result:'操作結果未確認'}catch(_){status='操作失敗・詳細画面で確認'}
+ let status='操作結果未確認';try{const result=widgetNativeRequested.id?await executeSharedWidgetSlot(widgetNativeRequested):await widgetCommand(widgetNativeRequested.page,widgetNativeRequested.action);status=typeof result==='string'&&result?result:'操作結果未確認'}catch(e){status='操作失敗: '+String(e?.message||e).replace(/https?:\/\/\S+/g,'接続先').slice(0,24)}
  recordWidgetResult(widgetNativePage,status);
  if(widgetRenderFamily)Script.setWidget(renderHomeWidget(widgetRawPage,widgetRenderFamily,status));Script.complete();return;
 }
