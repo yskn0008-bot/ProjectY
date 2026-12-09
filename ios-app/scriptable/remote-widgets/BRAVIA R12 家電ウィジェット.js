@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.16 (legacy fixed widget action IDs); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
+/* YOS HOME R23.17 (legacy action IDs across all widget pages); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -303,7 +303,7 @@ function renderHomeWidget(raw,family,status=''){
     if(typeof Size!=='undefined')c.size=new Size(0,height);
     const id=meta?.id||'yos-home:'+p+':'+a,native=meta?sharedWidgetNativeKind(meta):a&&homeXLNativeAction({id},page,family);
     if(shared&&!meta){c.backgroundColor=new Color("#111113");c.borderWidth=0;c.addSpacer();continue}
-    const actionId=widgetSharedPage(raw)?widgetActionID(raw,family,id):id;
+    const actionId=id;
     // Bind only one interaction path; URL is installed only if native binding fails.
     const fallbackURL=meta&&!meta.fixed?sharedWidgetCommandURL(meta.id):widgetURL(p,a);
     if(native&&typeof c.setAction!=='function'&&typeof c.addButton==='function'){
