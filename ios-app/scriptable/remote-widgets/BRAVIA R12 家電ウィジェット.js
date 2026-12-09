@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME R23.14 (YouTube experimental cadence); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
+/* YOS HOME R23.15 (reference response-paced seek); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
  ['電源 入','on','power'],['電源 切','off','power'],['入力','input','rectangle.portrait.and.arrow.right'],['HDMI 3','hdmi3','tv'],
@@ -3092,7 +3092,7 @@ const TV_CURSOR_HOLD_ACTIONS=new Set(["left","right","up","down"]);
 function allowTVHoldStart(action,label,currentVideo){
  return label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
 }
-const TV_HOLD_LEASE_MS=650,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
+const TV_HOLD_LEASE_MS=720,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
 // R23.14: experimental faster cadence only for positively identified YouTube playback.
 function youtubeSeekProfile(state){return /(?:youtube\.com|youtu\.be|com\.google\.android\.youtube\.tv)/i.test(String(state?.uri||'')+' '+String(state?.source||''))}
 function tvSeekInterval(elapsed,youtube=false){return youtube?(elapsed<500?140:elapsed<1500?95:65):(elapsed<1000?350:elapsed<2500?220:elapsed<4000?140:95)}
@@ -3104,7 +3104,7 @@ function renewTVHold(action,id){
  if(tvHold?.id===id&&tvHold.action===action&&Date.now()<tvHold.expires)tvHold.expires=Date.now()+TV_HOLD_LEASE_MS;
 }
 function startTVHold(action,id,flick=false){
- const isSeek=TV_SEEK_ACTIONS.has(action),youtube=isSeek&&youtubeSeekProfile(videoState);
+ const isSeek=TV_SEEK_ACTIONS.has(action);
  if(!isSeek&&!TV_CURSOR_HOLD_ACTIONS.has(action))return;
  stopTVHold();
  const now=Date.now(),prior=tvHoldPromise;let release;const ended=new Promise(r=>{release=r}),hold={action,id,release,flick,expires:now+TV_HOLD_LEASE_MS};
@@ -3120,8 +3120,8 @@ function startTVHold(action,id,flick=false){
     // never queue overlapping sends or insert Play between seeks.
     let sentAt=Date.now();
     await sonyAction(action,false,()=>{if(!active())return false;sentAt=Date.now();if(isSeek){seekSent=true;if(seekStartedAt===null)seekStartedAt=sentAt}return true});
-    if(active()){
-     const rest=Math.max(TV_HOLD_MIN_REST_MS,(isSeek?tvSeekInterval(sentAt-seekStartedAt,youtube):TV_CURSOR_REPEAT_MS)-Math.max(0,Date.now()-sentAt));
+    if(active()&&!isSeek){
+     const rest=Math.max(TV_HOLD_MIN_REST_MS,TV_CURSOR_REPEAT_MS-Math.max(0,Date.now()-sentAt));
      await Promise.race([sleep(rest),ended]);
     }
    }
@@ -3697,7 +3697,7 @@ function refreshRemoteMode(){
   if(revision===videoStateRevision){
    const wasVideo=Boolean(videoState);
    videoState=Date.now()<videoNavigationUntil?null:videoFromBRAVIA(app,content,videoState);
-   if(wasVideo!==Boolean(videoState)&&!tvHold?.flick)stopTVHold();
+   if(wasVideo!==Boolean(videoState)&&tvHold&&!TV_SEEK_ACTIONS.has(tvHold.action)&&!tvHold.flick)stopTVHold();
   }
   const mode=legacyMode(app,content);
   return {ok:true,mode,flickMode:videoState?"video":"navigation"};
@@ -3840,7 +3840,7 @@ web.shouldAllowRequest=request=>{
   return false;
  }
  if(device==="tvHoldStart"){
-  if(n>tvHoldBarrier&&!running&&slot===String(n)&&allowTVHoldStart(action,label,Boolean(videoState))){
+  if(n>tvHoldBarrier&&(!running||TV_SEEK_ACTIONS.has(action))&&slot===String(n)&&allowTVHoldStart(action,label,Boolean(videoState))){
    tvHoldBarrier=n;startTVHold(action,slot,label==="flick");
   }
   return false;
