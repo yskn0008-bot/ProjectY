@@ -283,6 +283,13 @@
       "path": "ios-app/scriptable/remote-widgets/YOS HOME 可変速 TEST.js",
       "commit": "80d869d8ab85a42146588e5ed6c6e29b421df47d",
       "sha256": "1449774960bfb6a0c458dec85b3aaf035d67a51e9416ddb35cc68d51aa4cf786"
+    },
+    {
+      "id": "gpt-chat-manager",
+      "name": "YOS GPT CHAT MANAGER",
+      "path": "ios-app/scriptable/YOS GPT CHAT MANAGER.js",
+      "commit": "ce9a6092eb617df888bf7ffebe7a0e5fd16518fb",
+      "sha256": "0e432f49d401023927cfdb9de7116e2c05c938ff693d9c4c992de97158200f02"
     }
   ]
 }
