@@ -276,6 +276,13 @@
       "path": "ios-app/scriptable/remote-widgets/BRAVIA R12 家電ウィジェット.js",
       "commit": "aa1796a9b0ad6afcf2aa375116db5fea6ee81596",
       "sha256": "aa19c1cc71d6093c2d3f346ec20d7f970efb328cb070a0b030c91ae8d0fbf2a6"
+    },
+    {
+      "id": "home-cursor-variable-test",
+      "name": "YOS HOME 可変速 TEST",
+      "path": "ios-app/scriptable/remote-widgets/YOS HOME 可変速 TEST.js",
+      "commit": "80d869d8ab85a42146588e5ed6c6e29b421df47d",
+      "sha256": "1449774960bfb6a0c458dec85b3aaf035d67a51e9416ddb35cc68d51aa4cf786"
     }
   ]
 }
