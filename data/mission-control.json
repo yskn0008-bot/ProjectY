@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15T00:54:47+09:00",
+  "updated_at": "2026-12-15T03:03:48+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -41,6 +41,16 @@
       "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1035",
       "updated_at": "2026-12-03T13:13:40Z"
+    },
+    {
+      "id": "github-pr-1046",
+      "title": "PR #1046 Add YOS SCRIPT MANAGER to existing Installer",
+      "type": "GitHub PR",
+      "status": "review",
+      "priority": 1,
+      "next_action": "差分とテスト結果を確認し、マージ可否を判断する",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1046",
+      "updated_at": "2026-12-14T18:02:44Z"
     },
     {
       "id": "github-pr-1005",
@@ -101,16 +111,6 @@
       "next_action": "未確認条件を満たすまでDraftのまま維持する",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/1027",
       "updated_at": "2026-11-30T18:02:06Z"
-    },
-    {
-      "id": "github-pr-999",
-      "title": "PR #999 YOS JOURNAL｜既存制作ショートカットをproduction modeへ接続",
-      "type": "GitHub PR",
-      "status": "draft",
-      "priority": 2,
-      "next_action": "未確認条件を満たすまでDraftのまま維持する",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/pull/999",
-      "updated_at": "2026-11-30T05:28:39Z"
     },
     {
       "id": "github-issue-10",
@@ -274,7 +274,7 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS",
-      "next_action": "PR #1035をレビューして公開判断する",
+      "next_action": "PR #1046をレビューして公開判断する",
       "blocker": null,
       "dependencies": [],
       "source_links": [
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-15T00:54:47+09:00",
+      "last_update": "2026-12-15T03:03:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -359,13 +359,13 @@
       "priority": 1,
       "progress_percent": 90,
       "owner": "YOS / Codex",
-      "next_action": "Open Issue 10件・Open PR 92件を自動同期中",
+      "next_action": "Open Issue 10件・Open PR 93件を自動同期中",
       "blocker": null,
       "dependencies": [],
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-15T00:54:47+09:00",
+      "last_update": "2026-12-15T03:03:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -379,7 +379,7 @@
       "priority": 2,
       "progress_percent": 85,
       "owner": "Codex",
-      "next_action": "PR #1035をレビューして公開判断する",
+      "next_action": "PR #1046をレビューして公開判断する",
       "blocker": null,
       "dependencies": [
         "github",
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-15T00:54:47+09:00",
+      "last_update": "2026-12-15T03:03:48+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "f1fedb72f548a1b7fb87e2baae4b7598066560517c5cd587954e4a28bb736543"
+  "github_snapshot_hash": "b41071e8f2c5b20174c814355dbd5f21d1a834bf5a640bf604073675583a3d3a"
 }
