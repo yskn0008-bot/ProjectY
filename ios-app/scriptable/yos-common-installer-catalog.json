@@ -283,6 +283,13 @@
       "path": "ios-app/scriptable/remote-widgets/YOS HOME 可変速 TEST.js",
       "commit": "80d869d8ab85a42146588e5ed6c6e29b421df47d",
       "sha256": "1449774960bfb6a0c458dec85b3aaf035d67a51e9416ddb35cc68d51aa4cf786"
+    },
+    {
+      "id": "script-manager",
+      "name": "YOS SCRIPT MANAGER",
+      "path": "ios-app/scriptable/YOS SCRIPT MANAGER.js",
+      "commit": "fab89fe1219ca8cb5754a9e002f1b193a11398b5",
+      "sha256": "64bfe9a74fa99ac3648d61bff75a076bdfe0bf3d962ae1e6d182d0079bf63afd"
     }
   ]
 }
