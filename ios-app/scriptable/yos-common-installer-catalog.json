@@ -13,8 +13,8 @@
       "id": "journal",
       "name": "YOS JOURNAL",
       "path": "ios-app/scriptable/YOS JOURNAL.js",
-      "commit": "200b35f2c8eb7c245cbce43c6008178075997ef2",
-      "sha256": "bf92f564e445ed98c3cab577224666b03ea6ef5eba769f191a9e11369f7e59a4"
+      "commit": "99880f6e1bbd2a32fbec4112d33d077957793268",
+      "sha256": "bd0306aa687f999f9e1bbfa0ea3d2ff023694e62e97c6b68c2114df4e636f06f"
     },
     {
       "id": "daystream-preview",
