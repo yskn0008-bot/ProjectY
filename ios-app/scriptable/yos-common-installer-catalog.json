@@ -283,13 +283,6 @@
       "path": "ios-app/scriptable/remote-widgets/YOS HOME 可変速 TEST.js",
       "commit": "80d869d8ab85a42146588e5ed6c6e29b421df47d",
       "sha256": "1449774960bfb6a0c458dec85b3aaf035d67a51e9416ddb35cc68d51aa4cf786"
-    },
-    {
-      "id": "home-dpad-search-test",
-      "name": "YOS HOME 方向キー TEST",
-      "path": "ios-app/scriptable/remote-widgets/YOS HOME 方向キー TEST.js",
-      "commit": "cd6cff2640655581fcd93f14c9b17027b50470d8",
-      "sha256": "9e6db95df392b5ca5379839704c2d4ce4ce295339899f22afb9ec39620d08130"
     }
   ]
 }
