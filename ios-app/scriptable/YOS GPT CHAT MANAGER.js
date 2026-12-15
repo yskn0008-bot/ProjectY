@@ -130,35 +130,21 @@ async function run(){
   let target=slots[validity[0]<=validity[1]?0:1],raw=JSON.stringify(n);
   fm.writeString(target,raw);if(fm.readString(target)!==raw)throw Error('保存照合失敗');data=n;
  }
- const w=new WebView();await w.loadHTML(HTML);
- function deliver(o){return w.evaluateJavaScript('receive('+JSON.stringify(o).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+')')}
- let closed=false;
- const presenting=w.present(true).then(()=>{closed=true},()=>{closed=true});
- try {
- const ready=await w.evaluateJavaScript("typeof receive==='function' && typeof take==='function'");
- if(!ready)throw Error('WebView初期化失敗');
- await deliver({data,message:existing>available.length?'予備索引から復旧しました':''});
- const waitAction=()=>w.evaluateJavaScript('(function poll(n){const x=take();if(x)completion(x);else if(n>=10)completion({type:"idle"});else setTimeout(()=>poll(n+1),180)})(0)',true);
- while(!closed){
-  const a=await Promise.race([waitAction(),presenting.then(()=>null)]);if(!a||closed)break;
-  if(a.type==='idle')continue;
-  let message='',saved=false;
-  try{
-   if(a.type==='case'||a.type==='chat'){save(change(data,a));message='端末索引に保存';saved=true}
-   else if(a.type==='open'){
-    if(a.url==='https://chatgpt.com/'||privateURL(a.url)||notionURL(a.url)){Safari.open(a.url);message='リンクを開きました'}else throw Error('許可されないURL')
-   }else if(a.type==='handoff'){
-    const c=findCase(data,a.id),t=handoff(c);Pasteboard.copyString(t);message='引継ぎをコピーしました。新規チャットで使用できます。'
-   }else if(a.type==='import'){
-    const alert=new Alert();alert.title='会話JSONを取り込む';alert.message='公式エクスポートの会話JSONのみ。タイトルとIDを端末に記録し、本文は保存しません。既存の分類・状態・名称は保持します。';alert.addAction('ファイルを選択');alert.addCancelAction('取消');
-    if(await alert.presentAlert()===0){
-     const paths=await DocumentPicker.open(['public.json']);if(paths?.length){const path=paths[0],f=FileManager.local();if(f.fileSize(path)>100*1024*1024)throw Error('100MB以下の会話JSONを選択');const r=importExport(data,JSON.parse(f.readString(path)));if(r.added)save(r.data);message='取込 '+r.added+'件 / 重複・無効 '+r.skipped+'件'}
-    }
-   }
-  }catch(err){message='未反映：'+String(err.message||err)}
-  if(!closed)await deliver({data,message,saved});
- }
- }catch(err){if(!closed){await w.loadHTML('<html><body style="background:#111;color:white;font:18px -apple-system;padding:24px"><h2>CHAT MANAGER 起動エラー</h2><pre id="error" style="white-space:pre-wrap"></pre></body></html>');await w.evaluateJavaScript('document.getElementById("error").textContent='+JSON.stringify(String(err.message||err)));await presenting;}}
+ let group='すべて',status='すべて',query='',selected=null;
+ const table=new UITable();table.showSeparators=true;
+ async function info(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction('OK');await a.presentAlert()}
+ async function choose(title,items){const a=new Alert();a.title=title;for(const x of items)a.addAction(x);a.addCancelAction('取消');const i=await a.presentSheet();return i<0?null:items[i]}
+ async function editFields(title,entries){const a=new Alert();a.title=title;for(const [label,value] of entries)a.addTextField(label,String(value??''));a.addAction('保存');a.addCancelAction('取消');if(await a.presentAlert()<0)return null;return entries.map((_,i)=>a.textFieldValue(i))}
+ async function caseEdit(c){const g=await choose('分類',GROUPS);if(g===null)return;const st=await choose('状態',['未設定',...STATES]);if(st===null)return;const v=await editFields('案件編集',[['案件名',c?.title],['Notion URL',c?.source],['現在地',c?.current],['確定事項',c?.fixed],['阻害要因',c?.blocker],['次の一手',c?.next]]);if(v)save(change(data,{type:'case',id:c?.id,group:g,status:st,title:v[0],source:v[1],current:v[2],fixed:v[3],blocker:v[4],next:v[5]}))}
+ async function chatEdit(c,id){const choices=data.cases.map((x,i)=>(i+1)+'. '+x.title);const choice=await choose('所属案件',choices);if(choice===null)return;const st=await choose('状態',STATES);if(st===null)return;const v=await editFields('チャット編集',[['名称',c?.title],['本人専用URL',c?.url]]);if(v)save(change(data,{type:'chat',original:c?.url,caseId:data.cases[choices.indexOf(choice)].id,status:st,title:v[0],url:v[1]}))}
+ async function importFile(){const paths=await DocumentPicker.open(['public.json']);if(!paths?.length)return;const f=FileManager.local();if(f.fileSize(paths[0])>100*1024*1024)throw Error('100MB以下のJSONを選択');const r=importExport(data,JSON.parse(f.readString(paths[0])));if(r.added)save(r.data);await info('取込結果',r.added+'件追加 / '+r.skipped+'件除外')}
+ function row(title,sub,fn){const r=new UITableRow();r.height=56;r.addText(title,sub||'');if(fn){r.dismissOnSelect=false;r.onSelect=async()=>{try{await fn()}catch(e){await info('操作エラー',String(e.message||e))}render();table.reload()}}table.addRow(r)}
+ function matches(...v){return v.join(' ').toLowerCase().includes(query.toLowerCase())}
+ function render(){table.removeAllRows();row('CHAT MANAGER','Native R1 / '+data.chats.length+' chats');row('検索',query||'すべて',async()=>{const v=await editFields('検索',[['検索語',query]]);if(v)query=v[0]});row('分類 / 状態',group+' / '+status,async()=>{const g=await choose('分類',['すべて',...GROUPS]);if(g!==null)group=g;const st=await choose('状態',['すべて','未設定',...STATES]);if(st!==null)status=st;selected=null});
+ if(selected){const c=findCase(data,selected);row('‹ 案件一覧',c.title,()=>{selected=null});row('案件編集 / 引継ぎ','',async()=>{const a=await choose('案件操作',['編集','引継ぎコピー',...(c.source?['正本を開く']:[])]);if(a==='編集')await caseEdit(c);if(a==='引継ぎコピー')Pasteboard.copyString(handoff(c));if(a==='正本を開く')Safari.open(c.source)});row('＋ チャット登録','',()=>chatEdit(null,c.id));for(const x of data.chats.filter(x=>x.caseId===c.id&&(status==='すべて'||x.status===status)&&matches(x.title,x.url)).sort((a,b)=>b.updated-a.updated)){row(x.title,x.status,async()=>{const a=await choose(x.title,['開く','編集']);if(a==='開く')Safari.open(x.url);if(a==='編集')await chatEdit(x,c.id)})}}
+ else{row('＋ 案件登録','',()=>caseEdit(null));for(const c of data.cases.filter(c=>(group==='すべて'||c.group===group)&&(status==='すべて'||c.status===status||data.chats.some(x=>x.caseId===c.id&&x.status===status))&&matches(c.title,c.group,...data.chats.filter(x=>x.caseId===c.id).map(x=>x.title))))row(c.title,c.group+' / '+c.status+' / '+data.chats.filter(x=>x.caseId===c.id).length,()=>{selected=c.id})}
+ row('会話JSON取込','端末内のみ',importFile);row('新規チャット','',()=>Safari.open('https://chatgpt.com/'))}
+ render();await table.present(true);
 }
 if(typeof module!=='undefined'&&typeof config==='undefined'){module.exports={initial,privateURL,notionURL,check,change,importExport,handoff,category,HTML}}
 else {
