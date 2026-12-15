@@ -72,11 +72,13 @@ const HTML=`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="vie
 <header><h1>CHAT<span>.</span> MANAGER</h1><button id="add" class="primary">＋</button></header>
 <input id="q" type="search" placeholder="案件・チャットを検索" autocomplete="off">
 <nav id="groups"></nav><nav id="status"></nav>
-<div id="notice" role="status"></div><main id="list"></main>
+<div id="notice" role="status">初期化中…</div><main id="list"></main>
 <footer><button id="import">会話JSON取込</button><button id="new">新規チャット</button></footer>
 <p class="hint">この一覧は端末内の索引です。ChatGPT・Notion本体の名称や保管状態は変更しません。</p>
 <section class="edit" id="editor"><h2 id="et"></h2><div id="form"></div><div class="toolbar"><button id="cancel">取消</button><button id="save" class="primary">保存</button></div></section>
 <script>
+window.addEventListener('error',e=>{document.getElementById('notice').textContent='画面エラー: '+e.message});
+window.addEventListener('unhandledrejection',e=>{document.getElementById('notice').textContent='画面エラー: '+String(e.reason)});
 const groups=['TAXI','PERSONAL','MONEY','SYSTEM','HEALTH','LIFE','HOME','その他'],states=['進行中','完了','保管'];
 let data=null,g='すべて',status='すべて',selected=null,edit=null,waiting=false,queue=[];
 const $=x=>document.getElementById(x);
@@ -130,12 +132,16 @@ async function run(){
  }
  const w=new WebView();await w.loadHTML(HTML);
  function deliver(o){return w.evaluateJavaScript('receive('+JSON.stringify(o).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+')')}
- await deliver({data,message:existing>available.length?'予備索引から復旧しました':''});
  let closed=false;
  const presenting=w.present(true).then(()=>{closed=true},()=>{closed=true});
- const waitAction=()=>w.evaluateJavaScript('(function poll(){const x=take();if(x)completion(x);else setTimeout(poll,180)})()',true);
+ try {
+ const ready=await w.evaluateJavaScript("typeof receive==='function' && typeof take==='function'");
+ if(!ready)throw Error('WebView初期化失敗');
+ await deliver({data,message:existing>available.length?'予備索引から復旧しました':''});
+ const waitAction=()=>w.evaluateJavaScript('(function poll(n){const x=take();if(x)completion(x);else if(n>=10)completion({type:"idle"});else setTimeout(()=>poll(n+1),180)})(0)',true);
  while(!closed){
   const a=await Promise.race([waitAction(),presenting.then(()=>null)]);if(!a||closed)break;
+  if(a.type==='idle')continue;
   let message='',saved=false;
   try{
    if(a.type==='case'||a.type==='chat'){save(change(data,a));message='端末索引に保存';saved=true}
@@ -152,6 +158,26 @@ async function run(){
   }catch(err){message='未反映：'+String(err.message||err)}
   if(!closed)await deliver({data,message,saved});
  }
+ }catch(err){if(!closed){await w.loadHTML('<html><body style="background:#111;color:white;font:18px -apple-system;padding:24px"><h2>CHAT MANAGER 起動エラー</h2><pre id="error" style="white-space:pre-wrap"></pre></body></html>');await w.evaluateJavaScript('document.getElementById("error").textContent='+JSON.stringify(String(err.message||err)));await presenting;}}
 }
 if(typeof module!=='undefined'&&typeof config==='undefined'){module.exports={initial,privateURL,notionURL,check,change,importExport,handoff,category,HTML}}
-else {await run();Script.complete()}
+else {
+ try {
+ const canonical='YOS GPT CHAT MANAGER';
+ if(Script.name()!==canonical){
+  for(const fm of [FileManager.local(),FileManager.iCloud()]){
+   const source=fm.joinPath(fm.documentsDirectory(),Script.name()+'.js'),target=fm.joinPath(fm.documentsDirectory(),canonical+'.js');
+   if(!fm.fileExists(source))continue;
+   if(fm.fileExists(target))break;
+   if(fm.isFileStoredIniCloud(source))await fm.downloadFileFromiCloud(source);
+   const raw=fm.readString(source);
+   if(!raw.includes('// YOS_SCRIPT_NAME: '+canonical))throw Error('原本名称照合失敗');
+   fm.copy(source,target);
+   if(fm.readString(target)!==raw)throw Error('正式名称保存照合失敗');
+   break;
+  }
+ }
+ await run();
+ }catch(err){const a=new Alert();a.title='CHAT MANAGER 起動エラー';a.message=String(err.message||err);a.addAction('閉じる');await a.presentAlert();}
+ Script.complete();
+}
