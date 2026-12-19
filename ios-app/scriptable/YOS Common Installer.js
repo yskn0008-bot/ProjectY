@@ -1,12 +1,10 @@
 // Variables used by Scriptable.
 // icon-color: gray; icon-glyph: arrow-down-circle;
 // YOS_SCRIPT_NAME: YOS Common Installer
-// YOS Common Installer v1.0 (draft; read-only catalog, guarded local installation).
-// Initial registration is manual. Subsequent catalog and code reads use GitHub.
+// YOS Common Installer v1.1 (2026-12-19; 43-entry transition compatibility; same entry and receipts).
+// Full staged catalog and immutable sources use private Notion, with existing receipts and rollback.
 const OWNER='yskn0008-bot/ProjectY';
 const ROOT='https://raw.githubusercontent.com/'+OWNER+'/';
-const CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-catalog.json';
-const SECONDARY_CATALOG=ROOT+'main/ios-app/scriptable/yos-common-installer-2-catalog.json';
 const DATA_DIR='YOS Common Installer Data';
 const SELF='YOS Common Installer';
 const RESERVED_NAMES=new Set([SELF,'YOS Common Installer 2']);
@@ -112,38 +110,108 @@ function validateCatalog(data,allowEmpty=false,allowAdditional=true){
   }
   return targets;
 }
-async function get(url){
-  const request=new Request(url);request.timeoutInterval=30;
-  const value=await request.loadString();
-  if(request.response?.statusCode!==200||!value||value.length>1200000)throw Error('GitHub取得に失敗しました');
+// Notion full source adapter. Existing installation/rollback engine is unchanged.
+const FULL_PAGE="41a5ca88-2895-819b-aff4-f5b43c5999f4";
+const FULL_PIN="e73686633d0c6fc9a233edd86ae47ff7300f7b2188fb465bbc79a3ba0cdbccef";
+let fullRowsPromise=null;
+async function fullRows(){
+  if(fullRowsPromise)return fullRowsPromise;
+  fullRowsPromise=(async()=>{
+    if(!Keychain.contains("YOS_NOTION_INTEGRATION_TOKEN"))throw Error("既存Notion認証がありません");
+    const token=Keychain.get("YOS_NOTION_INTEGRATION_TOKEN");
+    if(typeof token!=="string"||!token.trim())throw Error("Notion認証が無効です");
+    const rows=[], seen=new Set(); let cursor=null;
+    for(let page=0;page<100;page++){
+      const req=new Request("https://api.notion.com/v1/blocks/"+FULL_PAGE+"/children?page_size=100"+(cursor?"&start_cursor="+encodeURIComponent(cursor):""));
+      req.method="GET";req.timeoutInterval=30;
+      req.headers={Authorization:"Bearer "+token,"Notion-Version":"2025-09-03"};
+      const data=await req.loadJSON();
+      if(req.response?.statusCode!==200||!data||!Array.isArray(data.results)||typeof data.has_more!=="boolean")throw Error("Notion配布一覧を取得できません");
+      for(const block of data.results){
+        if(block.type!=="code"||!Array.isArray(block.code?.rich_text))continue;
+        const raw=block.code.rich_text.map(t=>t.plain_text??t.text?.content??"").join("");
+        if(raw.startsWith("YOS_NOTION_CATALOG_FULL_V2\n")||raw.startsWith("YOS_NOTION_ARCHIVE_V1 ")||raw.split("\n").slice(0,20).includes("// YOS_NOTION_RELEASE: morning-today-note")){
+          if(raw.length>1200000)throw Error("配布ブロック上限超過");
+          rows.push(raw);
+        }
+      }
+      if(!data.has_more)return rows;
+      cursor=data.next_cursor;
+      if(typeof cursor!=="string"||!cursor||seen.has(cursor))throw Error("Notionページング不整合");
+      seen.add(cursor);
+    }
+    throw Error("Notion配布ページ上限超過");
+  })();
+  try{return await fullRowsPromise;}catch(e){fullRowsPromise=null;throw e;}
+}
+function parseFullManifest(rows){
+  const found=rows.filter(x=>x.startsWith("YOS_NOTION_CATALOG_FULL_V2\n"));
+  if(found.length!==1||![FULL_PIN,"bb7d133eb5198066ddad6a803f6c6747cd657acd34c3a9b7f3c688d3789ec20b"].includes(digest(found[0])))throw Error("Notion fullカタログが固定版と一致しません");
+  const m=JSON.parse(found[0].slice(found[0].indexOf("\n")+1));
+  if(m.schema!==1||m.source!=="notion-full-staged"||m.primary.repository!==OWNER||m.secondary.repository!==OWNER)throw Error("配布元不一致");
+  const targets=[...validateCatalog(m.primary),...validateCatalog(m.secondary,true,false)];
+  for(const key of ["id","name","path"])if(new Set(targets.map(t=>t[key])).size!==targets.length)throw Error("配布一覧重複");
+  const old=targets.find(e=>e.id==="morning-today-note");
+  const next=m.morningRelease;
+  validateCatalog({schema:1,targets:[next]});
+  if(!old||!isTodayMigrationEntry(old)||next.id!==old.id||next.name!==old.name||next.path!==old.path||next.sha256!=="b8f88b2053219033f3a8ace38908ff14e8887f6978ad07439b7880fe1a74d3b9"||next.commit!==next.sha256.slice(0,40))throw Error("Morning固定版不一致");
+  return {targets,old,next};
+}
+function archiveSource(rows,entry){
+  const prefix="YOS_NOTION_ARCHIVE_V1 "+entry.id+" "+entry.sha256+" ";
+  const list=rows.filter(x=>x.startsWith(prefix));
+  if(!list.length)throw Error("固定原本がありません："+entry.id);
+  const parts=new Map();let count=0;
+  for(const raw of list){
+    const pos=raw.indexOf("\n");if(pos<0)throw Error("配布断片不正");
+    const m=/^([1-9]\d*)\/([1-9]\d*)$/.exec(raw.slice(prefix.length,pos));
+    if(!m)throw Error("配布断片番号不正");
+    const i=Number(m[1]),total=Number(m[2]);if(total>50||i>total||(count&&count!==total)||parts.has(i))throw Error("配布断片重複");
+    count=total;const chunk=JSON.parse(raw.slice(pos+1));
+    if(typeof chunk!=="string"||!chunk.length||chunk.length>24000||(i<total&&chunk.length!==24000))throw Error("配布断片長不一致");
+    parts.set(i,chunk);
+  }
+  if(parts.size!==count)throw Error("配布断片不足");
+  const value=Array.from({length:count},(_,i)=>parts.get(i+1)).join("");
+  if(value.length>1200000||digest(value)!==entry.sha256)throw Error("配布SHA256不一致："+entry.id);
   return value;
 }
-// Fetch the exact pinned GitHub bytes. The raw endpoint may be normalized or
-// cached by iOS networking; a second GitHub API route is independently verified.
-// Neither route is ever trusted without matching the manifest SHA-256.
 async function verifiedSource(entry,url){
-  const expected=entry.sha256;
-  let raw=null,first='未取得',second='未取得';
-  try{
-    raw=await get(url);
-    const actual=digest(raw);
-    if(actual===expected)return raw;
-    first='RAW:'+actual.slice(0,12)+' ('+raw.length+'文字)';
-  }catch(error){first='RAW取得:'+String(error.message||error).slice(0,60)}
-  try{
-    const apiUrl='https://api.github.com/repos/'+OWNER+'/contents/'+entry.path.split('/').map(encodeURIComponent).join('/')+'?ref='+entry.commit;
-    const req=new Request(apiUrl);req.timeoutInterval=30;
-    req.headers={'Accept':'application/vnd.github+json','User-Agent':'YOS-Common-Installer'};
-    const payload=await req.loadJSON();
-    if(req.response?.statusCode!==200||payload.encoding!=='base64'||typeof payload.content!=='string'||payload.size>1200000)throw Error('GitHub API応答が不正');
-    const bytes=Data.fromBase64String(payload.content.replace(/\s/g,''));
-    if(!bytes)throw Error('Base64データの復元に失敗');
-    const candidate=bytes.toRawString();
-    const actual=digest(candidate);
-    if(actual===expected)return candidate;
-    second='API:'+actual.slice(0,12)+' ('+candidate.length+'文字)';
-  }catch(error){second='API取得:'+String(error.message||error).slice(0,60)}
-  throw Error('配布元の検証が2経路とも不一致。変更していません。対象:'+entry.id+' / 期待:'+expected.slice(0,12)+' / '+first+' / '+second);
+  const rows=await fullRows(),m=parseFullManifest(rows);
+  const authorized=[...m.targets,m.next].some(e=>["id","name","path","sha256","commit"].every(k=>e[k]===entry[k]));
+  if(!authorized||url!==ROOT+entry.commit+"/"+entry.path.split("/").map(encodeURIComponent).join("/"))throw Error("固定配布定義不一致");
+  if(entry.id===m.next.id&&entry.sha256===m.next.sha256){
+    const candidates=rows.filter(x=>x.split("\n").slice(0,20).includes("// YOS_NOTION_RELEASE: morning-today-note")&&digest(x)===entry.sha256);
+    if(candidates.length!==1)throw Error("Morning新UI固定原本が見つかりません");
+    return candidates[0];
+  }
+  return archiveSource(rows,entry);
+}
+// Preserve old migration rules. Only a matching, managed, previously accepted
+// old/new receipt and corresponding live file permits the new Morning revision.
+function chooseMorningRevision(entry,m,record){
+  if(entry.id!==m.old.id||!record||record.pending)return entry;
+  for(const fixed of [m.old,m.next]){
+    const r=record.receipt;
+    if(receiptMatches(r,fixed,record.kind)&&r.sha256===fixed.sha256&&r.commit===fixed.commit&&
+       (digest(record.body)===fixed.sha256||hasOnlyScriptableIconHeader(record.body,fixed.sha256)))return m.next;
+  }
+  return entry;
+}
+async function selectMorningRelease(entry){
+  if(entry.id!=="morning-today-note")return entry;
+  const m=parseFullManifest(await fullRows());
+  assertTodayStores(entry.name);
+  const locs=stores();
+  const found=locs.filter(loc=>loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),entry.name+".js")));
+  if(found.length!==1)return entry;
+  const {fm,kind}=found[0];assertTodayStores(entry.name,fm.documentsDirectory());
+  const pending=fm.fileExists(metadataPath(fm,entry.name,".pending.json"));
+  if(pending)return entry;
+  const receipt=await readJSON(fm,metadataPath(fm,entry.name,".receipt.json"));
+  if(!receipt)return entry;
+  const body=await readable(fm,fm.joinPath(fm.documentsDirectory(),entry.name+".js"));
+  return chooseMorningRevision(entry,m,{kind,receipt,body,pending:false});
 }
 function stores(){
   const out=[];
@@ -151,6 +219,7 @@ function stores(){
   const local=FileManager.local();
   if(!local||!local.documentsDirectory())throw Error('Scriptableの保存先を取得できません');
   out.push({fm:local,kind:'local'});
+  if(out.length!==2||new Set(out.map(s=>s.fm.documentsDirectory())).size!==2)throw Error('iCloudと本体の両方を確認できません。変更しません');
   return out;
 }
 async function readable(fm,path){
@@ -212,7 +281,7 @@ function isVerifiedHomeM3(entry,source,receipt,kind){
 }
 function receiptFor(entry,hash,kind){return {schema:1,name:entry.name,id:entry.id,path:entry.path,sha256:hash,storage:kind,commit:entry.commit}}
 function receiptMatches(receipt,entry,kind){
-  return !!receipt&&receipt.schema===1&&receipt.name===entry.name&&receipt.id===entry.id&&receipt.path===entry.path&&receipt.storage===kind&&typeof receipt.sha256==='string'&&/^[0-9a-f]{64}$/.test(receipt.sha256);
+  return !!receipt&&receipt.schema===1&&receipt.name===entry.name&&receipt.id===entry.id&&receipt.path===entry.path&&receipt.storage===kind&&typeof receipt.sha256==='string'&&/^[0-9a-f]{64}$/.test(receipt.sha256)&&typeof receipt.commit==='string'&&/^[0-9a-f]{40}$/.test(receipt.commit);
 }
 function assertReceipt(receipt,entry,kind){
   if(!receiptMatches(receipt,entry,kind))throw Error('管理情報が不一致です。既存スクリプトは保護しました');
@@ -220,7 +289,7 @@ function assertReceipt(receipt,entry,kind){
 async function explainReceiptConflict(entry,kind,currentHash,previous,desiredHash=entry.sha256){
   const where=kind==='iCloud'?'iCloud':'このiPhone内';
   const exact=currentHash===desiredHash;
-  const summary=exact?'コード本体はGitHubの検証済み配布版と一致しています。':'同名コードが存在しますが、GitHub配布版とは内容が異なります。';
+  const summary=exact?'コード本体は検証済み固定配布版と一致しています。':'同名コードが存在しますが、固定配布版とは内容が異なります。';
   const reason=previous?'管理記録の名前・配布ID・保存場所などが一致しません。':'このコードに対応する管理記録がありません。';
   await inform('管理記録の安全診断','対象：'+entry.name+'\n保存先：'+where+'\n'+summary+'\n'+reason+'\nコード・管理記録は変更していません。'+(exact?'編集画面から確認できます。':'上書きせず保護してください。'),exact?entry.name:null);
 }
@@ -233,6 +302,124 @@ async function inform(title,message,name){
   a.addCancelAction('閉じる');
   const click=await a.presentAlert();
   if(name&&click===0)Safari.open('scriptable:///open/'+encodeURIComponent(name));
+}
+// Snapshot both device stores (read-only). Any conflicting body, receipt or marker blocks writes.
+async function optionalText(fm,path){if(!fm.fileExists(path))return null;const value=await readable(fm,path);if(typeof value!=='string')throw Error('ファイルを読み取れません');return value;}
+function pathsFor(loc,name){
+  return {...loc,target:loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'),
+    receiptFile:metadataPath(loc.fm,name,'.receipt.json'),markerFile:metadataPath(loc.fm,name,'.pending.json'),
+    lastFile:metadataPath(loc.fm,name,'.last-update.json')};
+}
+async function snapshot(name){
+  const result=[];
+  for(const loc of stores()){
+    const p=pathsFor(loc,name),fm=p.fm;
+    result.push({...p,body:await optionalText(fm,p.target),receiptRaw:await optionalText(fm,p.receiptFile),pendingRaw:await optionalText(fm,p.markerFile)});
+  }
+  return result;
+}
+function occupied(rows){return rows.filter(r=>r.body!==null||r.receiptRaw!==null||r.pendingRaw!==null);}
+function snapshotEqual(a,b){
+  return a.length===b.length&&a.every((r,i)=>r.kind===b[i].kind&&r.target===b[i].target&&r.body===b[i].body&&r.receiptRaw===b[i].receiptRaw&&r.pendingRaw===b[i].pendingRaw);
+}
+async function assertUnchanged(name,expected){
+  if(!snapshotEqual(expected,await snapshot(name)))throw Error('処理中に端末状態が変化しました。変更しません');
+}
+const SHA256_RE=/^[a-f0-9]{64}$/;
+function bodyHash(s){return s===null?null:digest(s);}
+function backupPath(loc,name,hash){return loc.fm.joinPath(loc.fm.joinPath(basePath(loc.fm),'backups'),encodeURIComponent(name)+'-'+hash+'.txt');}
+async function makeBackup(loc,name,body){
+  if(body===null)return null;
+  const fm=loc.fm,p=backupPath(loc,name,digest(body));
+  ensureDir(fm,fm.joinPath(basePath(fm),'backups'));
+  if(fm.fileExists(p)){if(await readable(fm,p)!==body)throw Error('バックアップが一致しません');}
+  else writeChecked(fm,p,body);
+  return p;
+}
+function validReceiptText(raw,name,kind){
+  if(raw===null)return true;
+  let x;try{x=JSON.parse(raw);}catch(_){return false;}
+  return x&&x.schema===1&&x.name===name&&x.storage===kind&&typeof x.id==='string'&&
+    typeof x.path==='string'&&SHA256_RE.test(x.sha256)&&/^[a-f0-9]{40}$/.test(x.commit);
+}
+function validateV2Marker(p,loc,name){
+  if(!p||p.schema!==2||p.name!==name||p.kind!==loc.kind||p.target!==loc.target||p.receiptFile!==loc.receiptFile||
+     !(p.oldHash===null||SHA256_RE.test(p.oldHash))||
+     !(p.newHash===null||SHA256_RE.test(p.newHash))||
+     p.backup!==(p.oldHash===null?null:backupPath(loc,name,p.oldHash))||
+     !validReceiptText(p.oldReceipt,name,loc.kind)||!validReceiptText(p.newReceipt,name,loc.kind)||
+     (p.oldHash===null&&p.newHash===null))throw Error('中断記録の照合に失敗しました。ファイルは保護しました');
+  return p;
+}
+function setExact(fm,path,value){
+  if(value===null){if(fm.fileExists(path))fm.remove(path);if(fm.fileExists(path))throw Error('削除の読戻しに失敗しました');}
+  else writeChecked(fm,path,value);
+}
+async function recoverV2(name,loc,rows){
+  const p=validateV2Marker(JSON.parse(loc.pendingRaw),loc,name),fm=loc.fm;
+  if(occupied(rows).length!==1)throw Error('別保存先の競合があるため復旧できません');
+  const oldBody=p.oldHash===null?null:await optionalText(fm,p.backup);
+  if(bodyHash(oldBody)!==p.oldHash)throw Error('バックアップが一致しません');
+  const h=bodyHash(loc.body);
+  if(![p.oldHash,p.newHash].includes(h)||![p.oldReceipt,p.newReceipt].includes(loc.receiptRaw))
+    throw Error('不明な変更を検出しました。自動復旧せずバックアップを保持します');
+  await assertUnchanged(name,rows);
+  // Undo only a verified, known interrupted operation. Unknown changes are never overwritten.
+  if(h!==p.oldHash)setExact(fm,loc.target,oldBody);
+  if(loc.receiptRaw!==p.oldReceipt)setExact(fm,loc.receiptFile,p.oldReceipt);
+  if(await optionalText(fm,loc.target)!==oldBody||await optionalText(fm,loc.receiptFile)!==p.oldReceipt)throw Error('復旧読戻しに失敗しました');
+  if(await optionalText(fm,loc.markerFile)!==loc.pendingRaw)throw Error('中断記録が変化しました');
+  setExact(fm,loc.markerFile,null);
+}
+async function transact(name,loc,rows,body,receiptRaw,recordLast=true){
+  if(loc.pendingRaw!==null||occupied(rows).length>1)throw Error('中断または重複を先に診断してください');
+  await assertUnchanged(name,rows);
+  const fm=loc.fm;
+  ensureDir(fm,basePath(fm));
+  const backup=await makeBackup(loc,name,loc.body);
+  await assertUnchanged(name,rows);
+  const p={schema:2,name,kind:loc.kind,target:loc.target,receiptFile:loc.receiptFile,
+    oldHash:bodyHash(loc.body),newHash:bodyHash(body),backup,oldReceipt:loc.receiptRaw,newReceipt:receiptRaw};
+  validateV2Marker(p,loc,name);
+  const marker=JSON.stringify(p);
+  writeChecked(fm,loc.markerFile,marker);
+  try{
+    const expected=rows.map(r=>r.kind===loc.kind?{...r,pendingRaw:marker}:r);
+    await assertUnchanged(name,expected);
+    if(loc.body!==body)setExact(fm,loc.target,body);
+    if(loc.receiptRaw!==receiptRaw)setExact(fm,loc.receiptFile,receiptRaw);
+    if(await optionalText(fm,loc.target)!==body||await optionalText(fm,loc.receiptFile)!==receiptRaw||
+       await optionalText(fm,loc.markerFile)!==marker)throw Error('更新後の読戻し不一致');
+    if(recordLast&&loc.body!==null&&body!==null)writeChecked(fm,loc.lastFile,marker);
+    await assertUnchanged(name,expected.map(r=>r.kind===loc.kind?{...r,body,receiptRaw}:r));
+    setExact(fm,loc.markerFile,null);
+  }catch(e){
+    try{
+      const latest=await snapshot(name),owner=latest.find(r=>r.kind===loc.kind&&r.pendingRaw===marker);
+      if(!owner)throw Error('中断記録未確認');
+      await recoverV2(name,owner,latest);
+    }catch(_){throw Error('処理が中断されました。未知の変更は上書きせず、バックアップと中断記録を保持します。');}
+    throw Error('処理を中断し、変更前の状態へ復旧しました。');
+  }
+}
+async function recoverChosen(entry,rows,loc){
+  const p=JSON.parse(loc.pendingRaw);
+  if(!await confirm('中断した処理の復旧',entry.name+'\n検証済みの変更前状態へ復旧します。','復旧'))return;
+  await assertUnchanged(entry.name,rows);
+  if(p.schema===2)await recoverV2(entry.name,loc,rows);
+  else await recoverPending(loc.fm,loc.target,loc.markerFile,loc.receiptFile,entry.name);
+  await inform('復旧完了',entry.name+'\n変更前の状態を確認しました。',null);
+}
+async function rollbackLast(entry){
+  const rows=await snapshot(entry.name),active=occupied(rows);
+  if(active.length!==1||active[0].pendingRaw!==null)throw Error('重複・中断・未登録の状態では戻せません');
+  const loc=active[0],p=validateV2Marker(JSON.parse(await optionalText(loc.fm,loc.lastFile)),loc,entry.name);
+  if(p.oldHash===null||p.newHash===null||bodyHash(loc.body)!==p.newHash||loc.receiptRaw!==p.newReceipt)throw Error('現在のコードまたは管理記録が直前の更新結果と一致しません');
+  const oldBody=await optionalText(loc.fm,p.backup);
+  if(bodyHash(oldBody)!==p.oldHash)throw Error('直前のバックアップが一致しません');
+  if(!await confirm('直前の更新を戻す',entry.name+'\nコードと管理記録のみ。生活データは変更しません。','元に戻す'))return;
+  await transact(entry.name,loc,rows,oldBody,p.oldReceipt,true);
+  await inform('復元完了',entry.name+'\n直前のコードと管理記録へ戻しました。',entry.name);
 }
 async function recoverPending(fm,target,markerFile,receiptFile,name){
   const p=await readJSON(fm,markerFile);
@@ -292,25 +479,56 @@ async function diagnoseDuplicate(entry,existing,desiredHash=entry.sha256){
 
 // The first installer is the single entry. Secondary entries use the exact same
 // guarded engine and receipt format; the existing second installer remains compatible.
+const OFFLINE_MANIFEST="YOS_NOTION_CATALOG_FULL_V2\n{\"schema\":1,\"source\":\"notion-full-staged\",\"primary\":{\"schema\":1,\"repository\":\"yskn0008-bot/ProjectY\",\"targets\":[{\"id\":\"timeline-auto\",\"name\":\"YOS Timeline Auto\",\"path\":\"ios-app/scriptable/YOS Timeline Auto.js\",\"commit\":\"230975fcc61370e0de3fc0fc9161a047a849b8ff\",\"sha256\":\"2e1002ee004576680ab3dc0c2fe68573f6c97907027d8a304536d2d2222ef5d0\"},{\"id\":\"journal\",\"name\":\"YOS JOURNAL\",\"path\":\"ios-app/scriptable/YOS JOURNAL.js\",\"commit\":\"200b35f2c8eb7c245cbce43c6008178075997ef2\",\"sha256\":\"bf92f564e445ed98c3cab577224666b03ea6ef5eba769f191a9e11369f7e59a4\"},{\"id\":\"daystream-preview\",\"name\":\"YOS DAYSTREAM Timeline 開発確認 20261105\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Timeline 開発確認 20261105.js\",\"commit\":\"97b420ffcccc53ff4538a764355f76fe683bb160\",\"sha256\":\"883ed5195eb03ef649748a22c0612f6b956339db6702874f519028dd7c520c9d\"},{\"id\":\"daystream-glass-20261111\",\"name\":\"YOS DAYSTREAM Glass 検証 20261111\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Glass 検証 20261111.js\",\"commit\":\"a072140d39aae8bd407fe6e63af438c2e48fdc0e\",\"sha256\":\"7f7631f47d4e6656b7ac71b923d052c6489520a18ab8f18db0f3755f8546248a\"},{\"id\":\"timeline-charcoal-20261111\",\"name\":\"YOS Timeline Charcoal 確認 20261111\",\"path\":\"ios-app/scriptable/YOS Timeline Charcoal 確認 20261111.js\",\"commit\":\"77ccee0b08538d7ad2c3939625a83fee0fe89a4f\",\"sha256\":\"22a59870dc28edd6c49056bc5347233d2bccc0ba4c43c5264a0a0e4e8eec0e97\"},{\"id\":\"bravia-smart-power\",\"name\":\"YOS BRAVIA Smart Power\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Smart Power.js\",\"commit\":\"e924cf1792098ec32dcdce61395ec409af94862b\",\"sha256\":\"7812eb72e5373aeac3aa16402ca16d34c77d68707ac145b1504498c0d9a4c7a2\"},{\"id\":\"remote-direct-actions\",\"name\":\"YOS Remote Direct Actions\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Direct Actions.js\",\"commit\":\"fe3149177b95616b78742f70d01eb4b50c9476a0\",\"sha256\":\"ee8959104a4d239b8b277fa368824a8810a03e682183a18d95b90dd99fd64d9b\"},{\"id\":\"remote-power-toggle\",\"name\":\"YOS Remote Power Toggle\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Power Toggle.js\",\"commit\":\"78babcb2e338adc264382fca5865644b38781cc2\",\"sha256\":\"3faf56811245c177224b67f03360ccffcfcae903e3b6e94020824dc2db5ac98b\"},{\"id\":\"tapo-h110-core\",\"name\":\"YOS Tapo H110 Core\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Tapo H110 Core.js\",\"commit\":\"2ebb071057aeb2014ead27cb36a0479711cd8516\",\"sha256\":\"fcb0ae8627fcb36be009a9d0f6d3c059256c9a3c2b836059276ffcbdb147f19e\"},{\"id\":\"sleep-scene\",\"name\":\"YOS Sleep Scene\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Sleep Scene.js\",\"commit\":\"23b09502ea5b4fd854d4e055c393aaca804938a0\",\"sha256\":\"7daf038a551ff9d01f2344a60509bcfd4640238b4f4942e4d0320bb204445357\"},{\"id\":\"journal-book\",\"name\":\"YOS Journal Book\",\"path\":\"ios-app/scriptable/YOS Journal Book.js\",\"commit\":\"459f1c76c1a76ab87bb9221906b98b5f4ee1bbc8\",\"sha256\":\"3423e5853c6d30d75f8603bb015dbac9863bab700c6821cc89f1a614ac65a6ac\"},{\"id\":\"journal-notion-bridge\",\"name\":\"YOS Journal Notion Bridge\",\"path\":\"ios-app/scriptable/YOS Journal Notion Bridge.js\",\"commit\":\"f14674bfc52926e66e1f22d8490de23f6a2ba079\",\"sha256\":\"b47f46b56fc528353e0032d370bc56c6c004cf2490fb0af47c864a24e1721870\"},{\"id\":\"life-calendar-sync\",\"name\":\"YOS Life Calendar Sync\",\"path\":\"ios-app/scriptable/YOS Life Calendar Sync.js\",\"commit\":\"bb17b5af8f009fdbcb6c6d4c542edf7b79be6f6c\",\"sha256\":\"d3ed090e8a7ec8df84a744f1610ef209515578baed2e70700eb20313593df0a2\"},{\"id\":\"calendar-notion\",\"name\":\"YOS Calendar Notion\",\"path\":\"ios-app/scriptable/YOS Calendar Notion.js\",\"commit\":\"ff6589c359bc836e3b68ff937b5bee0e27607c27\",\"sha256\":\"7153bfcc066c3a357b2f1e44f03804417e0534861149a55f03c14dd85eb2aaf6\"},{\"id\":\"clarity-inbox-bridge\",\"name\":\"YOS Clarity Inbox Bridge\",\"path\":\"ios-app/scriptable/YOS Clarity Inbox Bridge.js\",\"commit\":\"eef480b98df270a4c0b08e7fda7b85a13bcc0409\",\"sha256\":\"473c6d5cba79aaa0066f3db9422116a7876dbebcda0f65c50a71d91f80b6b61f\"},{\"id\":\"daystream-notion\",\"name\":\"YOS DAYSTREAM Notion\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Notion.js\",\"commit\":\"33a1975d7be4d83e153fd8bd33670c671e493827\",\"sha256\":\"b2e5feec54752889b15a879cfdfba6a9b215a93f2a27b601e274fdcb034248e3\"},{\"id\":\"ikemen-magazine\",\"name\":\"YOS イケメン攻略本\",\"path\":\"ios-app/scriptable/YOS イケメン攻略本.js\",\"commit\":\"7c94cb39f25c3ec513167063514d4eb19346a48c\",\"sha256\":\"41dbc735247e3241a35ec0ccb0bfe141cb684b1f0bc98489104484916ff70281\"},{\"id\":\"bravia-picture-check\",\"name\":\"YOS BRAVIA Picture Check\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Picture Check.js\",\"commit\":\"71504b0e8a7b51e6b403a312437c37152a7e7e20\",\"sha256\":\"e202fa7ecc4efcb0dd18dc5b4ad6cf788144a7775e83be2ac0a6868306e147b6\"},{\"id\":\"health-automation\",\"name\":\"YOS Health Automation\",\"path\":\"ios-app/scriptable/YOS Health Automation.js\",\"commit\":\"022655be1d3f19fd5046428b9ea404d3288e337e\",\"sha256\":\"63366cabebee9f5f8d0b1e0f5b78fa3a7de2fb2e67a2341e920663eca3e94f5b\"},{\"id\":\"bravia-picture-off\",\"name\":\"YOS BRAVIA Picture Off\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Picture Off.js\",\"commit\":\"4b1ede82c2e1282f8441119371a0802331838c1e\",\"sha256\":\"a3fd9ef9193eb856ae3242626ae830d9020d8b4b2c2263cdc59d99fb8dc44a8d\"},{\"id\":\"remote-hub\",\"name\":\"リモコン\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Hub.js\",\"commit\":\"696eb3bd9d0bc0faf147c55ee4e73aa1c1ae9f44\",\"sha256\":\"cf7b6f441db5e715feee185971c77b51e3c6945675fac71c13a6e7050072235a\"},{\"id\":\"shopping\",\"name\":\"YOS Shopping\",\"path\":\"ios-app/scriptable/YOS Shopping.js\",\"commit\":\"983fd98c9511ab68384e8cb765273de713d82bb4\",\"sha256\":\"349d360cdd61e0b36d8a29bf6a955cf621ec0f212f88180bfaa6d1f1202bf70f\"},{\"id\":\"scriptable-inventory\",\"name\":\"YOS Scriptable 棚卸し\",\"path\":\"ios-app/scriptable/YOS Scriptable 棚卸し.js\",\"commit\":\"fa6c7d41013dcc89e74f4afdff96eaf3630b07d0\",\"sha256\":\"bbc3b709a9c2a1c10908c5a3eb8b5dd65d1dccbe117c727fc6f12566d0feffad\"},{\"id\":\"bravia-picture-integration\",\"name\":\"YOS BRAVIA 画質統合\",\"path\":\"ios-app/scriptable/YOS BRAVIA 画質統合.js\",\"commit\":\"2b61b650314c3cd05b62287134971d3bfa12edfd\",\"sha256\":\"78056b332397e98d2351f093f7268593c471a9c0b01c14fbf838a2ba446f7ed2\"},{\"id\":\"yos-lists\",\"name\":\"YOS Lists\",\"path\":\"ios-app/scriptable/YOS Lists.js\",\"commit\":\"ed750c0487b6332dc38423d8b4adb68fd36d90b6\",\"sha256\":\"44c72eaf539d20696835df8125657af7f3e2f7610eb6e7a30f30d4ff4e4fd3e1\"},{\"id\":\"home-scenes\",\"name\":\"YOS Home Scenes\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Home Scenes.js\",\"commit\":\"d87ff1f6d67d4d3e6f0b9a2a9df2710b87287b5f\",\"sha256\":\"88ab9e9bb79719168c4b52041c1dd219c43bde612b4ab398c51b2dcaa6d8aef3\"},{\"id\":\"common-installer-repair\",\"name\":\"YOS Common Installer 修復\",\"path\":\"ios-app/scriptable/YOS Common Installer 修復.js\",\"commit\":\"12742b3c88c7c6c32169ba4490eb1843b8c76bb2\",\"sha256\":\"e444ffce9096e3ef96afc1941dfd06246f5475da1af81a537263b98e9f678df4\"},{\"id\":\"bravia-picture-off-repair\",\"name\":\"YOS BRAVIA 消画安全復旧\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA 消画安全復旧.js\",\"commit\":\"eb844731556779c4689b3fec7c41772ca98dba99\",\"sha256\":\"7a923fa373b4675070b93cbea78bfa8bdc23c2725ca50a7683eecf52502e008e\"},{\"id\":\"remote-hub-quick-test\",\"name\":\"YOS Remote Hub Quick TEST\",\"path\":\"ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js\",\"commit\":\"1d412ee7381918d05703bc8d8b42e791a3b59e5a\",\"sha256\":\"2740cead1356849cf0028b39685c6ffc9c781482ac42d1f119b01825e4cf2df6\"},{\"id\":\"self\",\"name\":\"Self\",\"path\":\"ios-app/scriptable/Self.js\",\"commit\":\"219e6a7c48218a9a215c32ce74bb9aa3e17aa301\",\"sha256\":\"215e6aac5867219a587e50d41be26d548211b83e67446c9b6495fcfd9feccb60\"}],\"additional_targets\":[{\"id\":\"yos-taxi\",\"name\":\"YOS TAXI\",\"path\":\"ios-app/scriptable/YOS TAXI.js\",\"commit\":\"a19d8aca2fd1c267a925d9aad65ea1040ee461d8\",\"sha256\":\"1727864d6cde79f3b0018d5efa59bd0a228572f93bc26f75784807a3aa2f5de4\"},{\"id\":\"aion-memory-read\",\"name\":\"YOS CORE Memory Read\",\"path\":\"ios-app/scriptable/YOS CORE Memory Read.js\",\"commit\":\"05ed6a1525ef85ea4ba7994db60236fc4154fb90\",\"sha256\":\"776686d8edd81b9924985ed585bf9c69c7238d1568d9ea9198c22ab9e5e8468a\"},{\"id\":\"aion-output\",\"name\":\"YOS AION OUTPUT\",\"path\":\"ios-app/scriptable/YOS AION OUTPUT.js\",\"commit\":\"64542e18641cdc7e6aafbf97a958e67b7148786f\",\"sha256\":\"04250e00afe44af8874ff642f1dff8daedd957c27ce87b671877784d8e118ccd\"},{\"id\":\"discovery-preflight-test\",\"name\":\"YOS DISCOVERY 実行検証 TEST\",\"path\":\"ios-app/scriptable/YOS DISCOVERY 実行検証 TEST.js\",\"commit\":\"767f22428d1727a91d68c0ab211129649bc1f4fa\",\"sha256\":\"a809794671f190b70779a2586454007407f43b77cc9bfab5ef4af22753c2af7d\"},{\"id\":\"operation-unified-test\",\"name\":\"YOS 操作 診断 TEST\",\"path\":\"ios-app/scriptable/YOS 操作 診断 TEST.js\",\"commit\":\"a7f0426142ab769189519c82582b0763ddde205b\",\"sha256\":\"1002105e1a506fbff746cb9977cc2ae5cd7752ee1c0eb48c5534c29ef2aa8f3b\"},{\"id\":\"morning-today-note\",\"name\":\"YOS Today Note\",\"path\":\"ios-app/scriptable/YOS Today Note.js\",\"commit\":\"be82d8b41e0b8799b425e8bce3f229dc2c68e624\",\"sha256\":\"87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b\"},{\"id\":\"journal-widget\",\"name\":\"YOS JOURNAL Widget\",\"path\":\"ios-app/scriptable/widget05/YOS JOURNAL Widget.js\",\"commit\":\"f366f883865748a8c496f2584556ef197d337d2e\",\"sha256\":\"4cedc130e81320b99e2aea78f179bbbd6235eca25cd10804d72b5c3b1caf4901\"},{\"id\":\"money-widget\",\"name\":\"YOS Widget money\",\"path\":\"ios-app/scriptable/YOS Widget money.js\",\"commit\":\"6b9f52f857419ade3d0ffc812da00da7524b2e37\",\"sha256\":\"1d5626eb029184e896626473fde1cb568973c42ebd1a7a3f560d77c183c4d57b\"}]},\"secondary\":{\"schema\":1,\"repository\":\"yskn0008-bot/ProjectY\",\"targets\":[]},\"morningRelease\":{\"id\":\"morning-today-note\",\"name\":\"YOS Today Note\",\"path\":\"ios-app/scriptable/YOS Today Note.js\",\"commit\":\"b8f88b2053219033f3a8ace38908ff14e8887f69\",\"sha256\":\"b8f88b2053219033f3a8ace38908ff14e8887f6978ad07439b7880fe1a74d3b9\"}}";
+let menuCatalogState='固定38件・未照合';
 async function unifiedTargets(chosenId){
-  const primaryData=JSON.parse(await get(CATALOG));
-  if(primaryData.repository!==OWNER)throw Error('配布元が一致しません');
-  const primary=validateCatalog(primaryData);
-  // Preserve existing explicit primary deep links even if the secondary catalog is unavailable.
-  if(chosenId&&primary.some(t=>t.id===chosenId))return primary;
-  const secondaryData=JSON.parse(await get(SECONDARY_CATALOG));
-  if(secondaryData.repository!==OWNER)throw Error('配布元が一致しません');
-  const secondary=validateCatalog(secondaryData,true,false);
-  const all=[...primary,...secondary];
-  for(const field of ['id','name','path']){
-    if(new Set(all.map(t=>t[field])).size!==all.length)throw Error('配布一覧の重複を検出。変更していません');
+  // Only the single live manifest becomes visible. Staged blocks never authorize an install.
+  // When Notion cannot be read, keep the original pinned offline 38-entry view; do not promote the staged 43.
+  try{
+    const m=parseFullManifest(await fullRows());
+    menuCatalogState='固定'+m.targets.length+'件・照合済み';
+    return m.targets;
+  }catch(_){
+    menuCatalogState='固定38件・配布未照合';
+    return parseFullManifest([OFFLINE_MANIFEST]).targets;
   }
-  return all;
 }
 function filterTargets(targets,query){
   const normalize=s=>String(s).normalize('NFKC').toLowerCase();
   const words=normalize(query).trim().split(/\s+/).filter(Boolean);
   return targets.filter(t=>words.every(w=>normalize(t.name+' '+t.id).includes(w)));
+}
+async function inspectTarget(entry){
+  try{
+    const rows=await snapshot(entry.name),active=occupied(rows);
+    if(active.length>1)return {label:'競合・保護',kind:'conflict'};
+    if(!active.length)return {label:'未登録',kind:'missing'};
+    const loc=active[0];
+    if(loc.pendingRaw!==null)return {label:'中断・復旧',kind:'pending'};
+    if(loc.body===null)return {label:'本体なし・要照合',kind:'orphan'};
+    const h=digest(loc.body),r=loc.receiptRaw===null?null:JSON.parse(loc.receiptRaw);
+    if(h===entry.sha256||hasOnlyScriptableIconHeader(loc.body,entry.sha256)){
+      if(r!==null&&(!receiptMatches(r,entry,loc.kind)||r.sha256!==entry.sha256||r.commit!==entry.commit))return {label:'管理情報不一致',kind:'conflict'};
+      return {label:r===null?'固定版一致・管理登録可':'固定版一致',kind:r===null?'adoptable':'same'};
+    }
+    if(r&&receiptMatches(r,entry,loc.kind)&&(r.sha256===h||hasOnlyScriptableIconHeader(loc.body,r.sha256)))
+      return {label:'管理済み・版照合',kind:'managed'};
+    return {label:'未管理・保護',kind:'protected'};
+  }catch(_){return {label:'確認不可・保護',kind:'conflict'};}
+}
+async function entryAction(entry){
+  const rows=await snapshot(entry.name),active=occupied(rows);
+  if(active.length>1){await inform('保存先の競合',entry.name+'\n本体・管理記録・中断記録の重複を保護しました。',null);return;}
+  if(active.length===1&&active[0].pendingRaw!==null){await recoverChosen(entry,rows,active[0]);return;}
+  const loc=active[0];
+  if(loc&&loc.body!==null&&loc.fm.fileExists(loc.lastFile)){
+    const a=new Alert();a.title=entry.name;
+    a.addAction('配布版を照合・導入');a.addAction('直前の更新を戻す');a.addCancelAction('閉じる');
+    const choice=await a.presentAlert();
+    if(choice===1){await rollbackLast(entry);return;}
+    if(choice!==0)return;
+  }
+  await install(await selectMorningRelease(entry));
 }
 async function chooseUnifiedTarget(targets){
   // Native scrolling list, no web bridge, no executable content from the catalog.
@@ -322,11 +540,12 @@ async function chooseUnifiedTarget(targets){
     return i>=0?targets[i]:undefined;
   }
   const table=new UITable();table.showSeparators=true;
-  let query='',selected;
+  const statuses=new Map();for(const t of targets)statuses.set(t.id,await inspectTarget(t));
+  let query='',selected,filter='all';
   const draw=()=>{
     table.removeAllRows();
     const header=new UITableRow();header.isHeader=true;header.height=48;
-    header.addText('YOS Common Installer',targets.length+' 件の配布対象');header.dismissOnSelect=false;table.addRow(header);
+    header.addText('YOS Common Installer',menuCatalogState+' / '+[...statuses.values()].filter(x=>x.kind==='same').length+' 件一致');header.dismissOnSelect=false;table.addRow(header);
     const search=new UITableRow();search.height=54;search.addText(query?'検索：'+query:'検索', '名前・キーワードで絞り込み');search.dismissOnSelect=false;
     search.onSelect=async()=>{
       const a=new Alert();a.title='アプリを検索';a.addTextField('名前・キーワード',query);
@@ -334,10 +553,11 @@ async function chooseUnifiedTarget(targets){
       const i=await a.presentAlert();
       if(i===0||i===1){query=i===1?'':a.textFieldValue(0);draw();table.reload();}
     };table.addRow(search);
-    const visible=filterTargets(targets,query);
+    const statusRow=new UITableRow();statusRow.height=48;statusRow.addText(filter==='all'?'すべて表示':'要確認のみ','タップで表示切替');statusRow.dismissOnSelect=false;statusRow.onSelect=()=>{filter=filter==='all'?'attention':'all';draw();table.reload();};table.addRow(statusRow);
+    const visible=filterTargets(targets,query).filter(t=>filter==='all'||statuses.get(t.id)?.kind!=='same');
     if(!visible.length){const empty=new UITableRow();empty.addText('該当するアプリがありません','検索条件を変更してください');empty.dismissOnSelect=false;table.addRow(empty);}
     for(const t of visible){
-      const row=new UITableRow();row.height=58;row.addText(t.name);row.dismissOnSelect=true;
+      const row=new UITableRow();row.height=58;row.addText(t.name,statuses.get(t.id)?.label||'確認不可');row.dismissOnSelect=true;
       row.onSelect=()=>{selected=t;};table.addRow(row);
     }
   };
@@ -348,38 +568,25 @@ async function install(entry){
   const path=entry.path.split('/').map(encodeURIComponent).join('/');
   const url=ROOT+entry.commit+'/'+path;
   const raw=await verifiedSource(entry,url);
-  if(!(raw.startsWith('// Variables used by Scriptable.')||(isRemoteEntry(entry)&&/^\/\/ YOS Remote Hub v6\.5\b/.test(raw))))throw Error('GitHub元コードの形式が不一致です。変更していません');
-  const name=scriptName(entry,raw),code=localizedCode(entry,raw),desiredHash=digest(code),locations=stores();
-  assertTodayStores(name);
-  const existing=[];
-  for(const s of locations){
-    const target=s.fm.joinPath(s.fm.documentsDirectory(),name+'.js');
-    if(s.fm.fileExists(target))existing.push({...s,target});
-  }
-  if(existing.length>1){await diagnoseDuplicate(entry,existing,desiredHash);return;}
-  if(isRemoteEntry(entry)&&!existing.length)throw Error('既存の「リモコン」がありません。重複防止のため新しいリモコンは作成しません');
-  // When a receipt exists without its .js, select that exact storage only.
-  // Never create a new script alongside an unresolved cross-storage receipt.
-  const orphaned=[];
-  if(existing.length===0){
-    for(const loc of locations){
-      if(loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json')))orphaned.push(loc);
-    }
-    if(orphaned.length>1)throw Error('「'+name+'」の管理記録が両方の保存先にあります。本体を変更せず停止しました');
-  }
-  const chosen=existing[0]||orphaned[0]||locations[0],fm=chosen.fm;
-  const target=chosen.target||fm.joinPath(fm.documentsDirectory(),name+'.js');
-  const receiptFile=metadataPath(fm,name,'.receipt.json');
-  const markerFile=metadataPath(fm,name,'.pending.json');
-  const dataDir=basePath(fm);
-  if(name===TODAY_MIGRATION_NAME&&existing.length===1)assertTodayStores(name,fm.documentsDirectory());
-  if(fm.fileExists(markerFile)){await recoverPending(fm,target,markerFile,receiptFile,name);throw Error('前回の中断状態を復旧しました。安全のため再度選択してください');}
-  const current=existing.length?await readable(fm,target):null;
-  const currentHash=current===null?null:digest(current);
-  const previous=await readJSON(fm,receiptFile);
+  if(!(raw.startsWith('// Variables used by Scriptable.')||(isRemoteEntry(entry)&&/^\/\/ YOS Remote Hub v6\.5\b/.test(raw))))throw Error('Notion原本の形式が不一致です。変更していません');
+  const name=scriptName(entry,raw),code=localizedCode(entry,raw),desiredHash=digest(code);
+  const rows=await snapshot(name),active=occupied(rows);
+  if(active.length>1){await inform('保存先の競合',name+'\n本体・管理記録・中断記録の重複を保護しました。',null);return;}
+  const chosen=active[0]||rows[0],fm=chosen.fm,locations=rows;
+  const {target,receiptFile,markerFile}=chosen;
+  if(chosen.pendingRaw!==null){await recoverChosen(entry,rows,chosen);return;}
+  const current=chosen.body,currentHash=bodyHash(current),previous=chosen.receiptRaw===null?null:JSON.parse(chosen.receiptRaw);
+  if(isRemoteEntry(entry)&&current===null&&previous===null)throw Error('既存の「リモコン」がありません。重複防止のため作成しません');
+  // A malformed receipt must never be replaced automatically.
+  if(chosen.receiptRaw!==null&&!validReceiptText(chosen.receiptRaw,name,chosen.kind))throw Error('管理記録が不正です。変更しません');
   if(currentHash===desiredHash||(current!==null&&hasOnlyScriptableIconHeader(current,desiredHash))){
-    if(previous&&!receiptMatches(previous,entry,chosen.kind)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
-    // Identical existing code is never overwritten or automatically adopted.
+    if(previous&&(!receiptMatches(previous,entry,chosen.kind)||previous.sha256!==desiredHash||previous.commit!==entry.commit)){await explainReceiptConflict(entry,chosen.kind,currentHash,previous,desiredHash);return;}
+    // Matching unmanaged code may be adopted with explicit approval; body and data remain untouched.
+    if(previous===null){
+      if(!await confirm('検証済みコードを管理登録',name+'\n本体は固定配布版と一致します。コードを書き換えず、管理記録だけ作成します。','管理登録'))return;
+      await transact(name,chosen,rows,current,JSON.stringify(receiptFor(entry,desiredHash,chosen.kind)),false);
+      await inform('管理登録完了',name+'\n本体は変更していません。',name);return;
+    }
     await inform('登録済み','「'+name+'」は既に同じコードです。既存ファイルは変更していません。',name);
     return;
   }
@@ -393,94 +600,28 @@ async function install(entry){
     if(!trustedPrior&&!trustedSleepPrior&&!trustedHomeM3&&!trustedToday&&previous.sha256!==currentHash&&!hasOnlyScriptableIconHeader(current,previous.sha256))throw Error('Scriptable内で変更されたコードです。上書きしません');
     const approved=await confirm(trustedPrior?'既存リモコンの安全更新':trustedSleepPrior?'YOS Sleep Scene｜旧正式版の安全更新':trustedHomeM3?'YOS HOME｜確認済みM3の修復':trustedToday?'YOS Today Note｜旧正式版の安全更新':'更新の確認',
       trustedPrior?'既知の旧版「リモコン」と完全一致しました。現在の本体をバックアップし、テレビ・照明・エアコンを保持した新しい画質機能付きリモコンに更新しますか？':
-      trustedSleepPrior?'現在のYOS Sleep SceneはGitHub公開済みの初期版と完全一致します。管理記録が異なる場合も、元のコードをバックアップし、確認された配布版へ更新しますか？ 他のスクリプトは変更しません。':
+      trustedSleepPrior?'現在のYOS Sleep Sceneは確認済みの初期版と完全一致します。管理記録が異なる場合も、元のコードをバックアップし、確認された配布版へ更新しますか？ 他のスクリプトは変更しません。':
       trustedHomeM3?'本人提供のHOME M3本体と旧管理記録が完全一致しました。現在の本体と管理記録をバックアップしてから、画面操作修復版へ更新しますか？ 他のスクリプトは変更しません。':
-      trustedToday?'旧正式版と端末本体が完全一致しました。現在のコードをバックアップしてから、同じ名称のMorning対応版へ更新します。':'「'+name+'」をGitHub検証済みの版へ更新します。現在のコードをバックアップしてから変更します。','バックアップして更新');
+      trustedToday?'旧正式版と端末本体が完全一致しました。現在のコードをバックアップしてから、同じ名称のMorning対応版へ更新します。':'「'+name+'」を固定配布版へ切り替えます。新旧順は未確認です。現在のコードをバックアップしてから変更します。','バックアップして更新');
     if(!approved)return;
     if(trustedToday){
       assertTodayStores(name,fm.documentsDirectory());
       if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile)||locations.some(loc=>loc.fm!==fm&&(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))||loc.fm.fileExists(metadataPath(loc.fm,name,'.pending.json')))))throw Error('Morning更新直前の状態変更を検出。変更しません');
     }
   }else if(previous){
-    // Only recover an *exact* immutable release; receipt must be preserved byte for byte.
     if(!receiptMatches(previous,entry,chosen.kind)||previous.sha256!==desiredHash||previous.commit!==entry.commit){
-      await inform('保存本体が見つからない安全診断',
-        '対象：'+name+'\n保存先：'+(chosen.kind==='iCloud'?'iCloud':'このiPhone内')+
-        '\n本体が見つからず、管理記録と現在の配布版を完全には照合できません。\nファイル・管理記録は変更していません。',null);
-      return;
+      await inform('保存本体が見つからない安全診断',name+'\n管理記録と固定版が一致しません。変更しません。',null);return;
     }
-    for(const loc of locations){
-      if(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js')))
-        throw Error('同名スクリプトが新たに見つかりました。変更せず停止しました');
-      if(loc.fm!==fm&&loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json')))
-        throw Error('別の保存先にも管理記録があります。変更せず停止しました');
-    }
-    const rawReceipt=await readable(fm,receiptFile);
-    const approved=await confirm('検証済みコードの本体だけ復元',
-      '対象：'+name+'\n保存先：'+(chosen.kind==='iCloud'?'iCloud':'このiPhone内')+
-      '\nコードがありませんが管理記録は現在のGitHub配布版と完全一致しています。管理記録や旧スクリプトを変更せず、新しい同名コード本体だけ作成します。','本体だけ復元');
-    if(!approved)return;
-    if(fm.fileExists(target)||await readable(fm,receiptFile)!==rawReceipt||fm.fileExists(markerFile))
-      throw Error('復元直前に保存状態が変わりました。何も変更していません');
-    for(const loc of locations){
-      if(loc.fm.fileExists(loc.fm.joinPath(loc.fm.documentsDirectory(),name+'.js'))||
-          (loc.fm!==fm&&loc.fm.fileExists(metadataPath(loc.fm,name,'.receipt.json'))))
-        throw Error('別の保存先で競合を検出しました。何も変更していません');
-    }
-    try{writeChecked(fm,target,code)}
-    catch(_){throw Error('本体の復元後確認に失敗しました。管理記録や既存コードは変更していません。ファイル状態を確認してください')}
-    if(!fm.fileExists(target)||digest(await readable(fm,target))!==desiredHash||
-       await readable(fm,receiptFile)!==rawReceipt)
-      throw Error('本体または管理記録の読戻し確認に失敗しました。元の記録は変更していません');
-    await inform('本体の復元完了','「'+name+'」の検証済みコード本体を作成しました。管理記録は変更していません。自動実行もしません。',name);
-    return;
+    if(!await confirm('検証済みコードの本体だけ復元',name+'\n管理記録は変更せず、本体のみ復元します。','本体だけ復元'))return;
+    await transact(name,chosen,rows,code,chosen.receiptRaw,false);
+    await inform('本体の復元完了',name+'\n本体と管理記録を読戻し確認しました。',name);return;
+  }else{
+    if(!await confirm('新規導入',name+'\n固定版を登録します。自動実行しません。','導入'))return;
   }
-  // Check the other storage for an orphaned receipt before first registration.
-  if(current===null){
-    for(const s of locations)if(s.fm!==fm&&s.fm.fileExists(metadataPath(s.fm,name,'.receipt.json')))throw Error('別の保存先に管理記録があり、安全のため停止しました');
-  }
-  ensureDir(fm,dataDir);
-  let backup=null;
-  if(current!==null){
-    const folder=fm.joinPath(dataDir,'backups');ensureDir(fm,folder);
-    backup=fm.joinPath(folder,encodeURIComponent(name)+'-'+currentHash+'.txt');
-    if(fm.fileExists(backup)){if(await readable(fm,backup)!==current)throw Error('同名のバックアップが異なります');}
-    else writeChecked(fm,backup,current);
-  }
-  if(name===TODAY_MIGRATION_NAME&&current!==null&&!previous){
-    assertTodayStores(name,fm.documentsDirectory());
-    if(!fm.fileExists(target)||await readable(fm,target)!==current||fm.fileExists(receiptFile)||fm.fileExists(markerFile))throw Error('Morning：バックアップ後に状態が変わりました。変更しません');
-  }
-  const oldReceipt=previous?JSON.stringify(previous):null;
-  const receipt=JSON.stringify(receiptFor(entry,desiredHash,chosen.kind));
-  const marker=JSON.stringify({schema:1,name,oldHash:currentHash,newHash:desiredHash,backup,receiptFile,oldReceipt});
-  writeChecked(fm,markerFile,marker);
-  try{
-    if(fm.fileExists(target)&&digest(await readable(fm,target))!==currentHash)throw Error('更新直前に内容が変わりました');
-    writeChecked(fm,target,code);
-    writeChecked(fm,receiptFile,receipt);
-    fm.remove(markerFile);
-    await inform(current===null?'登録完了':'更新完了','「'+name+'」を保存・確認しました。自動実行せず編集画面を開けます。',name);
-  }catch(error){
-    let restored=false;
-    try{
-      if(current===null){
-        if(fm.fileExists(target)&&digest(await readable(fm,target))===desiredHash)fm.remove(target);
-        if(fm.fileExists(receiptFile)&&await readable(fm,receiptFile)===receipt)fm.remove(receiptFile);
-        restored=!fm.fileExists(target)&&!fm.fileExists(receiptFile);
-      }else{
-        if(fm.fileExists(target)&&digest(await readable(fm,target))===desiredHash)writeChecked(fm,target,current);
-        if(fm.fileExists(receiptFile)&&await readable(fm,receiptFile)===receipt){
-          if(oldReceipt!==null)writeChecked(fm,receiptFile,oldReceipt);
-          else fm.remove(receiptFile);
-        }
-        restored=fm.fileExists(target)&&digest(await readable(fm,target))===currentHash&&(oldReceipt!==null||!fm.fileExists(receiptFile));
-      }
-      if(restored&&fm.fileExists(markerFile))fm.remove(markerFile);
-    }catch(_){}
-    throw Error(restored?'更新に失敗したため、元のコードを復元しました':'更新に失敗し、復旧確認ができません。バックアップを保護しました');
-  }
+  await transact(name,chosen,rows,code,JSON.stringify(receiptFor(entry,desiredHash,chosen.kind)));
+  await inform(current===null?'登録完了':'更新完了',name+'\n保存・読戻し済み。自動実行しません。',name);
 }
+
 try{
   const targets=await unifiedTargets(typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||''));
   const chosenId=typeof args==='undefined'?'':String(args.shortcutParameter||args.queryParameters?.script||'');
@@ -489,6 +630,6 @@ try{
     entry=targets.find(x=>x.id===chosenId);
     if(!entry)throw Error('指定された配布IDが見つかりません');
   }else entry=await chooseUnifiedTarget(targets);
-  if(entry)await install(entry);
+  if(entry)await entryAction(entry);
 }catch(error){await inform('YOS導入・更新は未完了',String(error.message||error)+'\n元のコードを確認してから再試行してください。',null)}
 finally{Script.complete()}
