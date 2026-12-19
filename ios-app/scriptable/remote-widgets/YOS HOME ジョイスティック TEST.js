@@ -12,6 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
+/* YOS HOME JOYSTICK R23.18 — eight-direction cursor, serial cardinal IRCC commands. */
 /* YOS HOME R23.17 (legacy action IDs across all widget pages); R23.13: exclusive native/URL bindings and direct explicit TV power; existing bindings retained. */
 const widgetTile=(label,page,action,icon)=>[label,page,action,icon];
 const widgetTV=[
@@ -2547,7 +2548,7 @@ function installGlassM2(){
   const distance=Math.hypot(dx,dy),limit=Math.max(20,Math.min(42,(pad.clientHeight-knob.offsetHeight)/2-4));
   const scale=Math.min(1,limit/Math.max(1,distance));knob.style.transform="translate("+(dx*scale)+"px,"+(dy*scale)+"px)";
   if(distance>=10)q.moved=true;
-  const dir=distance<10?null:Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+  const dir=distance<10?null:["right","downRight","down","downLeft","left","upLeft","up","upRight"][Math.round(Math.atan2(dy,dx)*4/Math.PI+8)%8];
   const rate=distance>=42?"fast":distance>=25?"normal":"slow";
   if(dir===q.dir){q.rate=rate;return}
   if(!dir){endDirection(q);return}
@@ -3198,10 +3199,12 @@ async function runExisting(scriptName,action){if(scriptName===CONFIG.light.actio
 function parseQuery(url){const output={},position=String(url).indexOf("?");if(position<0)return output;String(url).slice(position+1).split("&").forEach(pair=>{const sep=pair.indexOf("="),key=sep>=0?pair.slice(0,sep):pair,value=sep>=0?pair.slice(sep+1):"";output[decodeURIComponent(key)]=decodeURIComponent(value)});return output}
 
 const TV_CURSOR_HOLD_ACTIONS=new Set(["left","right","up","down"]);
+const TV_PAD_DIAGONALS={upLeft:["up","left"],upRight:["up","right"],downLeft:["down","left"],downRight:["down","right"]};
+function validPadDirection(action){return TV_CURSOR_HOLD_ACTIONS.has(action)||Object.prototype.hasOwnProperty.call(TV_PAD_DIAGONALS,action)}
 const TV_PAD_RATES={slow:245,normal:145,fast:80};
 function cursorPadRate(label){return typeof label==="string"&&/^cursor:(slow|normal|fast)$/.test(label)?TV_PAD_RATES[label.slice(7)]:null}
 function allowTVHoldStart(action,label,currentVideo){
- return label==="cursor"||cursorPadRate(label)!==null?TV_CURSOR_HOLD_ACTIONS.has(action):label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
+ return cursorPadRate(label)!==null?validPadDirection(action):label==="cursor"?TV_CURSOR_HOLD_ACTIONS.has(action):label==="flick"?(TV_SEEK_ACTIONS.has(action)||!currentVideo&&["up","down"].includes(action)):TV_SEEK_ACTIONS.has(action);
 }
 const TV_HOLD_LEASE_MS=720,TV_CURSOR_REPEAT_MS=95,TV_HOLD_MIN_REST_MS=20
 const FLICK_SEEK_REST_MS=150
@@ -3220,7 +3223,7 @@ function renewTVHold(action,id,issued,label=""){
 }
 function startTVHold(action,id,flick=false,issued=Date.now(),padRate=null){
  const isSeek=TV_SEEK_ACTIONS.has(action),iconSeek=isSeek&&!flick;
- if(!isSeek&&!TV_CURSOR_HOLD_ACTIONS.has(action))return;
+ if(!isSeek&&!(padRate?validPadDirection(action):TV_CURSOR_HOLD_ACTIONS.has(action)))return;
  const now=Date.now(),flickSeek=flick&&isSeek;
  if(flickSeek&&(issued>now||now-issued>=TV_HOLD_LEASE_MS))return;
  stopTVHold();
@@ -3229,18 +3232,20 @@ function startTVHold(action,id,flick=false,issued=Date.now(),padRate=null){
  tvHold=hold;
  const active=()=>!homeClosed&&tvHold===hold&&Date.now()<hold.expires;
  tvHoldPromise=(async()=>{
-  let seekSent=false,seekError=null,latency=0,failures=0;
+  let seekSent=false,seekError=null,latency=0,failures=0,axis=0;
+  const diagonal=padRate&&Object.prototype.hasOwnProperty.call(TV_PAD_DIAGONALS,action)?TV_PAD_DIAGONALS[action]:null;
   try{
    await prior;
    while(active()){
     // Check the active hold again immediately before each send.
     let sentAt=Date.now();
-    try{await sonyAction(action,false,()=>{
+    try{await sonyAction(diagonal?diagonal[axis]:action,false,()=>{
      if(!active())return false;
      sentAt=Date.now();
      if(isSeek)seekSent=true;
      return true;
     });
+    if(diagonal)axis=1-axis;
     latency=latency?latency*.75+(Date.now()-sentAt)*.25:Date.now()-sentAt;failures=0;
     }catch(error){
      if(isSeek||!hold.padRate||error?.retryable!==true||++failures>=3){if(cursorIntent?.id===id)cursorIntent=null;throw error}
@@ -3984,7 +3989,7 @@ web.shouldAllowRequest=request=>{
  if((device==="tvHoldStart"||device==="tvHoldHeartbeat")&&cursorPadRate(label)!==null){
   const issued=Number(query.issued),sid=Number(slot),rate=cursorPadRate(label);
   const fresh=Number.isSafeInteger(issued)&&issued<=Date.now()&&Date.now()-issued<TV_HOLD_LEASE_MS;
-  if(!fresh||!TV_CURSOR_HOLD_ACTIONS.has(action)||!Number.isSafeInteger(sid)||sid<1||String(sid)!==slot||sid>n)return false;
+  if(!fresh||!validPadDirection(action)||!Number.isSafeInteger(sid)||sid<1||String(sid)!==slot||sid>n)return false;
   if(sid>tvHoldBarrier){
    if(device==="tvHoldStart"&&sid!==n)return false;
    tvHoldBarrier=sid;pendingCursorHold=null;stopTVHold();cursorIntent={id:slot,action,last:0};
