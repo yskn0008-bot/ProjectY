@@ -13,8 +13,8 @@
       "id": "home-joystick-test",
       "name": "YOS HOME ジョイスティック TEST",
       "path": "ios-app/scriptable/remote-widgets/YOS HOME ジョイスティック TEST.js",
-      "sha256": "7808091c11f706d0b871acdc5df3b73a9ddd06cbce34de28933facf373c4db26",
-      "commit": "186aa1b9b614817ff7148e63ba8d63131999d698"
+      "sha256": "e65f2fdf2119c48a4207f6b34513e082339ce0e9ed47d9d23f1cc80625157cb1",
+      "commit": "5d84c7b5fa2afec448f8df333f0cbedb9b1ba2d4"
     }
   ]
 }
