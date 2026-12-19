@@ -6,15 +6,15 @@
       "id": "home-dpad-search-test",
       "name": "YOS HOME 方向キー TEST",
       "path": "ios-app/scriptable/remote-widgets/YOS HOME 方向キー TEST.js",
-      "commit": "cd6cff2640655581fcd93f14c9b17027b50470d8",
-      "sha256": "9e6db95df392b5ca5379839704c2d4ce4ce295339899f22afb9ec39620d08130"
+      "commit": "46a5da958201b48eae55613c41ed0a63f34f8cbe",
+      "sha256": "8e0b0ee59a2ce91b895f10e61bc1404abfe02a93131c4133f8709f45a50ba5a8"
     },
     {
       "id": "home-joystick-test",
       "name": "YOS HOME ジョイスティック TEST",
       "path": "ios-app/scriptable/remote-widgets/YOS HOME ジョイスティック TEST.js",
-      "sha256": "95920f3a534df9cc271bf4d42aad362f2e1e827c03ede498ebedd9060e7afb31",
-      "commit": "a801cbb2ff5f136bcfe97726bceb808d74dd9d29"
+      "sha256": "7be1ebed4af0b8abf190e323f9db5de447d297733114f6e1c667f0bb270d096d",
+      "commit": "4648b6396410c6cbfc7f4f1c86468dc87eb1dc73"
     }
   ]
 }
