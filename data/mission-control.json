@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-19T20:01:39+09:00",
+  "updated_at": "2026-12-19T22:08:40+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-88e773f010bc",
+      "title": "Update existing YOS Common Installer to v1.1 guarded 43-entry transition",
+      "completed_at": "2026-12-19T13:07:34Z",
+      "result": "GitHub mainへ反映（88e773f）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/88e773f010bc7a70e81e788c85672d07f09150d8"
+    },
+    {
       "id": "github-commit-71e7f1c0d0a5",
       "title": "Pin real empty slot layouts for joystick and D-pad",
       "completed_at": "2026-12-19T11:00:47Z",
@@ -241,13 +248,6 @@
       "completed_at": "2026-12-19T10:53:58Z",
       "result": "GitHub mainへ反映（03e3a9d）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/03e3a9d7bb5295a6ac17cf182fb1dac5dfb369cd"
-    },
-    {
-      "id": "github-commit-a801cbb2ff5f",
-      "title": "YOS HOME: restore three columns and compact across slot groups",
-      "completed_at": "2026-12-19T10:53:40Z",
-      "result": "GitHub mainへ反映（a801cbb）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a801cbb2ff5f136bcfe97726bceb808d74dd9d29"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-19T20:01:39+09:00",
+      "last_update": "2026-12-19T22:08:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-19T20:01:39+09:00",
+      "last_update": "2026-12-19T22:08:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-19T20:01:39+09:00",
+      "last_update": "2026-12-19T22:08:40+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "b3c6729cb835a7305edf5273f98b91f81fbbb0534cc11de17b4d890683938346"
+  "github_snapshot_hash": "9208edaa37a4af48469bf459ecc0ced9d0842032ee8f344035f36a2e952adbbc"
 }
