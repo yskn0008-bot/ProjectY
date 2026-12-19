@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME JOYSTICK R23.23 — independent joystick and TV search placement between individual icon rows. */
+/* YOS HOME JOYSTICK R23.24 — joystick follows directly below TV search in every placement. */
 /* YOS HOME JOYSTICK R23.20 — three-column compact flow, real editing slots. */
 /* YOS HOME JOYSTICK R23.19 — real empty slots and compact five-column layout. */
 /* YOS HOME JOYSTICK R23.18 — eight-direction cursor, serial cardinal IRCC commands. */
@@ -2352,7 +2352,7 @@ function unifiedHomeUI(){
  function setSelected(pos){if(pending)return;selected=pos;if(!pos){title.textContent="上下の配置";render();return}const x=draft?.layout[pos.area][pos.index];title.textContent=(pos.area==="upper"?(pos.index>=8?"上段アイコン":"操作ボタン"):"下段")+" "+(pos.index>=8&&pos.area==="upper"?pos.index-7:pos.index+1)+" の設定";slotType.value=x?.kind||"empty";refreshChoices();if(x){choice.value=x.kind==="remote"?x.device+":"+x.action:x.kind==="app"?x.title:x.kind==="scene"?x.mode:x.id||"";name.value=x.name||"";label.value=x.label||"";ico.value=x.icon||"default"}else{name.value=label.value="";ico.value="default"}if(x&&x.kind==="app"&&!Array.from(choice.options).some(o=>o.value===x.title)){options(choice,[[x.title,x.title]]);choice.value=x.title}refreshUnified();render()}
  function start(pos){if(!loaded||homeBusy||pending)return;if(!draft){stopActiveHolds();draft=JSON.parse(JSON.stringify(saved));homeLayoutEditing=true;ribbon.hidden=false;fcontrols.forEach((e,i)=>e.value=draft.flick.flick[roles[i]]);position.value=draft.flick.padBetween||draft.flick.pad;barPosition.value=draft.flick.bars||"default";textPosition.value=draft.flick.textEntry||"default";if(homeLauncherShow)homeLauncherShow(true);setLayoutStatus("編集中・家電操作停止")}setSelected(null)}
  function finish(){hideChooser();hideOptions();ribbon.hidden=true;draft=null;selected=null;homeLayoutEditing=false;if(homeLauncherShow)homeLauncherShow(true);render()}
- function updateFlick(){const pos=position.value,split=textSplit(pos);draft.flick={pad:split?split.group.key:pos==="after-last"?"end":pos,padRows:draft.flick.padRows||2,flick:Object.fromEntries(roles.map((r,i)=>[r,fcontrols[i].value]))};if(split||pos==="after-last")draft.flick.padBetween=pos;if(barPosition.value!=="default")draft.flick.bars=barPosition.value;if(textPosition.value!=="default")draft.flick.textEntry=textPosition.value}
+ function updateFlick(){const pos=position.value,split=textSplit(pos);draft.flick={pad:split?split.group.key:pos==="after-last"?"end":pos==="after-search"?"middle":pos,padRows:draft.flick.padRows||2,flick:Object.fromEntries(roles.map((r,i)=>[r,fcontrols[i].value]))};if(split||pos==="after-last"||pos==="after-search")draft.flick.padBetween=pos;if(barPosition.value!=="default")draft.flick.bars=barPosition.value;if(textPosition.value!=="default")draft.flick.textEntry=textPosition.value}
  const padSize=document.createElement("div");padSize.className="r16-pad-size";padSize.setAttribute("role","group");padSize.setAttribute("aria-label","方向キーの高さ");
  const sizes=[2,3].map(n=>{const b=node("button",n+"段",padSize);b.type="button";b.dataset.r16PadRows=String(n);
  const change=e=>{e.preventDefault();e.stopPropagation();if(draft&&!pending){draft.flick.padRows=n;place();setLayoutStatus("未保存")}};
@@ -2386,16 +2386,18 @@ function unifiedHomeUI(){
   select.value=pos;
  }
  function placeRowBlocks(searchPos,padPos,padAnchor){
-  const blocks=[{el:pad,pos:padPos,anchor:padAnchor},{el:textEntry,pos:searchPos,anchor:textAnchor}];
+  const follows=padPos==="after-search";
+  const blocks=follows?[{el:textEntry,pos:searchPos,anchor:textAnchor},{el:pad,pos:searchPos,anchor:padAnchor}]:[{el:pad,pos:padPos,anchor:padAnchor},{el:textEntry,pos:searchPos,anchor:textAnchor}];
   const inserts=new Map();
   for(const b of blocks){
    const split=textSplit(b.pos);
    if(split&&textSlots(split.group).filter(el=>!el.hidden).length>split.after*3){
     const list=inserts.get(split.group)||[];list.push({...b,after:split.after});inserts.set(split.group,list);
-    if(b.el.parentElement!==split.group.el)split.group.el.prepend(b.el);
+    if(follows&&b.el===pad){if(textEntry.nextElementSibling!==pad)textEntry.after(pad);}
+    else if(b.el.parentElement!==split.group.el)split.group.el.prepend(b.el);
    }else{
     const legacy=b.el===pad?padAnchor:({default:textAnchor,top:positionAnchors.media,middle:positionAnchors.volume,bottom:low}[b.pos]||positionAnchors[b.pos]||textAnchor);
-    const t=b.pos==="after-last"?afterLast:split?positionAnchors[split.group.key]:legacy;
+    const t=follows&&b.el===pad?textEntry:b.pos==="after-last"?afterLast:split?positionAnchors[split.group.key]:legacy;
     if(t.nextSibling!==b.el)t.after(b.el);
     b.el.style.removeProperty("grid-row");
    }
@@ -2427,13 +2429,17 @@ function unifiedHomeUI(){
   const n=f.padRows===3?3:2;pad.dataset.r16PadHeight=String(n);padSize.hidden=!draft;for(const b of sizes){b.disabled=pending;b.setAttribute("aria-pressed",String(+b.dataset.r16PadRows===n))}
   const bar=f.bars||"default",b={default:barAnchor,top:positionAnchors.media,middle:positionAnchors.volume,bottom:low}[bar]||positionAnchors[bar]||barAnchor;
   const q={top:positionAnchors.keys,middle:positionAnchors.volume,bottom:low}[f.pad]||positionAnchors[f.pad]||positionAnchors.volume;
-  b.after(pictureBar);const pos=f.textEntry||"default",padPos=f.padBetween||f.pad;rowOptions(textPosition,textLegacy,pos);rowOptions(position,padLegacy.concat([["after-last","下段アイコンの下"]]),padPos);placeRowBlocks(pos,padPos,q);refreshCompactPicture();
+  b.after(pictureBar);const pos=f.textEntry||"default",padPos=f.padBetween||f.pad;rowOptions(textPosition,textLegacy,pos);rowOptions(position,padLegacy.concat([["after-last","下段アイコンの下"],["after-search","テレビ検索のすぐ下"]]),padPos);placeRowBlocks(pos,padPos,q);refreshCompactPicture();
  }
  function bindStructure(el,selector){
   let active=null;
+  function searchEdge(){
+   const box=textEntry.getBoundingClientRect();
+   return box.width>0&&box.height>0?[{k:"after-search",e:textEntry,group:textEntry,y:box.bottom,inside:true,preferred:true}]:[];
+  }
   const hit=y=>targets.map(([k,e])=>{const own=e.getBoundingClientRect(),b=own.width>0?own:e.querySelector("button:not([hidden])")?.getBoundingClientRect();return {k,e:b&&b.width>0?e:null,group:e,y:b?.top};})
-   .concat(el===textEntry||el===pad?textDragTargets():[]).filter(x=>x.e)
-   .reduce((best,x)=>Math.abs(x.y-y)<best.cost?{...x,cost:Math.abs(x.y-y)}:best,{cost:Infinity});
+   .concat(el===textEntry||el===pad?textDragTargets():[]).concat(el===pad?searchEdge():[]).filter(x=>x.e)
+   .reduce((best,x)=>{const cost=Math.abs(x.y-y);return cost<best.cost||(x.preferred&&cost===best.cost)?{...x,cost}:best;},{cost:Infinity});
   const unmark=g=>{g.hover?.classList.remove("r15-target","r24-search-target");g.line?.remove();g.line=null};
   const reset=()=>{if(!active)return;clearTimeout(active.t);unmark(active);active.ghost?.remove();active=null};
   const startPointer=e=>{
@@ -3777,7 +3783,7 @@ function unifiedSlots(allow,presets){
 }
 function homeLayoutStore(core,kc){
  const key="yos.remote.home.layout.v8", legacyV7="yos.remote.home.layout.v7", legacyV6="yos.remote.home.layout.v6", legacyV5="yos.remote.home.layout.v5", legacyV4="yos.remote.home.layout.v4", legacyV3="yos.remote.home.layout.v3", legacy="yos.remote.home.layout.v2", roles=["tap","up","down","left","right"];
- function flick(x){if(!x||!["top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.pad)||!x.flick||!roles.every(r=>x.flick[r]==="auto"||(yosSlotAllow.tv.includes(x.flick[r])&&!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.flick[r]))))throw Error("不正なフリック設定");const result={pad:x.pad,flick:Object.fromEntries(roles.map(r=>[r,x.flick[r]]))};if(x.bars!==undefined){if(!["default","top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.bars))throw Error("画質バー位置不正");if(x.bars!=="default")result.bars=x.bars}if(x.textEntry!==undefined){if(typeof x.textEntry!=="string"||(!["default","top","middle","bottom","controls","media","keys","volume","quick","end","after-last"].includes(x.textEntry)&&!/^between-(?:(?:controls|media|keys|volume|quick)-1|end-(?:[1-9]|1[0-9]))$/.test(x.textEntry)))throw Error("文字入力位置不正");if(x.textEntry!=="default")result.textEntry=x.textEntry}if(x.padBetween!==undefined){if(typeof x.padBetween!=="string"||! /^(?:after-last|between-(?:(?:controls|media|keys|volume|quick)-1|end-(?:[1-9]|1[0-9])))$/.test(x.padBetween))throw Error("パッド行間の位置不正");result.padBetween=x.padBetween}if(x.padRows!==undefined){if(![2,3].includes(x.padRows))throw Error("フリック高さ不正");result.padRows=x.padRows}return result}
+ function flick(x){if(!x||!["top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.pad)||!x.flick||!roles.every(r=>x.flick[r]==="auto"||(yosSlotAllow.tv.includes(x.flick[r])&&!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.flick[r]))))throw Error("不正なフリック設定");const result={pad:x.pad,flick:Object.fromEntries(roles.map(r=>[r,x.flick[r]]))};if(x.bars!==undefined){if(!["default","top","middle","bottom","controls","media","keys","volume","quick","end"].includes(x.bars))throw Error("画質バー位置不正");if(x.bars!=="default")result.bars=x.bars}if(x.textEntry!==undefined){if(typeof x.textEntry!=="string"||(!["default","top","middle","bottom","controls","media","keys","volume","quick","end","after-last"].includes(x.textEntry)&&!/^between-(?:(?:controls|media|keys|volume|quick)-1|end-(?:[1-9]|1[0-9]))$/.test(x.textEntry)))throw Error("文字入力位置不正");if(x.textEntry!=="default")result.textEntry=x.textEntry}if(x.padBetween!==undefined){if(typeof x.padBetween!=="string"||! /^(?:after-last|after-search|between-(?:(?:controls|media|keys|volume|quick)-1|end-(?:[1-9]|1[0-9])))$/.test(x.padBetween))throw Error("パッド行間の位置不正");result.padBetween=x.padBetween}if(x.padRows!==undefined){if(![2,3].includes(x.padRows))throw Error("フリック高さ不正");result.padRows=x.padRows}return result}
  function validate(x){if(x?.schema!==2)throw Error("不正な設定形式");return {schema:2,layout:core.validate(x.layout),flick:flick(x.flick)}}
  function read(){const from=kc.contains(key)?key:kc.contains(legacyV7)?legacyV7:kc.contains(legacyV6)?legacyV6:kc.contains(legacyV5)?legacyV5:kc.contains(legacyV4)?legacyV4:kc.contains(legacyV3)?legacyV3:kc.contains(legacy)?legacy:null;if(!from)return {raw:null,value:null};const raw=kc.get(from);if(typeof raw!=="string"||raw.length>32000)throw Error("設定破損・変更しません");const candidate=JSON.parse(raw);
   const slots=candidate?.layout?.upper;
