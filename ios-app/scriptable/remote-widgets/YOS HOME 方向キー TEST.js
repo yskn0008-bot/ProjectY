@@ -99,8 +99,8 @@ function sharedWidgetTile(slot,area,index){
 function sharedWidgetRows(family,pageNum){
  const {layout,flick}=sharedWidgetRecord();
  const row=(area,ids)=>ids.map(i=>sharedWidgetTile(layout[area][i],area,i));
- const ids=[[20,21,22,23,24],[8,9,10,11,18],[0,1,2,3,16],[4,5,6,7,17],[12,13,14,15,19]];
- let rows=ids.map(a=>row("upper",layout.upper[a[4]]?a:a.slice(0,4)));
+ const ids=[[20,21,22,23,24,29],[8,9,10,11,18,27],[0,1,2,3,16,25],[4,5,6,7,17,26],[12,13,14,15,19,28]];
+ let rows=ids.map(a=>row("upper",layout.upper[a[5]]?a:layout.upper[a[4]]?a.slice(0,5):a.slice(0,4)));
  const fixed=action=>{const t=widgetTV.find(x=>x[2]===action);if(!t)throw Error("未定義の操作");return [...t,{id:"yos-home:tv:"+action,kind:"fixed",fixed:true},yosIconAccent("remote","tv",action)]};
  // The gesture surface is represented by five ordinary direction buttons in widgets.
  const padIndex=({top:2,middle:3,bottom:4,controls:0,media:1,keys:2,volume:3,quick:4,end:5})[flick.pad]??3;
@@ -112,6 +112,7 @@ function sharedWidgetRows(family,pageNum){
  for(const x of [...layout.upper,...layout.lower]){if(x?.kind==="feature"&&x.id==="hdmi3")included.add("hdmi3");if(x?.kind==="preset"&&["day","night","movie"].includes(x.id))included.add("preset"+x.id[0].toUpperCase()+x.id.slice(1))}
  const missing=widgetTV.filter(x=>!included.has(x[2])).map(x=>fixed(x[2]));
  for(let i=0;i<missing.length;i+=4)rows.push(missing.slice(i,i+4));
+ rows=rows.flatMap(r=>r.length===6?[r.slice(0,3),r.slice(3)]:[r]);
  // Small widgets cannot fit four/five buttons in one row with readable labels.
  if(family==="small")rows=rows.flatMap(r=>Array.from({length:Math.ceil(r.length/2)},(_,i)=>r.slice(i*2,i*2+2)));
  const per=family==="extraLargePortrait"?8:family==="extraLarge"?6:family==="large"?6:2;
@@ -1102,6 +1103,17 @@ html,body,#yosHome,#homeSettings,.page{background:#000!important;color:#fff}
 #homeDetailNav button[data-detail=home]::before{content:""!important;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011l9-8%209%208v9h-6M3%2011v9h6m0-4v-3m6%203v-3m-7%203h8v1a4%204%200%200%201-4%204v1%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011l9-8%209%208v9h-6M3%2011v9h6m0-4v-3m6%203v-3m-7%203h8v1a4%204%200%200%201-4%204v1%22%2F%3E%3C%2Fsvg%3E")}
 #homeDetailNav button[data-detail=remote]::before{content:""!important;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%207h12a4%204%200%200%201%204%204l-1%205a3%203%200%200%201-5%201l-2-2h-4l-2%202a3%203%200%200%201-5-1l-1-5a4%204%200%200%201%204-4zm0%204h4m-2-2v4m7-2h.1m3%202h.1%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%207h12a4%204%200%200%201%204%204l-1%205a3%203%200%200%201-5%201l-2-2h-4l-2%202a3%203%200%200%201-5-1l-1-5a4%204%200%200%201%204-4zm0%204h4m-2-2v4m7-2h.1m3%202h.1%22%2F%3E%3C%2Fsvg%3E")}
 #homeDetailNav button[data-detail=settings]::before{content:""!important;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16M8%203v6m8%200v6m-6%200v6%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16M8%203v6m8%200v6m-6%200v6%22%2F%3E%3C%2Fsvg%3E")}
+/* R23.21 permanent three-column cells, including blank positions */
+.tv-card.remote-panel.active[data-panel="tv"]:not(.r10-editing)>[data-yos-slot-row]:not(:has(>button:not([hidden]))){display:none!important}
+.tv-card[data-panel="tv"]:not(.r10-editing) #tvAppScroll.home-expanded>button[data-glass-empty="true"]:not([hidden]){display:flex!important;background:transparent!important;color:transparent!important}
+.tv-card[data-panel="tv"].r10-editing #tvAppScroll.home-expanded>button[data-glass-empty="true"]:not([hidden]){display:flex!important}
+[data-panel="tv"] [data-yos-slot-row],[data-panel="tv"] #tvAppScroll.home-expanded{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:3px 0!important}
+[data-panel="tv"]:not(.r10-editing) [data-yos-slot-row]:not(:has(>button:not([hidden]))){display:none!important}
+[data-panel="tv"] [data-yos-slot-row]>button,[data-panel="tv"] #tvAppScroll.home-expanded>button{height:clamp(44px,5.8dvh,52px)!important;min-height:clamp(44px,5.8dvh,52px)!important;max-height:clamp(44px,5.8dvh,52px)!important;border-radius:13px!important}
+[data-panel="tv"] button[data-home-slot][hidden]{display:none!important}
+[data-panel="tv"]:not(.r10-editing) button[data-home-slot][data-glass-empty="true"]:not([hidden]){display:flex!important;background:transparent!important;color:transparent!important;box-shadow:none!important}
+[data-panel="tv"].r10-editing button[data-home-slot][data-glass-empty="true"]:not([hidden]){display:flex!important;align-items:center;justify-content:center;animation:none!important;color:#aab8d4!important;outline:1px dashed #667798!important;background:#09090b!important}
+[data-panel="tv"].r10-editing button[data-home-slot].r10-drop{outline:2px solid #b4d2ff!important;background:#1a2436!important}
 </style></head><body><section id="yosHome" aria-label="YOS HOME"><header><h1>YOS HOME</h1><button type="button" class="homeGear" data-home-kind="nav" data-home-id="settings" aria-label="設定"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-gear"></use></svg></button></header><h2>生活モード</h2><div class="homeScenes"><button type="button" class="homeTile" data-home-kind="scene" data-home-id="departure" aria-label="外出"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-departure"></use></svg><span>外出</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="arrival" aria-label="帰宅"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-arrival"></use></svg><span>帰宅</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="sleep" aria-label="就寝"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-sleep"></use></svg><span>就寝</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="wake" aria-label="起床"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-wake"></use></svg><span>起床</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="night" aria-label="夜"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-night"></use></svg><span>夜</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="movie" aria-label="映画"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-movie"></use></svg><span>映画</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="relax" aria-label="リラックス"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-relax"></use></svg><span>リラックス</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="clean" aria-label="掃除"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-clean"></use></svg><span>掃除</span></button><button type="button" class="homeTile" data-home-kind="scene" data-home-id="focus" aria-label="集中"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-focus"></use></svg><span>集中</span></button></div><h2>家電リモコン</h2><div class="homeDevices"><button type="button" class="homeDevice" data-home-kind="device" data-home-id="tv" aria-label="テレビ"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-tv"></use></svg><span>テレビ</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-chevron"></use></svg></button><button type="button" class="homeDevice" data-home-kind="device" data-home-id="light" aria-label="天井照明"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-light"></use></svg><span>天井照明</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-chevron"></use></svg></button><button type="button" class="homeDevice" data-home-kind="device" data-home-id="ac" aria-label="エアコン"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-ac"></use></svg><span>エアコン</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-chevron"></use></svg></button><button type="button" class="homeDevice" data-home-kind="device" data-home-id="floor" aria-label="フロアランプ"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-floor"></use></svg><span>フロアランプ</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-chevron"></use></svg></button></div><output id="homeFeedback" role="status" aria-live="polite"></output><nav aria-label="画面切替"><button type="button" class="homeNav active" data-home-kind="nav" data-home-id="home" aria-label="ホーム"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-homeplug"></use></svg><span>ホーム</span></button><button type="button" class="homeNav" data-home-kind="nav" data-home-id="remote" aria-label="リモコン"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-remote-new"></use></svg><span>リモコン</span></button><button type="button" class="homeNav" data-home-kind="nav" data-home-id="settings" aria-label="設定"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-gear"></use></svg><span>設定</span></button></nav></section><svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="icon-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol><symbol id="icon-light" viewBox="0 0 24 24"><path d="M5 3h14M12 3v4M6 7h12l3 7H3zM7 17l-2 3m7-3v4m5-4 2 3"/></symbol><symbol id="icon-ac" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="10" rx="2"/><path d="M6 11h12m-12 8v-2m6 4v-4m6 2v-2"/></symbol><symbol id="icon-floor" viewBox="0 0 24 24"><path d="M8 4h8l3 8H5zM12 12v9m-5 0h10"/></symbol><symbol id="icon-departure" viewBox="0 0 24 24"><path d="M10 4H5v16h5m3-12 4 4-4 4m-5-4h13"/></symbol><symbol id="icon-arrival" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9H3zM9 20v-7h6v7"/></symbol><symbol id="icon-sleep" viewBox="0 0 24 24"><path d="M20 16a8 8 0 0 1-12-12 8 8 0 1 0 12 12Z"/></symbol><symbol id="icon-wake" viewBox="0 0 24 24"><path d="M2 19h20M4 15h3m2-6 1 3m9-3-2 3m0 3h3M8 16a4 4 0 0 1 8 0M12 3v4"/></symbol><symbol id="icon-night" viewBox="0 0 24 24"><path d="M20 16a8 8 0 0 1-12-12 8 8 0 1 0 12 12Zm-3-12v6m-3-3h6"/></symbol><symbol id="icon-movie" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4m-11-9 0 0m6 4-4 3V10l4 3Z"/></symbol><symbol id="icon-relax" viewBox="0 0 24 24"><path d="M4 10h15v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM19 11h2v4l-3 2M8 3c-3 2 2 3 0 5M13 3c-3 2 2 3 0 5"/></symbol><symbol id="icon-clean" viewBox="0 0 24 24"><path d="m12 2 2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2ZM20 16l1 2-1 2-1-2-2-2 3 0Z"/></symbol><symbol id="icon-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="icon-gear" viewBox="0 0 24 24"><path d="m10 2-.4 2-2 1-2-.8-2 3 1.5 1.7v2.2L3.5 13l2 3 2-.8 2 1 .5 2h4l.4-2 2-1 2 .8 2-3-1.5-1.7V9l1.5-1.8-2-3-2 .8-2-1L14 2h-4Z"/><circle cx="12" cy="10" r="2"/></symbol><symbol id="icon-homeplug" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6M3 11v9h6m0-4v-3m6 3v-3m-7 3h8v1a4 4 0 0 1-4 4v1"/></symbol><symbol id="icon-remote-new" viewBox="0 0 24 24"><path d="M6 7h12a4 4 0 0 1 4 4l-1 5a3 3 0 0 1-5 1l-2-2h-4l-2 2a3 3 0 0 1-5-1l-1-5a4 4 0 0 1 4-4zm0 4h4m-2-2v4m7-2h.1m3 2h.1"/></symbol><symbol id="icon-stack" viewBox="0 0 24 24"><path d="m12 2 9 6-9 6-9-6 9-6Zm-9 11 9 6 9-6m-18 4 9 5 9-5"/></symbol><symbol id="icon-controls" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><path d="M8 3v4m8 3v4m-6 3v4"/></symbol><symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></svg><nav id="homeDetailNav" hidden aria-label="画面切替"><button data-detail="home">ホーム</button><button data-detail="remote">リモコン</button><button data-detail="settings">設定</button></nav><section id="homeSettings" hidden><h1>生活モード設定</h1><p>家電ごとに ON／OFF／維持を選択。保存のみでは操作しません。</p><div id="homeModeTabs"></div><div id="homeSettingRows"></div><p id="homeSettingStatus" role="status" aria-live="polite"></p><button id="homeSave" disabled>設定を保存</button><button id="homeReload">設定を読み直す（未保存変更は破棄）</button></section><div class="page" hidden><nav id="homePageSwitch" aria-label="左右スライドで家電切替"><button data-prev aria-label="前の家電">‹</button><output aria-live="polite">テレビ 1/4</output><button data-next aria-label="次の家電">›</button></nav>
 <section class="card tv-card remote-panel active" data-panel="tv"><div class="top-shortcuts"><button class="top-shortcut" onclick="sendTVShortcut(event,'input','入力')">↪︎ 入力</button><button class="top-shortcut" onclick="sendTVShortcut(event,'home','ホーム')">⌂ ホーム</button></div><div class="head" id="homeTVHead"><button type="button" class="title" id="homeTVBrand" aria-label="BRAVIA 詳細リモコン" onclick="openRemote('tv')">BRAVIA</button><div class="tools"><button type="button" class="tool homePower" aria-label="テレビ電源" onclick="sendTVShortcut(event,'power','電源')">⏻</button><span id="modeBadge" class="mode-badge">判定中</span><button class="tool" onclick="openPictureEditor(event)">画質</button><button class="tool" id="homeLayoutOpen" aria-label="配置編集">⚙</button><button class="tool" onclick="sendMenu(event)">MENU</button></div></div><div class="home-fixed-keys"><button onclick="sendTVShortcut(event,'back','戻る')">戻る</button><button onclick="sendTVShortcut(event,'home','ホーム')">ホーム</button><button onclick="sendTVShortcut(event,'quick','クイック')">クイック</button><button onclick="sendTVShortcut(event,'input','入力')">入力</button></div><div id="homeFlickPad" role="group" aria-label="方向キー"><div class="yosDpad"><button type="button" data-dir="up" aria-label="上">⌃</button><button type="button" data-dir="left" aria-label="左">‹</button><button type="button" data-dir="confirm" aria-label="決定">OK</button><button type="button" data-dir="right" aria-label="右">›</button><button type="button" data-dir="down" aria-label="下">⌄</button></div></div><div class="home-fixed-keys"><button onclick="sendTVShortcut(event,'volumeDown','音量−')">音量−</button><button onclick="sendTVShortcut(event,'mute','消音')">消音</button><button onclick="sendTVShortcut(event,'volumeUp','音量＋')">音量＋</button><button onclick="sendTVShortcut(event,'stop','停止')">停止</button></div>
 
@@ -2082,7 +2094,7 @@ function unifiedSlots(allow,presets){
   return o;
  }
  function validate(x){
-  if(!x||x.schema!==1||!Array.isArray(x.upper)||![8,12,20,25].includes(x.upper.length)||!Array.isArray(x.lower)||x.lower.length<8||x.lower.length>60||typeof x.seeded!=="boolean")throw Error("invalid layout");
+  if(!x||x.schema!==1||!Array.isArray(x.upper)||![8,12,20,25,30].includes(x.upper.length)||!Array.isArray(x.lower)||x.lower.length<8||x.lower.length>60||typeof x.seeded!=="boolean")throw Error("invalid layout");
   const old=x.upper.length<20,upper=x.upper.map(clean),lower=x.lower.map(clean);
   if(upper.length===8)upper.push(...["rewind","play","pause","fastForward"].map(action=>({kind:"remote",device:"tv",action})));
   if(old){
@@ -2099,6 +2111,7 @@ function unifiedSlots(allow,presets){
    }
    upper.push(null);
   }
+  while(upper.length<30)upper.push(null);
   if(x.flexRows!==true){
    const n=x.cols===5?5:4,input=lower.splice(0);
    for(let i=0;i<input.length;i+=n){const row=input.slice(i,i+n);while(row.length<5)row.push(null);lower.push(...row)}
@@ -2141,6 +2154,10 @@ function unifiedHomeUI(){
  const slotGroups=[rows[0],rows[1],top,quick,toolbar],fifths=[16,17,18,19,24];
  for(const row of slotGroups.slice(0,4)){const b=document.createElement("button");b.type="button";b.dataset.r13Fifth="";row.append(b);upper.push(b)}
  for(let i=0;i<5;i++){const b=document.createElement("button");b.type="button";if(i===4)b.dataset.r13Fifth="";toolbar.append(b);upper.push(b)}
+ for(const row of slotGroups){const b=document.createElement("button");b.type="button";row.append(b);upper.push(b)}
+ const groupSlots=[[0,1,2,3,16,25],[4,5,6,7,17,26],[8,9,10,11,18,27],[12,13,14,15,19,28],[20,21,22,23,24,29]];
+ function visibleCount(slots){let last=-1;slots.forEach((v,i)=>{if(v)last=i});return Math.ceil((last+1)/3)*3}
+ function showSlot(index,slots,editing){return editing||index<visibleCount(slots)}
  const core=unifiedSlots(yosSlotAllow,yosSlotPresets),roles=["tap","up","down","left","right"],defaults=["back","home","quick","input","volumeDown","mute","volumeUp","stop"];
  const old={slots:defaults,flick:Object.fromEntries(roles.map(r=>[r,"auto"])),pad:"middle"};
  try{const x=JSON.parse(localStorage.getItem("yos.remote.home.custom.v1"));if(x){old.slots=defaults.map((a,i)=>yosSlotAllow.tv.includes(x.slots?.[i])?x.slots[i]:a);old.pad=["top","middle","bottom"].includes(x.pad)?x.pad:"middle";old.flick=Object.fromEntries(roles.map(r=>[r,yosSlotAllow.tv.includes(x.flick?.[r])&&!["on","off","brightnessDown","brightnessUp","sharpnessDown","sharpnessUp","contrastDown","contrastUp"].includes(x.flick?.[r])?x.flick[r]:"auto"]))}}catch(_){}
@@ -2237,8 +2254,8 @@ function unifiedHomeUI(){
   b.replaceChildren(g,node("span",caption(slot).trim()));
  }
  function openChooser(pos,b){
-  hideOptions();setSelected(pos);
-  const current=draft.layout[pos.area][pos.index],old=specOf(current);let cat=category(...old),picked=old,color=current?.color||"default";
+  if(!draft||pending)return;ensureSlot(pos);hideOptions();setSelected(pos);
+  const current=draft.layout[pos.area][pos.index],old=specOf(current);let cat=current?category(...old):"tv",picked=old,color=current?.color||"default";
   if(!cats.some(c=>c[0]===cat))cat="picture";
   chooserList.replaceChildren();const tabs=node("div",undefined,chooserList);tabs.className="r13-categories";tabs.setAttribute("aria-label","機能別");
   const frame=node("div",undefined,chooserList);frame.className="r13-wheel-frame";
@@ -2353,7 +2370,7 @@ function unifiedHomeUI(){
   el.addEventListener("pointercancel",reset,true);
   window.addEventListener("blur",reset);
  }
- function act(pos,b){if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv")return;const x=saved.layout[pos.area][pos.index];if(!x){start();return}
+ function act(pos,b){if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv")return;const x=saved.layout[pos.area][pos.index];if(!x){start();if(draft)openChooser(pos,b);return}
   if(x.kind==="local"){if(x.id==="homeControl")homeShow("home");else if(x.id==="audio")openTVAudio({currentTarget:b,preventDefault(){},stopPropagation(){}});else if(x.id==="guide")openTVExamples();else if(x.id==="saved")openShortcuts();else if(x.id==="editor")openPictureEditor();else{const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.addEventListener("toggle",()=>{if(!q.open)q.classList.remove("r13-presets-open")});q.scrollIntoView({block:"nearest"});q.querySelector("summary")?.focus({preventScroll:true})}return}
   if(x.kind==="preset"&&!savedPresets[x.id]){openShortcuts();return}
   homeSend("layoutRun",JSON.stringify({pos,slot:x,base}));setLayoutStatus("処理中…")}
@@ -2396,10 +2413,11 @@ function unifiedHomeUI(){
   cancelAnimationFrame(q.raf);q.ghost?.remove();q.b.classList.remove("r10-drag-source");q.target?.classList.remove("r10-drop");q.edge?.classList.remove("r14-expand");
   try{q.b.releasePointerCapture(q.id)}catch(_){}
  }
+ function ensureSlot(pos){if(draft&&pos.area==="lower")while(pos.index>=draft.layout.lower.length&&draft.layout.lower.length<60)draft.layout=core.append(draft.layout)}
  function swapOnly(from,to){
   if(!draft||pending||!from||!to||(from.area===to.area&&from.index===to.index))return;
   if(!draft.layout[from.area][from.index])return;
-  draft.layout=core.swap(draft.layout,from,to);setSelected(null);
+  ensureSlot(to);draft.layout=core.swap(draft.layout,from,to);setSelected(null);
  }
  function bindEditing(b,pos){
   b.onpointerdown=e=>{if(layoutDrag||!e.isPrimary||e.button!==0||pending||homeBusy)return;
@@ -2423,7 +2441,7 @@ function unifiedHomeUI(){
     e.preventDefault();clickAfterDrag=Date.now()+350;
     if(target&&target!==b)swapOnly(pos,posOf(target));
     else if(!target)swapOnly(pos,findFifthEdge(e.clientX,e.clientY));
-   }
+   }else{e.preventDefault();clickAfterDrag=Date.now()+350;if(draft&&!pending&&!homeBusy)openChooser(pos,b)}
   };
   b.onlostpointercapture=b.onpointercancel=e=>{if(layoutDrag?.id===e.pointerId){if(layoutDrag.ghost)clickAfterDrag=Date.now()+400;clearLayoutDrag()}};
   b.onclick=()=>{if(draft&&!pending&&!homeBusy&&Date.now()>=clickAfterDrag)openChooser(pos,b)};
@@ -2459,9 +2477,8 @@ function unifiedHomeUI(){
   if(!draft)act(pos,b);
  };
  }
- function render(){clearLayoutDrag();root.classList.toggle("r10-editing",Boolean(draft));doneRibbon.disabled=pending;optionsButton.disabled=pending;cancelRibbon.disabled=pending;const x=(draft||saved).layout;slotGroups.forEach((row,i)=>row.style.setProperty("--r13-cols",3));upper.forEach((b,i)=>{const p={area:"upper",index:i},slot=x.upper[i],label=caption(slot);b.textContent=label;b.hidden=fifths.includes(i)&&!slot;delete b.dataset.r13Color;delete b.dataset.r13Kind;const d=(i>=8||["rewind","play","pause","fastForward","prev","next"].includes(slot?.action))&&slot?.kind==="remote"&&slot.device==="tv"&&!slot.label&&!slot.icon?({rewind:"M11 6 3 12l8 6zM21 6l-8 6 8 6z",fastForward:"M3 6l8 6-8 6zM13 6l8 6-8 6z",prev:"M4 6v12m15-12-9 6 9 6z",play:"M8 6l11 6-11 6z",pause:"M9 6v12m6-12v12",next:"M20 6v12M5 6l9 6-9 6z"}[slot.action]):null;if(d){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",d);svg.append(path);b.replaceChildren(svg)}if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",label);b.dataset.glassIcon=x.upper[i]?.kind==="remote"&&x.upper[i]?.device==="tv"&&(!x.upper[i].icon||x.upper[i].icon==="default")?(["back","home","quick","input","volumeDown","mute","volumeUp","stop"].includes(x.upper[i].action)?x.upper[i].action:""):"";b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="upper"&&selected.index===i);bind(b,p)});for(const [b,seek] of seekBindings){if(lower.contains(b)||!b.isConnected){seek.dispose();seekBindings.delete(b)}}lower.replaceChildren();x.lower.forEach((slot,i)=>{const b=node("button",caption(slot),lower),row=Math.floor(i/5),c=i%5,n=x.lower[row*5+4]?5:4;
- if(c===4){b.dataset.r13Fifth="";b.hidden=!slot}
- b.style.gridRow="auto";b.style.gridColumn="auto";
+ function render(){clearLayoutDrag();root.classList.toggle("r10-editing",Boolean(draft));doneRibbon.disabled=pending;optionsButton.disabled=pending;cancelRibbon.disabled=pending;const x=(draft||saved).layout;slotGroups.forEach((row,i)=>{row.style.setProperty("--r13-cols",3);row.dataset.yosSlotRow="true"});upper.forEach((b,i)=>{const p={area:"upper",index:i},slot=x.upper[i],label=caption(slot);b.textContent=label;const group=groupSlots.find(ids=>ids.includes(i)),cell=group.indexOf(i);b.hidden=!showSlot(cell,group.map(j=>x.upper[j]),!!draft);b.dataset.glassEmpty=String(!slot);b.style.gridColumn=String(cell%3+1);b.style.gridRow=String(Math.floor(cell/3)+1);delete b.dataset.r13Color;delete b.dataset.r13Kind;const d=(i>=8||["rewind","play","pause","fastForward","prev","next"].includes(slot?.action))&&slot?.kind==="remote"&&slot.device==="tv"&&!slot.label&&!slot.icon?({rewind:"M11 6 3 12l8 6zM21 6l-8 6 8 6z",fastForward:"M3 6l8 6-8 6zM13 6l8 6-8 6z",prev:"M4 6v12m15-12-9 6 9 6z",play:"M8 6l11 6-11 6z",pause:"M9 6v12m6-12v12",next:"M20 6v12M5 6l9 6-9 6z"}[slot.action]):null;if(d){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",d);svg.append(path);b.replaceChildren(svg)}if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",label);b.dataset.glassIcon=x.upper[i]?.kind==="remote"&&x.upper[i]?.device==="tv"&&(!x.upper[i].icon||x.upper[i].icon==="default")?(["back","home","quick","input","volumeDown","mute","volumeUp","stop"].includes(x.upper[i].action)?x.upper[i].action:""):"";b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="upper"&&selected.index===i);bind(b,p)});for(const [b,seek] of seekBindings){if(lower.contains(b)||!b.isConnected){seek.dispose();seekBindings.delete(b)}}lower.replaceChildren();Array.from({length:draft?Math.min(60,Math.ceil(x.lower.length/3)*3):visibleCount(x.lower)},(_,i)=>x.lower[i]||null).forEach((slot,i)=>{const b=node("button",caption(slot),lower);b.hidden=false;
+ b.style.gridRow=String(Math.floor(i/3)+1);b.style.gridColumn=String(i%3+1);
  b.dataset.glassEmpty=String(!slot);if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",caption(slot));b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="lower"&&selected.index===i);bind(b,{area:"lower",index:i})});edit.disabled=!loaded||pending;document.getElementById("homeLayoutOpen").disabled=!loaded||pending||!!draft;reload.disabled=pending||!!draft;cancel.disabled=pending;save.disabled=pending||!loaded;assign.disabled=pending||!loaded||!selected;add.disabled=pending||!loaded;reset.disabled=pending||!loaded;place()}
  function load(){if(homeBusy||pending||draft)return;pending=true;setLayoutStatus("読込中…");render();homeSend("layoutLoad")}
  edit.onclick=()=>start();document.getElementById("homeLayoutOpen").onclick=()=>start();reload.onclick=load;cancel.onclick=()=>{if(pending||homeBusy)return;finish();setLayoutStatus(loaded?"変更取消":"再読込してください")};
@@ -3612,7 +3629,7 @@ function unifiedSlots(allow,presets){
   return o;
  }
  function validate(x){
-  if(!x||x.schema!==1||!Array.isArray(x.upper)||![8,12,20,25].includes(x.upper.length)||!Array.isArray(x.lower)||x.lower.length<8||x.lower.length>60||typeof x.seeded!=="boolean")throw Error("invalid layout");
+  if(!x||x.schema!==1||!Array.isArray(x.upper)||![8,12,20,25,30].includes(x.upper.length)||!Array.isArray(x.lower)||x.lower.length<8||x.lower.length>60||typeof x.seeded!=="boolean")throw Error("invalid layout");
   const old=x.upper.length<20,upper=x.upper.map(clean),lower=x.lower.map(clean);
   if(upper.length===8)upper.push(...["rewind","play","pause","fastForward"].map(action=>({kind:"remote",device:"tv",action})));
   if(old){
@@ -3629,6 +3646,7 @@ function unifiedSlots(allow,presets){
    }
    upper.push(null);
   }
+  while(upper.length<30)upper.push(null);
   if(x.flexRows!==true){
    const n=x.cols===5?5:4,input=lower.splice(0);
    for(let i=0;i<input.length;i+=n){const row=input.slice(i,i+n);while(row.length<5)row.push(null);lower.push(...row)}
@@ -3668,7 +3686,7 @@ function homeLayoutStore(core,kc){
    slots[8].action="rewind";slots[11].action="fastForward";
   }
   return {raw,value:validate(candidate)}}
- function save(base,next){const old=read(),previous=kc.contains(key)?old.raw:null;if(old.raw!==base)throw Error("設定が変更されています。読み直してください");const value=validate(next),raw=JSON.stringify(value);if(raw.length>32000)throw Error("設定が大きすぎます");
+ function save(base,next){const old=read(),previous=kc.contains(key)?old.raw:null;if(old.raw!==base)throw Error("設定が変更されています。読み直してください");const value=validate(next),persisted=value.layout.upper.slice(25).every(x=>x===null)?{...value,layout:{...value.layout,upper:value.layout.upper.slice(0,25)}}:value,raw=JSON.stringify(persisted);if(raw.length>32000)throw Error("設定が大きすぎます");
   try{kc.set(key,raw);if(kc.get(key)!==raw)throw Error("保存読戻し失敗")}catch(e){try{if(previous===null){if(kc.contains(key))kc.remove(key);if(kc.contains(key))throw Error("restore")}else{kc.set(key,previous);if(kc.get(key)!==previous)throw Error("restore")}}catch(_){throw Error("保存失敗・復旧未確認。再読込してください")}throw Error("保存失敗・旧設定を保持")}
   return {raw,value}
  }
@@ -3676,7 +3694,7 @@ function homeLayoutStore(core,kc){
 }
 const homeLayoutNative=homeLayoutStore(unifiedSlots(yosSlotAllow,yosSlotPresets),Keychain);
 async function executeHomeSlot(request,record,core,deps){
- const pos=request?.pos;if(!pos||!["upper","lower"].includes(pos.area)||!Number.isInteger(pos.index)||pos.index<0||pos.index>=(pos.area==="upper"?25:60))throw Error("不正な位置");
+ const pos=request?.pos;if(!pos||!["upper","lower"].includes(pos.area)||!Number.isInteger(pos.index)||pos.index<0||pos.index>=(pos.area==="upper"?30:60))throw Error("不正な位置");
  const slot=core.clean(request.slot);if(slot===null||deps.closed())throw Error("未登録または画面終了");
  if(record.raw!==request.base)throw Error("配置変更・再読込してください");
  const saved=record.value?.layout;
