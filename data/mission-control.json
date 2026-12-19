@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-19T22:51:03+09:00",
+  "updated_at": "2026-12-19T23:08:36+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -215,6 +215,13 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-20d6d5f3f971",
+      "title": "YOS HOME: add separate local bookmarks, saved videos and URL tiles",
+      "completed_at": "2026-12-19T14:07:31Z",
+      "result": "GitHub mainへ反映（20d6d5f）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/20d6d5f3f97116d881bd063781620926252351a5"
+    },
+    {
       "id": "github-commit-1199e2eed71c",
       "title": "YOS HOME: pin joystick directly below TV search",
       "completed_at": "2026-12-19T13:50:19Z",
@@ -241,13 +248,6 @@
       "completed_at": "2026-12-19T13:09:34Z",
       "result": "GitHub mainへ反映（376eac0）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/376eac0cb41402cf6e41e8cc587dddb46d2d9516"
-    },
-    {
-      "id": "github-commit-88e773f010bc",
-      "title": "Update existing YOS Common Installer to v1.1 guarded 43-entry transition",
-      "completed_at": "2026-12-19T13:07:34Z",
-      "result": "GitHub mainへ反映（88e773f）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/88e773f010bc7a70e81e788c85672d07f09150d8"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-19T22:51:03+09:00",
+      "last_update": "2026-12-19T23:08:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-19T22:51:03+09:00",
+      "last_update": "2026-12-19T23:08:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-19T22:51:03+09:00",
+      "last_update": "2026-12-19T23:08:36+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "3c7cd4df6a2b5ad8be97077db39d836d28d2fb3afb6da60f8f64214e36a4e3f0"
+  "github_snapshot_hash": "51bf6699638cace82ce62d671cdabca0df71318ac019f32f40060d5275c8db45"
 }
