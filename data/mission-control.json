@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-19T19:55:01+09:00",
+  "updated_at": "2026-12-19T20:01:39+09:00",
   "updated_by": "GitHub Actions",
   "source_of_truth": {
     "repository": "yskn0008-bot/ProjectY",
@@ -215,6 +215,27 @@
   ],
   "recently_completed": [
     {
+      "id": "github-commit-71e7f1c0d0a5",
+      "title": "Pin real empty slot layouts for joystick and D-pad",
+      "completed_at": "2026-12-19T11:00:47Z",
+      "result": "GitHub mainへ反映（71e7f1c）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/71e7f1c0d0a5d50e8ecf7daa6fdb0ed319128d6e"
+    },
+    {
+      "id": "github-commit-46a5da958201",
+      "title": "YOS HOME: persist real three-column empty cells and direct tap/drop",
+      "completed_at": "2026-12-19T11:00:26Z",
+      "result": "GitHub mainへ反映（46a5da9）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/46a5da958201b48eae55613c41ed0a63f34f8cbe"
+    },
+    {
+      "id": "github-commit-4648b6396410",
+      "title": "YOS HOME: persist real three-column empty cells and direct tap/drop",
+      "completed_at": "2026-12-19T11:00:24Z",
+      "result": "GitHub mainへ反映（4648b63）",
+      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/4648b6396410c6cbfc7f4f1c86468dc87eb1dc73"
+    },
+    {
       "id": "github-commit-03e3a9d7bb52",
       "title": "Pin three-column joystick layout in Common Installer 2",
       "completed_at": "2026-12-19T10:53:58Z",
@@ -227,27 +248,6 @@
       "completed_at": "2026-12-19T10:53:40Z",
       "result": "GitHub mainへ反映（a801cbb）",
       "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/a801cbb2ff5f136bcfe97726bceb808d74dd9d29"
-    },
-    {
-      "id": "github-commit-f30277cd6216",
-      "title": "Pin compact editable joystick layout in Common Installer 2",
-      "completed_at": "2026-12-19T10:45:12Z",
-      "result": "GitHub mainへ反映（f30277c）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/f30277cd6216fd89f3f45aa5c35f61460b55388d"
-    },
-    {
-      "id": "github-commit-5d84c7b5fa2a",
-      "title": "YOS HOME: expose empty editable slots and prevent row wrapping",
-      "completed_at": "2026-12-19T10:44:56Z",
-      "result": "GitHub mainへ反映（5d84c7b）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/5d84c7b5fa2afec448f8df333f0cbedb9b1ba2d4"
-    },
-    {
-      "id": "github-commit-7bab969c8e81",
-      "title": "Pin eight-direction YOS HOME joystick test in Common Installer 2",
-      "completed_at": "2026-12-19T10:35:47Z",
-      "result": "GitHub mainへ反映（7bab969）",
-      "source_url": "https://github.com/yskn0008-bot/ProjectY/commit/7bab969c8e812924d3e6b0871e7ba99c6a95d0f8"
     },
     {
       "id": "complete-002",
@@ -284,7 +284,7 @@
         "https://github.com/yskn0008-bot/ProjectY/pull/5",
         "https://github.com/yskn0008-bot/ProjectY/pull/6"
       ],
-      "last_update": "2026-12-19T19:55:01+09:00",
+      "last_update": "2026-12-19T20:01:39+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -365,7 +365,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY"
       ],
-      "last_update": "2026-12-19T19:55:01+09:00",
+      "last_update": "2026-12-19T20:01:39+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -388,7 +388,7 @@
       "source_links": [
         "https://github.com/yskn0008-bot/ProjectY/pulls"
       ],
-      "last_update": "2026-12-19T19:55:01+09:00",
+      "last_update": "2026-12-19T20:01:39+09:00",
       "updated_by": "GitHub Actions"
     },
     {
@@ -470,5 +470,5 @@
       "updated_by": "YOS"
     }
   ],
-  "github_snapshot_hash": "70728c6a916b47c9e6a4170a01784e7ba1ea6e6e669d4c34ba5e895018206216"
+  "github_snapshot_hash": "b3c6729cb835a7305edf5273f98b91f81fbbb0534cc11de17b4d890683938346"
 }
