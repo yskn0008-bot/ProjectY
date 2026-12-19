@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: gray; icon-glyph: arrow-down-circle;
 // YOS_SCRIPT_NAME: YOS Common Installer
-// YOS Common Installer v1.1 (2026-12-19; 43-entry transition compatibility; same entry and receipts).
+// YOS Common Installer v1.2 (2026-12-19; lazy menu, pinned catalog cache; same entry and receipts).
 // Full staged catalog and immutable sources use private Notion, with existing receipts and rollback.
 const OWNER='yskn0008-bot/ProjectY';
 const ROOT='https://raw.githubusercontent.com/'+OWNER+'/';
@@ -481,16 +481,29 @@ async function diagnoseDuplicate(entry,existing,desiredHash=entry.sha256){
 // guarded engine and receipt format; the existing second installer remains compatible.
 const OFFLINE_MANIFEST="YOS_NOTION_CATALOG_FULL_V2\n{\"schema\":1,\"source\":\"notion-full-staged\",\"primary\":{\"schema\":1,\"repository\":\"yskn0008-bot/ProjectY\",\"targets\":[{\"id\":\"timeline-auto\",\"name\":\"YOS Timeline Auto\",\"path\":\"ios-app/scriptable/YOS Timeline Auto.js\",\"commit\":\"230975fcc61370e0de3fc0fc9161a047a849b8ff\",\"sha256\":\"2e1002ee004576680ab3dc0c2fe68573f6c97907027d8a304536d2d2222ef5d0\"},{\"id\":\"journal\",\"name\":\"YOS JOURNAL\",\"path\":\"ios-app/scriptable/YOS JOURNAL.js\",\"commit\":\"200b35f2c8eb7c245cbce43c6008178075997ef2\",\"sha256\":\"bf92f564e445ed98c3cab577224666b03ea6ef5eba769f191a9e11369f7e59a4\"},{\"id\":\"daystream-preview\",\"name\":\"YOS DAYSTREAM Timeline 開発確認 20261105\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Timeline 開発確認 20261105.js\",\"commit\":\"97b420ffcccc53ff4538a764355f76fe683bb160\",\"sha256\":\"883ed5195eb03ef649748a22c0612f6b956339db6702874f519028dd7c520c9d\"},{\"id\":\"daystream-glass-20261111\",\"name\":\"YOS DAYSTREAM Glass 検証 20261111\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Glass 検証 20261111.js\",\"commit\":\"a072140d39aae8bd407fe6e63af438c2e48fdc0e\",\"sha256\":\"7f7631f47d4e6656b7ac71b923d052c6489520a18ab8f18db0f3755f8546248a\"},{\"id\":\"timeline-charcoal-20261111\",\"name\":\"YOS Timeline Charcoal 確認 20261111\",\"path\":\"ios-app/scriptable/YOS Timeline Charcoal 確認 20261111.js\",\"commit\":\"77ccee0b08538d7ad2c3939625a83fee0fe89a4f\",\"sha256\":\"22a59870dc28edd6c49056bc5347233d2bccc0ba4c43c5264a0a0e4e8eec0e97\"},{\"id\":\"bravia-smart-power\",\"name\":\"YOS BRAVIA Smart Power\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Smart Power.js\",\"commit\":\"e924cf1792098ec32dcdce61395ec409af94862b\",\"sha256\":\"7812eb72e5373aeac3aa16402ca16d34c77d68707ac145b1504498c0d9a4c7a2\"},{\"id\":\"remote-direct-actions\",\"name\":\"YOS Remote Direct Actions\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Direct Actions.js\",\"commit\":\"fe3149177b95616b78742f70d01eb4b50c9476a0\",\"sha256\":\"ee8959104a4d239b8b277fa368824a8810a03e682183a18d95b90dd99fd64d9b\"},{\"id\":\"remote-power-toggle\",\"name\":\"YOS Remote Power Toggle\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Power Toggle.js\",\"commit\":\"78babcb2e338adc264382fca5865644b38781cc2\",\"sha256\":\"3faf56811245c177224b67f03360ccffcfcae903e3b6e94020824dc2db5ac98b\"},{\"id\":\"tapo-h110-core\",\"name\":\"YOS Tapo H110 Core\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Tapo H110 Core.js\",\"commit\":\"2ebb071057aeb2014ead27cb36a0479711cd8516\",\"sha256\":\"fcb0ae8627fcb36be009a9d0f6d3c059256c9a3c2b836059276ffcbdb147f19e\"},{\"id\":\"sleep-scene\",\"name\":\"YOS Sleep Scene\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Sleep Scene.js\",\"commit\":\"23b09502ea5b4fd854d4e055c393aaca804938a0\",\"sha256\":\"7daf038a551ff9d01f2344a60509bcfd4640238b4f4942e4d0320bb204445357\"},{\"id\":\"journal-book\",\"name\":\"YOS Journal Book\",\"path\":\"ios-app/scriptable/YOS Journal Book.js\",\"commit\":\"459f1c76c1a76ab87bb9221906b98b5f4ee1bbc8\",\"sha256\":\"3423e5853c6d30d75f8603bb015dbac9863bab700c6821cc89f1a614ac65a6ac\"},{\"id\":\"journal-notion-bridge\",\"name\":\"YOS Journal Notion Bridge\",\"path\":\"ios-app/scriptable/YOS Journal Notion Bridge.js\",\"commit\":\"f14674bfc52926e66e1f22d8490de23f6a2ba079\",\"sha256\":\"b47f46b56fc528353e0032d370bc56c6c004cf2490fb0af47c864a24e1721870\"},{\"id\":\"life-calendar-sync\",\"name\":\"YOS Life Calendar Sync\",\"path\":\"ios-app/scriptable/YOS Life Calendar Sync.js\",\"commit\":\"bb17b5af8f009fdbcb6c6d4c542edf7b79be6f6c\",\"sha256\":\"d3ed090e8a7ec8df84a744f1610ef209515578baed2e70700eb20313593df0a2\"},{\"id\":\"calendar-notion\",\"name\":\"YOS Calendar Notion\",\"path\":\"ios-app/scriptable/YOS Calendar Notion.js\",\"commit\":\"ff6589c359bc836e3b68ff937b5bee0e27607c27\",\"sha256\":\"7153bfcc066c3a357b2f1e44f03804417e0534861149a55f03c14dd85eb2aaf6\"},{\"id\":\"clarity-inbox-bridge\",\"name\":\"YOS Clarity Inbox Bridge\",\"path\":\"ios-app/scriptable/YOS Clarity Inbox Bridge.js\",\"commit\":\"eef480b98df270a4c0b08e7fda7b85a13bcc0409\",\"sha256\":\"473c6d5cba79aaa0066f3db9422116a7876dbebcda0f65c50a71d91f80b6b61f\"},{\"id\":\"daystream-notion\",\"name\":\"YOS DAYSTREAM Notion\",\"path\":\"ios-app/scriptable/YOS DAYSTREAM Notion.js\",\"commit\":\"33a1975d7be4d83e153fd8bd33670c671e493827\",\"sha256\":\"b2e5feec54752889b15a879cfdfba6a9b215a93f2a27b601e274fdcb034248e3\"},{\"id\":\"ikemen-magazine\",\"name\":\"YOS イケメン攻略本\",\"path\":\"ios-app/scriptable/YOS イケメン攻略本.js\",\"commit\":\"7c94cb39f25c3ec513167063514d4eb19346a48c\",\"sha256\":\"41dbc735247e3241a35ec0ccb0bfe141cb684b1f0bc98489104484916ff70281\"},{\"id\":\"bravia-picture-check\",\"name\":\"YOS BRAVIA Picture Check\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Picture Check.js\",\"commit\":\"71504b0e8a7b51e6b403a312437c37152a7e7e20\",\"sha256\":\"e202fa7ecc4efcb0dd18dc5b4ad6cf788144a7775e83be2ac0a6868306e147b6\"},{\"id\":\"health-automation\",\"name\":\"YOS Health Automation\",\"path\":\"ios-app/scriptable/YOS Health Automation.js\",\"commit\":\"022655be1d3f19fd5046428b9ea404d3288e337e\",\"sha256\":\"63366cabebee9f5f8d0b1e0f5b78fa3a7de2fb2e67a2341e920663eca3e94f5b\"},{\"id\":\"bravia-picture-off\",\"name\":\"YOS BRAVIA Picture Off\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA Picture Off.js\",\"commit\":\"4b1ede82c2e1282f8441119371a0802331838c1e\",\"sha256\":\"a3fd9ef9193eb856ae3242626ae830d9020d8b4b2c2263cdc59d99fb8dc44a8d\"},{\"id\":\"remote-hub\",\"name\":\"リモコン\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Remote Hub.js\",\"commit\":\"696eb3bd9d0bc0faf147c55ee4e73aa1c1ae9f44\",\"sha256\":\"cf7b6f441db5e715feee185971c77b51e3c6945675fac71c13a6e7050072235a\"},{\"id\":\"shopping\",\"name\":\"YOS Shopping\",\"path\":\"ios-app/scriptable/YOS Shopping.js\",\"commit\":\"983fd98c9511ab68384e8cb765273de713d82bb4\",\"sha256\":\"349d360cdd61e0b36d8a29bf6a955cf621ec0f212f88180bfaa6d1f1202bf70f\"},{\"id\":\"scriptable-inventory\",\"name\":\"YOS Scriptable 棚卸し\",\"path\":\"ios-app/scriptable/YOS Scriptable 棚卸し.js\",\"commit\":\"fa6c7d41013dcc89e74f4afdff96eaf3630b07d0\",\"sha256\":\"bbc3b709a9c2a1c10908c5a3eb8b5dd65d1dccbe117c727fc6f12566d0feffad\"},{\"id\":\"bravia-picture-integration\",\"name\":\"YOS BRAVIA 画質統合\",\"path\":\"ios-app/scriptable/YOS BRAVIA 画質統合.js\",\"commit\":\"2b61b650314c3cd05b62287134971d3bfa12edfd\",\"sha256\":\"78056b332397e98d2351f093f7268593c471a9c0b01c14fbf838a2ba446f7ed2\"},{\"id\":\"yos-lists\",\"name\":\"YOS Lists\",\"path\":\"ios-app/scriptable/YOS Lists.js\",\"commit\":\"ed750c0487b6332dc38423d8b4adb68fd36d90b6\",\"sha256\":\"44c72eaf539d20696835df8125657af7f3e2f7610eb6e7a30f30d4ff4e4fd3e1\"},{\"id\":\"home-scenes\",\"name\":\"YOS Home Scenes\",\"path\":\"ios-app/scriptable/remote-widgets/YOS Home Scenes.js\",\"commit\":\"d87ff1f6d67d4d3e6f0b9a2a9df2710b87287b5f\",\"sha256\":\"88ab9e9bb79719168c4b52041c1dd219c43bde612b4ab398c51b2dcaa6d8aef3\"},{\"id\":\"common-installer-repair\",\"name\":\"YOS Common Installer 修復\",\"path\":\"ios-app/scriptable/YOS Common Installer 修復.js\",\"commit\":\"12742b3c88c7c6c32169ba4490eb1843b8c76bb2\",\"sha256\":\"e444ffce9096e3ef96afc1941dfd06246f5475da1af81a537263b98e9f678df4\"},{\"id\":\"bravia-picture-off-repair\",\"name\":\"YOS BRAVIA 消画安全復旧\",\"path\":\"ios-app/scriptable/remote-widgets/YOS BRAVIA 消画安全復旧.js\",\"commit\":\"eb844731556779c4689b3fec7c41772ca98dba99\",\"sha256\":\"7a923fa373b4675070b93cbea78bfa8bdc23c2725ca50a7683eecf52502e008e\"},{\"id\":\"remote-hub-quick-test\",\"name\":\"YOS Remote Hub Quick TEST\",\"path\":\"ios-app/scriptable/remote-widgets/quick-media/YOS Remote Hub Quick TEST.js\",\"commit\":\"1d412ee7381918d05703bc8d8b42e791a3b59e5a\",\"sha256\":\"2740cead1356849cf0028b39685c6ffc9c781482ac42d1f119b01825e4cf2df6\"},{\"id\":\"self\",\"name\":\"Self\",\"path\":\"ios-app/scriptable/Self.js\",\"commit\":\"219e6a7c48218a9a215c32ce74bb9aa3e17aa301\",\"sha256\":\"215e6aac5867219a587e50d41be26d548211b83e67446c9b6495fcfd9feccb60\"}],\"additional_targets\":[{\"id\":\"yos-taxi\",\"name\":\"YOS TAXI\",\"path\":\"ios-app/scriptable/YOS TAXI.js\",\"commit\":\"a19d8aca2fd1c267a925d9aad65ea1040ee461d8\",\"sha256\":\"1727864d6cde79f3b0018d5efa59bd0a228572f93bc26f75784807a3aa2f5de4\"},{\"id\":\"aion-memory-read\",\"name\":\"YOS CORE Memory Read\",\"path\":\"ios-app/scriptable/YOS CORE Memory Read.js\",\"commit\":\"05ed6a1525ef85ea4ba7994db60236fc4154fb90\",\"sha256\":\"776686d8edd81b9924985ed585bf9c69c7238d1568d9ea9198c22ab9e5e8468a\"},{\"id\":\"aion-output\",\"name\":\"YOS AION OUTPUT\",\"path\":\"ios-app/scriptable/YOS AION OUTPUT.js\",\"commit\":\"64542e18641cdc7e6aafbf97a958e67b7148786f\",\"sha256\":\"04250e00afe44af8874ff642f1dff8daedd957c27ce87b671877784d8e118ccd\"},{\"id\":\"discovery-preflight-test\",\"name\":\"YOS DISCOVERY 実行検証 TEST\",\"path\":\"ios-app/scriptable/YOS DISCOVERY 実行検証 TEST.js\",\"commit\":\"767f22428d1727a91d68c0ab211129649bc1f4fa\",\"sha256\":\"a809794671f190b70779a2586454007407f43b77cc9bfab5ef4af22753c2af7d\"},{\"id\":\"operation-unified-test\",\"name\":\"YOS 操作 診断 TEST\",\"path\":\"ios-app/scriptable/YOS 操作 診断 TEST.js\",\"commit\":\"a7f0426142ab769189519c82582b0763ddde205b\",\"sha256\":\"1002105e1a506fbff746cb9977cc2ae5cd7752ee1c0eb48c5534c29ef2aa8f3b\"},{\"id\":\"morning-today-note\",\"name\":\"YOS Today Note\",\"path\":\"ios-app/scriptable/YOS Today Note.js\",\"commit\":\"be82d8b41e0b8799b425e8bce3f229dc2c68e624\",\"sha256\":\"87b11dc93dd44d92b5a156cccd708b1771045761a6126953c275f8cdd9ba1e9b\"},{\"id\":\"journal-widget\",\"name\":\"YOS JOURNAL Widget\",\"path\":\"ios-app/scriptable/widget05/YOS JOURNAL Widget.js\",\"commit\":\"f366f883865748a8c496f2584556ef197d337d2e\",\"sha256\":\"4cedc130e81320b99e2aea78f179bbbd6235eca25cd10804d72b5c3b1caf4901\"},{\"id\":\"money-widget\",\"name\":\"YOS Widget money\",\"path\":\"ios-app/scriptable/YOS Widget money.js\",\"commit\":\"6b9f52f857419ade3d0ffc812da00da7524b2e37\",\"sha256\":\"1d5626eb029184e896626473fde1cb568973c42ebd1a7a3f560d77c183c4d57b\"}]},\"secondary\":{\"schema\":1,\"repository\":\"yskn0008-bot/ProjectY\",\"targets\":[]},\"morningRelease\":{\"id\":\"morning-today-note\",\"name\":\"YOS Today Note\",\"path\":\"ios-app/scriptable/YOS Today Note.js\",\"commit\":\"b8f88b2053219033f3a8ace38908ff14e8887f69\",\"sha256\":\"b8f88b2053219033f3a8ace38908ff14e8887f6978ad07439b7880fe1a74d3b9\"}}";
 let menuCatalogState='固定38件・未照合';
-async function unifiedTargets(chosenId){
-  // Only the single live manifest becomes visible. Staged blocks never authorize an install.
-  // When Notion cannot be read, keep the original pinned offline 38-entry view; do not promote the staged 43.
+function menuCachePath(fm){return fm.joinPath(fm.documentsDirectory(),'.yos-installer-menu-v12.json');}
+function cachedMenu(){
   try{
-    const m=parseFullManifest(await fullRows());
+    const fm=FileManager.local(),p=menuCachePath(fm);
+    if(fm.fileExists(p)){
+      const raw=fm.readString(p),m=parseFullManifest([raw]);
+      menuCatalogState='固定'+m.targets.length+'件・キャッシュ（配布未照合）';
+      return m.targets;
+    }
+  }catch(_){}
+  menuCatalogState='固定38件・配布未照合';
+  return parseFullManifest([OFFLINE_MANIFEST]).targets;
+}
+async function unifiedTargets(chosenId,refresh=false){
+  if(!chosenId&&!refresh)return cachedMenu();
+  try{
+    const rows=await fullRows(),m=parseFullManifest(rows);
+    try{const fm=FileManager.local();fm.writeString(menuCachePath(fm),rows.find(x=>x.startsWith("YOS_NOTION_CATALOG_FULL_V2\n")));}catch(_){}
     menuCatalogState='固定'+m.targets.length+'件・照合済み';
     return m.targets;
-  }catch(_){
-    menuCatalogState='固定38件・配布未照合';
-    return parseFullManifest([OFFLINE_MANIFEST]).targets;
+  }catch(e){
+    if(refresh)throw e;
+    return cachedMenu();
   }
 }
 function filterTargets(targets,query){
@@ -540,12 +553,12 @@ async function chooseUnifiedTarget(targets){
     return i>=0?targets[i]:undefined;
   }
   const table=new UITable();table.showSeparators=true;
-  const statuses=new Map();for(const t of targets)statuses.set(t.id,await inspectTarget(t));
+  const statuses=new Map();
   let query='',selected,filter='all';
   const draw=()=>{
     table.removeAllRows();
     const header=new UITableRow();header.isHeader=true;header.height=48;
-    header.addText('YOS Common Installer',menuCatalogState+' / '+[...statuses.values()].filter(x=>x.kind==='same').length+' 件一致');header.dismissOnSelect=false;table.addRow(header);
+    header.addText('YOS Common Installer',menuCatalogState);header.dismissOnSelect=false;table.addRow(header);
     const search=new UITableRow();search.height=54;search.addText(query?'検索：'+query:'検索', '名前・キーワードで絞り込み');search.dismissOnSelect=false;
     search.onSelect=async()=>{
       const a=new Alert();a.title='アプリを検索';a.addTextField('名前・キーワード',query);
@@ -553,11 +566,13 @@ async function chooseUnifiedTarget(targets){
       const i=await a.presentAlert();
       if(i===0||i===1){query=i===1?'':a.textFieldValue(0);draw();table.reload();}
     };table.addRow(search);
-    const statusRow=new UITableRow();statusRow.height=48;statusRow.addText(filter==='all'?'すべて表示':'要確認のみ','タップで表示切替');statusRow.dismissOnSelect=false;statusRow.onSelect=()=>{filter=filter==='all'?'attention':'all';draw();table.reload();};table.addRow(statusRow);
+    const refreshRow=new UITableRow();refreshRow.height=48;refreshRow.addText('配布一覧を更新','Notionの固定版を照合');refreshRow.dismissOnSelect=false;
+    refreshRow.onSelect=async()=>{try{fullRowsPromise=null;targets=await unifiedTargets('',true);statuses.clear();filter='all';draw();table.reload();}catch(e){await inform('一覧更新不可',String(e.message||e),null);}};table.addRow(refreshRow);
+    const statusRow=new UITableRow();statusRow.height=48;statusRow.addText(filter==='all'?'端末状態を確認':'すべて表示','全件確認は必要時のみ');statusRow.dismissOnSelect=false;statusRow.onSelect=async()=>{if(filter==='all'){for(const t of targets)statuses.set(t.id,await inspectTarget(t));filter='attention';}else filter='all';draw();table.reload();};table.addRow(statusRow);
     const visible=filterTargets(targets,query).filter(t=>filter==='all'||statuses.get(t.id)?.kind!=='same');
     if(!visible.length){const empty=new UITableRow();empty.addText('該当するアプリがありません','検索条件を変更してください');empty.dismissOnSelect=false;table.addRow(empty);}
     for(const t of visible){
-      const row=new UITableRow();row.height=58;row.addText(t.name,statuses.get(t.id)?.label||'確認不可');row.dismissOnSelect=true;
+      const row=new UITableRow();row.height=58;row.addText(t.name,statuses.get(t.id)?.label||'選択して確認');row.dismissOnSelect=true;
       row.onSelect=()=>{selected=t;};table.addRow(row);
     }
   };
@@ -630,6 +645,6 @@ try{
     entry=targets.find(x=>x.id===chosenId);
     if(!entry)throw Error('指定された配布IDが見つかりません');
   }else entry=await chooseUnifiedTarget(targets);
-  if(entry)await entryAction(entry);
+  if(entry){fullRowsPromise=null;await entryAction(entry);}
 }catch(error){await inform('YOS導入・更新は未完了',String(error.message||error)+'\n元のコードを確認してから再試行してください。',null)}
 finally{Script.complete()}
