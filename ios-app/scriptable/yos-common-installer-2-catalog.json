@@ -8,6 +8,13 @@
       "path": "ios-app/scriptable/remote-widgets/YOS HOME 方向キー TEST.js",
       "commit": "cd6cff2640655581fcd93f14c9b17027b50470d8",
       "sha256": "9e6db95df392b5ca5379839704c2d4ce4ce295339899f22afb9ec39620d08130"
+    },
+    {
+      "id": "home-joystick-test",
+      "name": "YOS HOME ジョイスティック TEST",
+      "path": "ios-app/scriptable/remote-widgets/YOS HOME ジョイスティック TEST.js",
+      "sha256": "0a29f4e44bf098f051840489d7fe52ad28c6b075f6d359646e5f55a679e1fd82",
+      "commit": "1f9a8a7086d15f09aa97b93589a107728bfc52af"
     }
   ]
 }
