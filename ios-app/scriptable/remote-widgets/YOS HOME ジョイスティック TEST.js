@@ -12,7 +12,7 @@
 // Light brightness: tap stays one step; sustained hold uses two IR commands per round trip after the first step.
 
 
-/* YOS HOME JOYSTICK R23.24 — joystick follows directly below TV search in every placement. */
+/* YOS HOME JOYSTICK R23.25 — separate local bookmarks and saved videos on TV remote; no appliance routing. */
 /* YOS HOME JOYSTICK R23.20 — three-column compact flow, real editing slots. */
 /* YOS HOME JOYSTICK R23.19 — real empty slots and compact five-column layout. */
 /* YOS HOME JOYSTICK R23.18 — eight-direction cursor, serial cardinal IRCC commands. */
@@ -87,12 +87,13 @@ function sharedSlotResolve(id){
 }
 function sharedWidgetTile(slot,area,index){
  const remoteLabels={power:["電源","power"],home:["TVホーム","house"],input:["入力","rectangle.portrait.and.arrow.right"],quick:["クイック","bolt"],menu:["メニュー","line.3.horizontal"],back:["戻る","arrow.uturn.backward"],up:["上","chevron.up"],down:["下","chevron.down"],left:["左","chevron.left"],right:["右","chevron.right"],confirm:["決定","circle"],pictureOff:["画面消","moon"],channelUp:["CH＋","chevron.up"],channelDown:["CH−","chevron.down"]};
- const locals={homeControl:["家電ホーム","house"],audio:["音声出力","headphones"],presets:["画質プリセット","slider.horizontal.3"],guide:["画質の見本","book"],saved:["保存画質","star"],editor:["画質調整","slider.horizontal.3"]};
+ const locals={mediaBookmarks:["ブックマーク","bookmark"],mediaVideos:["保存動画","play.rectangle"],homeControl:["家電ホーム","house"],audio:["音声出力","headphones"],presets:["画質プリセット","slider.horizontal.3"],guide:["画質の見本","book"],saved:["保存画質","star"],editor:["画質調整","slider.horizontal.3"]};
  const custom={power:"power",home:"house",tv:"tv",sun:"sun.max",moon:"moon",lamp:"lamp.floor",snow:"snowflake",play:"play.fill",stop:"stop.fill",volume:"speaker.wave.2",star:"star",film:"film",bolt:"bolt",shortcut:"arrow.up.right"};
  if(!slot)return ["","tv",null,"",null,"#888888"];
  let label,icon;
  if(slot.kind==="remote"){const tile=[...widgetTV,...widgetLight,...widgetAC,...widgetFloor].find(x=>x[1]===slot.device&&x[2]===slot.action);[label,icon]=tile?[tile[0],tile[3]]:(slot.device==="tv"?remoteLabels[slot.action]:null)||[slot.action,"circle"];if(slot.device!=="tv")label=widgetPages[slot.device][0]+" "+label}
  else if(slot.kind==="local"){[label,icon]=locals[slot.id]||[slot.id,"circle"]}
+ else if(slot.kind==="url"){label=slot.title;icon="link"}
  else if(slot.kind==="feature"){label=slot.id==="broadcast"?"テレビ放送":"HDMI "+slot.id.slice(-1);icon="tv"}
  else if(slot.kind==="preset"){label=({day:"昼",night:"夜",movie:"映画"})[slot.id]||"追加"+slot.id.slice(-1);icon=({day:"sun.max",night:"moon",movie:"film"})[slot.id]||"star"}
  else if(slot.kind==="scene"){const tile=widgetScenes.find(x=>x[2]==="scene-"+slot.mode);label=tile?.[0]||slot.mode;icon=tile?.[3]||"moon"}
@@ -1127,6 +1128,10 @@ html,body,#yosHome,#homeSettings,.page{background:#000!important;color:#fff}
 [data-panel="tv"] [data-home-slot] svg{width:20px!important;height:20px!important}
 [data-panel="tv"] [data-home-slot] span{max-width:100%;overflow-wrap:anywhere}
 [data-panel="tv"] #homeFlickPad{margin:3px 0!important;grid-column:1/-1;min-width:0}
+[data-panel="tv"] #homeMediaFallback:not([hidden]){display:flex;align-items:center;justify-content:flex-end;gap:6px}
+[data-panel="tv"] #homeMediaFallback[hidden],[data-panel="tv"] #homeMediaFallback button[hidden]{display:none!important}
+#homeMediaFallback button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border:1px solid #454a56;border-radius:12px;background:#151821;color:#eef4ff;font-size:12px}
+#homeMediaFallback svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none}
 .r25-pad-drop-line{position:fixed;z-index:102;height:3px;pointer-events:none;background:#e8be7a;border-radius:4px;box-shadow:0 0 0 1px #2e281f}
 [data-panel="tv"] #tvTextEntry{display:grid!important;grid-template-columns:minmax(0,1fr) 64px;grid-template-rows:minmax(0,1fr);grid-column:1/-1;gap:5px;align-items:stretch;margin:0!important;box-sizing:border-box;height:clamp(44px,5.8dvh,52px);min-height:44px;min-width:0;width:100%;overflow:visible!important}
 [data-panel="tv"] #tvTextEntry>input,[data-panel="tv"] #tvTextEntry>button{box-sizing:border-box;height:100%!important;min-height:44px!important;max-height:none!important}
@@ -2103,6 +2108,15 @@ function installHomeLauncher(){
 installHomeLauncher();
 
 function unifiedSlots(allow,presets){
+ function cleanHomeURL(raw){
+ if(typeof raw!=="string")return "";const s=raw.trim();
+ if(!s||s.length>2048||/[\\s\\\\\\x00-\\x1f\\x7f]/.test(s))return "";
+ const m=/^https?:\\/\\/([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?(?=[/?#]|$)/i.exec(s);
+ if(!m||m[1].length>253||m[2]&&(Number(m[2])<1||Number(m[2])>65535))return "";
+ const host=m[1].replace(/\\.$/,"");
+ if(!host||!host.split(".").every(p=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)))return "";
+ return s;
+}
  const defaults=["back","home","quick","input","volumeDown","mute","volumeUp","stop"];
  const newKeys=[...["day","night","movie"].map(id=>({kind:"preset",id})),{kind:"local",id:"audio"}];
  const scenes=["departure","arrival","sleep","wake","night","movie","relax","clean","focus"];
@@ -2115,10 +2129,11 @@ function unifiedSlots(allow,presets){
   if(x.kind==="remote"){if(!own(allow,x.device)||!allow[x.device].includes(x.action))throw Error("invalid command");o.device=x.device;o.action=x.action}
   else if(x.kind==="app"){if(!safeText(x.title,60))throw Error("invalid app");o.title=x.title}
   else if(x.kind==="shortcut"){if(!safeText(x.name,100))throw Error("invalid shortcut");o.name=x.name}
+  else if(x.kind==="url"){const url=cleanHomeURL(x.url);if(!url||!safeText(x.title,64))throw Error("invalid link");o.title=x.title;o.url=url}
   else if(x.kind==="scene"){if(!scenes.includes(x.mode))throw Error("invalid scene");o.mode=x.mode}
   else if(x.kind==="preset"){if(!presets.includes(x.id))throw Error("invalid preset");o.id=x.id}
   else if(x.kind==="feature"){if(!["hdmi1","hdmi2","hdmi3","hdmi4","broadcast"].includes(x.id))throw Error("invalid feature");o.id=x.id}
-  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
+  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl","mediaBookmarks","mediaVideos"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
   else throw Error("invalid kind");
   if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose","cyan","orange","coral","indigo","slate"].includes(x.color))throw Error("invalid color");o.color=x.color}
   if(x.label!==undefined){if(!safeText(x.label,24))throw Error("invalid label");o.label=x.label}
@@ -2210,11 +2225,11 @@ function unifiedHomeUI(){
  const opLabel=(d,a)=>d==="tv"?(meta(a)?.label||({"pictureOff":"消画",on:"電源 入",off:"電源 切",brightnessDown:"明るさ−",brightnessUp:"明るさ＋",sharpnessDown:"シャープ−",sharpnessUp:"シャープ＋",contrastDown:"コントラスト−",contrastUp:"コントラスト＋"}[a])||a):(labels[d]?.[a]||a);
  const featureLabel={hdmi1:"HDMI 1",hdmi2:"HDMI 2",hdmi3:"HDMI 3",hdmi4:"HDMI 4",broadcast:"テレビ放送"};
  const presetLabel={day:"昼",night:"夜",movie:"映画",extra1:"追加1",extra2:"追加2",extra3:"追加3",extra4:"追加4",extra5:"追加5"};
- function caption(x){if(x&&x.kind==="remote"&&x.device==="tv"&&!x.label&&(!x.icon||x.icon==="default"))return opLabel("tv",x.action);if(!x)return "＋ 空き";return (glyph[x.icon]||"")+" "+(x.label||(x.kind==="remote"?homeDevices[x.device]+" "+opLabel(x.device,x.action):x.kind==="app"?x.title:x.kind==="shortcut"?x.name:x.kind==="scene"?homeLabels[x.mode]:x.kind==="local"?localLabel[x.id]:x.kind==="feature"?featureLabel[x.id]:presetLabel[x.id]))}
+ function caption(x){if(x&&x.kind==="remote"&&x.device==="tv"&&!x.label&&(!x.icon||x.icon==="default"))return opLabel("tv",x.action);if(!x)return "＋ 空き";return (glyph[x.icon]||"")+" "+(x.label||(x.kind==="remote"?homeDevices[x.device]+" "+opLabel(x.device,x.action):["app","url"].includes(x.kind)?x.title:x.kind==="shortcut"?x.name:x.kind==="scene"?homeLabels[x.mode]:x.kind==="local"?localLabel[x.id]:x.kind==="feature"?featureLabel[x.id]:presetLabel[x.id]))}
  function refreshChoices(){let entries=[];switch(slotType.value){case"remote":entries=Object.entries(yosSlotAllow).flatMap(([d,as])=>as.map(a=>[d+":"+a,homeDevices[d]+" "+opLabel(d,a)]));break;case"app":entries=apps.filter((a,i)=>apps.findIndex(x=>x.title===a.title)===i&&apps.filter(x=>x.title===a.title).length===1).map(a=>[a.title,a.title]);break;case"scene":entries=Object.entries(homeLabels);break;case"preset":entries=yosSlotPresets.map(id=>[id,presetLabel[id]]);break;case"local":entries=Object.entries(localLabel);break;case"feature":entries=Object.entries(featureLabel);break}
  options(choice,entries);choice.hidden=["empty","shortcut"].includes(slotType.value);name.hidden=slotType.value!=="shortcut";label.hidden=ico.hidden=slotType.value==="empty";
  }
- function unifiedEntries(){const out=[["empty","","空き枠"]];for(const [d,as] of Object.entries(yosSlotAllow))for(const a of as)out.push(["remote",d+":"+a,homeDevices[d]+" "+opLabel(d,a)]);for(const a of apps)if(apps.filter(x=>x.title===a.title).length===1)out.push(["app",a.title,"アプリ："+a.title]);for(const [id,l] of Object.entries(homeLabels))out.push(["scene",id,"生活："+l]);for(const id of yosSlotPresets)out.push(["preset",id,presetLabel[id]]);for(const [id,l] of Object.entries(localLabel))out.push(["local",id,l]);for(const [id,l] of Object.entries(featureLabel))out.push(["feature",id,l]);out.push(["shortcut","","ショートカット（名前入力）"]);return out}
+ function unifiedEntries(){const out=[["empty","","空き枠"]];for(const [d,as] of Object.entries(yosSlotAllow))for(const a of as)out.push(["remote",d+":"+a,homeDevices[d]+" "+opLabel(d,a)]);for(const a of apps)if(apps.filter(x=>x.title===a.title).length===1)out.push(["app",a.title,"アプリ："+a.title]);for(const [id,l] of Object.entries(homeLabels))out.push(["scene",id,"生活："+l]);for(const id of yosSlotPresets)out.push(["preset",id,presetLabel[id]]);for(const [id,l] of Object.entries(localLabel))out.push(["local",id,l]);for(const [id,l] of Object.entries(featureLabel))out.push(["feature",id,l]);out.push(["shortcut","","ショートカット（名前入力）"],["url","","URLリンク（直接開く）"]);return out}
  function refreshUnified(){const k=slotType.value,v=["empty","shortcut"].includes(k)?"":choice.value;const key=JSON.stringify([k,v]);const items=unifiedEntries().map(([kind,val,caption])=>[JSON.stringify([kind,val]),caption]);if(!items.some(([id])=>id===key))items.push([key,"現在の登録（一覧未取得）"]);options(unifiedChoice,items);unifiedChoice.value=key;choice.hidden=true}
  unifiedChoice.onchange=()=>{if(!draft||!selected||pending)return;const [k,v]=JSON.parse(unifiedChoice.value);slotType.value=k;refreshChoices();if(k!=="empty"&&k!=="shortcut"){if(!Array.from(choice.options).some(o=>o.value===v))options(choice,[[v,v]]);choice.value=v}if(k!=="shortcut")name.value="";refreshUnified()};
  slotType.onchange=refreshChoices;
@@ -2246,14 +2261,14 @@ function unifiedHomeUI(){
   button.addEventListener("pointerup",e=>{if(start&&start[0]===e.pointerId&&Math.hypot(e.clientX-start[1],e.clientY-start[2])<=9&&!button.disabled){start=null;e.preventDefault();button.click()}});
  }
  for(const el of [unifiedChoice,slotType,choice,name,label,ico,assign,save,cancel,reset,...fcontrols.map(e=>e.parentElement)]){el.hidden=true;el.dataset.r10Internal="1"}
- const cats=[["input","⇥","入力"],["picture","◐","画質"],["audio","◖))","音声"],["tv","▣","テレビ"],["home","⌂","家電"],["app","▦","アプリ"],["scene","☾","シーン"],["shortcut","↗","ショートカット"],["empty","＋","空き"]];
+ const cats=[["media","▣","メディア"],["input","⇥","入力"],["picture","◐","画質"],["audio","◖))","音声"],["tv","▣","テレビ"],["home","⌂","家電"],["app","▦","アプリ"],["scene","☾","シーン"],["shortcut","↗","ショートカット"],["empty","＋","空き"]];
  const palette=[["default","自動","#9999A3"],["sand","金","#FFD05C"],["sky","青","#709BFF"],["mint","緑","#5EE2A0"],["lilac","紫","#AC8CFF"],["rose","桃","#F58BCD"],["cyan","水色","#54D9F8"],["orange","橙","#FFA16B"],["coral","珊瑚赤","#FF7777"],["indigo","藍","#9CA6FF"],["slate","灰青","#AAB8D4"]];
- const localLabel={homeControl:"ホームコントロール",audio:"音声出力",presets:"画質プリセット",guide:"画質の見本",saved:"保存画質",editor:"画質調整"};
- const localGlyph={homeControl:"⌂",audio:"◖))",presets:"◐",guide:"▤",saved:"☆",day:"☀",night:"☾",movie:"▣"};
- const category=(k,v)=>k==="feature"?"input":k==="local"?(v==="homeControl"?"home":v==="audio"?"audio":"picture"):k==="preset"?"picture":k==="remote"?(v.startsWith("tv:")?"tv":"home"):k;
+ const localLabel={mediaBookmarks:"ブックマーク",mediaVideos:"保存動画",homeControl:"ホームコントロール",audio:"音声出力",presets:"画質プリセット",guide:"画質の見本",saved:"保存画質",editor:"画質調整"};
+ const localGlyph={mediaBookmarks:"▤",mediaVideos:"▶",homeControl:"⌂",audio:"◖))",presets:"◐",guide:"▤",saved:"☆",day:"☀",night:"☾",movie:"▣"};
+ const category=(k,v)=>k==="url"||(k==="local"&&["mediaBookmarks","mediaVideos"].includes(v))?"media":k==="feature"?"input":k==="local"?(v==="homeControl"?"home":v==="audio"?"audio":"picture"):k==="preset"?"picture":k==="remote"?(v.startsWith("tv:")?"tv":"home"):k;
  function specOf(x){return !x?["empty",""]:x.kind==="remote"?["remote",x.device+":"+x.action]:x.kind==="app"?["app",x.title]:x.kind==="scene"?["scene",x.mode]:[x.kind,x.id||""]}
  function symbol(k,v){return (k==="local"||k==="preset")&&localGlyph[v]||cats.find(c=>c[0]===category(k,v))?.[1]||"◦"}
- const tilePaths={
+ const tilePaths={url:"M11 8l1-1a4 4 0 0 1 6 6l-3 3a4 4 0 0 1-6 0m4-8a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",mediaBookmarks:"M6 3h12v18l-6-4-6 4z",mediaVideos:"M4 5h16v14H4zM10 9l5 3-5 3z",
   musicApp:"M9 19V5l11-2v14M9 19a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3",
   videoApp:"M3 5h18v14H3zM10 8l6 4-6 4z",
   settingsApp:"M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6",
@@ -2270,6 +2285,39 @@ function unifiedHomeUI(){
  function tileIcon(id){
   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","r13-tile-glyph");path.setAttribute("d",tilePaths[id]||tilePaths.presets);svg.append(path);return svg;
  }
+ const mediaSlots=["mediaBookmarks","mediaVideos"];
+ const mediaFallback=node("div",undefined);mediaFallback.id="homeMediaFallback";mediaFallback.setAttribute("aria-label","iPhone メディア");mediaFallback.hidden=true;root.append(mediaFallback);
+ const mediaButtons=Object.fromEntries(mediaSlots.map(id=>{
+  const b=node("button",localLabel[id],mediaFallback);b.type="button";b.dataset.homeLocalMedia=id;
+  b.replaceChildren(tileIcon(id),node("span",localLabel[id]));b.setAttribute("aria-label",localLabel[id]);
+  b.onclick=()=>openPhoneMedia(id);return [id,b];
+ }));
+ function openPhoneMedia(id){
+  if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv"||!mediaSlots.includes(id))return;
+  nativeAction("localMedia",id,"");
+ }
+ let mediaDisplay=new Map();
+ function displayWithPhoneMedia(layout){
+  mediaDisplay=new Map();
+  const copy={...layout,upper:layout.upper.slice(),lower:layout.lower.slice()};
+  const visibleEmpty=[];
+  if(!draft&&loaded){
+   for(const group of groupSlots){
+    const count=visibleCount(group.map(i=>layout.upper[i]));
+    group.slice(0,count).forEach(i=>{if(layout.upper[i]===null)visibleEmpty.push({area:"upper",i})});
+   }
+   for(let i=0;i<Math.min(layout.lower.length,visibleCount(layout.lower));i++)if(layout.lower[i]===null)visibleEmpty.push({area:"lower",i});
+  }
+  for(const id of mediaSlots){
+   const present=[...layout.upper,...layout.lower].some(s=>s?.kind==="local"&&s.id===id);
+   const free=!present&&!draft&&loaded?visibleEmpty.shift():null;
+   if(free){const item={kind:"local",id};copy[free.area][free.i]=item;mediaDisplay.set(free.area+":"+free.i,item);}
+   mediaButtons[id].hidden=present||!!free||!!draft||!loaded;
+   mediaButtons[id].disabled=pending||homeBusy;
+  }
+  mediaFallback.hidden=Object.values(mediaButtons).every(b=>b.hidden);
+  return copy;
+ }
  const yosIconAccent = ${yosIconAccent.toString()};
  const yosManualAccent = ${yosManualAccent.toString()};
  function drawDecor(b,slot){
@@ -2277,6 +2325,7 @@ function unifiedHomeUI(){
   if(!slot)return;
   b.style.setProperty("--yos-icon-ink",yosManualAccent(slot.color)||yosIconAccent(slot.kind,slot.device,slot.action||slot.id||slot.mode||slot.title||slot.name));
   if(slot.color)b.dataset.r13Color=slot.color;else delete b.dataset.r13Color;
+  if(slot.kind==="url"){b.dataset.r13Kind="local";b.replaceChildren(tileIcon("url"),node("span",caption(slot).trim()));return;}
   if(slot.kind==="app"&&!slot.label&&(!slot.icon||slot.icon==="default")){
    const a=yosIconAccent(slot.kind,slot.device,slot.title),g=tileIcon(a==="#5EE2A0"?"musicApp":a==="#F58BCD"?"videoApp":a==="#AC8CFF"?"tvCast":a==="#AAB8D4"?"settingsApp":"webApp");b.dataset.r13Kind="app";b.replaceChildren(g,node("span",caption(slot).trim()));return;
   }
@@ -2296,9 +2345,11 @@ function unifiedHomeUI(){
   const wheel=node("div",undefined,frame);wheel.className="r13-wheel";wheel.setAttribute("role","listbox");wheel.setAttribute("aria-label","機能のリボルバー");wheel.tabIndex=0;
   const hint=node("p","上下にスワイプ、またはタップ",chooserList);hint.className="r13-hint";
   const input=node("input",undefined,chooserList);input.hidden=true;input.maxLength=100;input.value=current?.name||"";input.placeholder="ショートカットの名前";input.setAttribute("aria-label",input.placeholder);
+  const titleField=node("input",undefined,chooserList);titleField.hidden=true;titleField.maxLength=64;titleField.value=current?.kind==="url"?current.title:"";titleField.placeholder="リンクの表示名";titleField.setAttribute("aria-label",titleField.placeholder);
+  const urlField=node("input",undefined,chooserList);urlField.type="url";urlField.inputMode="url";urlField.autocapitalize="none";urlField.autocomplete="off";urlField.spellcheck=false;urlField.hidden=true;urlField.maxLength=2048;urlField.value=current?.kind==="url"?current.url:"";urlField.placeholder="https://...";urlField.setAttribute("aria-label","リンク先URL");
   const colors=node("div",undefined,chooserList);colors.className="r13-colors";colors.setAttribute("aria-label","アイコンの色");
   const apply=node("button","この機能にする",chooserList);apply.className="r13-apply";let list=[],currentIndex=0,scrollTimer=null;
-  function highlight(index){if(!list[index])return;currentIndex=index;picked=list[index].slice(0,2);Array.from(wheel.children).forEach((x,i)=>x.setAttribute("aria-selected",String(i===index)));input.hidden=picked[0]!=="shortcut";apply.disabled=false}
+  function highlight(index){if(!list[index])return;currentIndex=index;picked=list[index].slice(0,2);Array.from(wheel.children).forEach((x,i)=>x.setAttribute("aria-selected",String(i===index)));input.hidden=picked[0]!=="shortcut";titleField.hidden=urlField.hidden=picked[0]!=="url";apply.disabled=false}
   const scrollTo=(i)=>{highlight(i);wheel.scrollTop=i*42};
   const selectCat=(id,preferred=[])=>{
    clearTimeout(scrollTimer);cat=id;list=unifiedEntries().filter(([k,v])=>category(k,v)===id);
@@ -2328,16 +2379,16 @@ function unifiedHomeUI(){
    const i=Math.min(list.length-1,Math.max(0,Math.round(wheel.scrollTop/42)));highlight(i);
    const [k,v]=picked;
    if(k==="shortcut"&&!input.value.trim()){input.focus();return}
-   const same=k===old[0]&&v===old[1]&&(k!=="shortcut"||input.value.trim()===current?.name);
-   let x=same&&current?{...current}:k==="empty"?null:k==="remote"?{kind:k,device:v.split(":")[0],action:v.split(":")[1]}:k==="app"?{kind:k,title:v}:k==="scene"?{kind:k,mode:v}:k==="shortcut"?{kind:k,name:input.value.trim()}:{kind:k,id:v};
+   const same=k!=="url"&&k===old[0]&&v===old[1]&&(k!=="shortcut"||input.value.trim()===current?.name);
+   let x=same&&current?{...current}:k==="empty"?null:k==="remote"?{kind:k,device:v.split(":")[0],action:v.split(":")[1]}:k==="app"?{kind:k,title:v}:k==="scene"?{kind:k,mode:v}:k==="shortcut"?{kind:k,name:input.value.trim()}:k==="url"?{kind:k,title:titleField.value.trim(),url:urlField.value.trim()}:{kind:k,id:v};
    if(x){if(color==="default")delete x.color;else x.color=color}
    try{
-    const sameSpec=(slot)=>{const [a,b]=specOf(slot);return a===k&&b===v&&(k!=="shortcut"||slot?.name===x?.name)};
+    const sameSpec=(slot)=>{const [a,b]=specOf(slot);return k!=="url"&&a===k&&b===v&&(k!=="shortcut"||slot?.name===x?.name)};
     const found=[];if(x)for(const area of ["upper","lower"])draft.layout[area].forEach((slot,index)=>{if((area!==pos.area||index!==pos.index)&&sameSpec(slot))found.push({area,index})});
     if(!same&&found.length===1)draft.layout=core.swap(draft.layout,pos,found[0]);
     draft.layout=core.replace(draft.layout,pos,x);
     hideChooser();setSelected(null);setLayoutStatus("未保存");
-   }catch(_){hint.textContent="登録内容を確認してください"}
+   }catch(_){hint.textContent=k==="url"?"表示名と正しい http:// または https:// のURLを入力してください":"登録内容を確認してください"}
   };
   chooser.hidden=false;selectCat(cat,old);chooserClose.focus({preventScroll:true});
  }
@@ -2467,8 +2518,9 @@ function unifiedHomeUI(){
   el.addEventListener("pointercancel",reset,true);
   window.addEventListener("blur",reset);
  }
- function act(pos,b){if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv")return;const x=saved.layout[pos.area][pos.index];if(!x){start();if(draft)openChooser(pos,b);return}
-  if(x.kind==="local"){if(x.id==="homeControl")homeShow("home");else if(x.id==="audio")openTVAudio({currentTarget:b,preventDefault(){},stopPropagation(){}});else if(x.id==="guide")openTVExamples();else if(x.id==="saved")openShortcuts();else if(x.id==="editor")openPictureEditor();else{const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.addEventListener("toggle",()=>{if(!q.open)q.classList.remove("r13-presets-open")});q.scrollIntoView({block:"nearest"});q.querySelector("summary")?.focus({preventScroll:true})}return}
+ function act(pos,b){if(!loaded||pending||homeBusy||draft||homeView!=="remote"||activePanel!=="tv")return;const x=saved.layout[pos.area][pos.index]||mediaDisplay.get(pos.area+":"+pos.index);if(!x){start();if(draft)openChooser(pos,b);return}
+  if(x.kind==="url"){nativeAction("localMedia","openLink","",pos.area+":"+pos.index);return;}
+  if(x.kind==="local"){if(mediaSlots.includes(x.id))openPhoneMedia(x.id);else if(x.id==="homeControl")homeShow("home");else if(x.id==="audio")openTVAudio({currentTarget:b,preventDefault(){},stopPropagation(){}});else if(x.id==="guide")openTVExamples();else if(x.id==="saved")openShortcuts();else if(x.id==="editor")openPictureEditor();else{const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.addEventListener("toggle",()=>{if(!q.open)q.classList.remove("r13-presets-open")});q.scrollIntoView({block:"nearest"});q.querySelector("summary")?.focus({preventScroll:true})}return}
   if(x.kind==="preset"&&!savedPresets[x.id]){openShortcuts();return}
   homeSend("layoutRun",JSON.stringify({pos,slot:x,base}));setLayoutStatus("処理中…")}
  const seekBindings=new Map();
@@ -2574,7 +2626,7 @@ function unifiedHomeUI(){
   if(!draft)act(pos,b);
  };
  }
- function render(){clearLayoutDrag();root.classList.toggle("r10-editing",Boolean(draft));doneRibbon.disabled=pending;optionsButton.disabled=pending;cancelRibbon.disabled=pending;const x=(draft||saved).layout;slotGroups.forEach((row,i)=>{row.style.setProperty("--r13-cols",3);row.dataset.yosSlotRow="true";});upper.forEach((b,i)=>{const p={area:"upper",index:i},slot=x.upper[i],label=caption(slot);b.textContent=label;const group=groupSlots.find(ids=>ids.includes(i)),cell=group.indexOf(i);b.hidden=!showSlot(cell,group.map(j=>x.upper[j]),!!draft);b.dataset.glassEmpty=String(!slot);b.style.gridColumn=String(cell%3+1);b.style.gridRow=String(Math.floor(cell/3)+1);delete b.dataset.r13Color;delete b.dataset.r13Kind;const d=(i>=8||["rewind","play","pause","fastForward","prev","next"].includes(slot?.action))&&slot?.kind==="remote"&&slot.device==="tv"&&!slot.label&&!slot.icon?({rewind:"M11 6 3 12l8 6zM21 6l-8 6 8 6z",fastForward:"M3 6l8 6-8 6zM13 6l8 6-8 6z",prev:"M4 6v12m15-12-9 6 9 6z",play:"M8 6l11 6-11 6z",pause:"M9 6v12m6-12v12",next:"M20 6v12M5 6l9 6-9 6z"}[slot.action]):null;if(d){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",d);svg.append(path);b.replaceChildren(svg)}if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",label);b.dataset.glassIcon=!b.querySelector("svg")&&x.upper[i]?.kind==="remote"&&x.upper[i]?.device==="tv"&&(!x.upper[i].icon||x.upper[i].icon==="default")?(["back","home","quick","input","volumeDown","mute","volumeUp","stop"].includes(x.upper[i].action)?x.upper[i].action:""):"";b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="upper"&&selected.index===i);bind(b,p)});for(const [b,seek] of seekBindings){if(lower.contains(b)||!b.isConnected){seek.dispose();seekBindings.delete(b)}}lower.replaceChildren();Array.from({length:draft?Math.min(60,Math.ceil(x.lower.length/3)*3):visibleCount(x.lower)},(_,i)=>x.lower[i]||null).forEach((slot,i)=>{const b=node("button",caption(slot),lower);b.hidden=false;
+ function render(){clearLayoutDrag();root.classList.toggle("r10-editing",Boolean(draft));doneRibbon.disabled=pending;optionsButton.disabled=pending;cancelRibbon.disabled=pending;const x=displayWithPhoneMedia((draft||saved).layout);slotGroups.forEach((row,i)=>{row.style.setProperty("--r13-cols",3);row.dataset.yosSlotRow="true";});upper.forEach((b,i)=>{const p={area:"upper",index:i},slot=x.upper[i],label=caption(slot);b.textContent=label;const group=groupSlots.find(ids=>ids.includes(i)),cell=group.indexOf(i);b.hidden=!showSlot(cell,group.map(j=>x.upper[j]),!!draft);b.dataset.glassEmpty=String(!slot);b.style.gridColumn=String(cell%3+1);b.style.gridRow=String(Math.floor(cell/3)+1);delete b.dataset.r13Color;delete b.dataset.r13Kind;const d=(i>=8||["rewind","play","pause","fastForward","prev","next"].includes(slot?.action))&&slot?.kind==="remote"&&slot.device==="tv"&&!slot.label&&!slot.icon?({rewind:"M11 6 3 12l8 6zM21 6l-8 6 8 6z",fastForward:"M3 6l8 6-8 6zM13 6l8 6-8 6z",prev:"M4 6v12m15-12-9 6 9 6z",play:"M8 6l11 6-11 6z",pause:"M9 6v12m6-12v12",next:"M20 6v12M5 6l9 6-9 6z"}[slot.action]):null;if(d){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",d);svg.append(path);b.replaceChildren(svg)}if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",label);b.dataset.glassIcon=!b.querySelector("svg")&&x.upper[i]?.kind==="remote"&&x.upper[i]?.device==="tv"&&(!x.upper[i].icon||x.upper[i].icon==="default")?(["back","home","quick","input","volumeDown","mute","volumeUp","stop"].includes(x.upper[i].action)?x.upper[i].action:""):"";b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="upper"&&selected.index===i);bind(b,p)});for(const [b,seek] of seekBindings){if(lower.contains(b)||!b.isConnected){seek.dispose();seekBindings.delete(b)}}lower.replaceChildren();Array.from({length:draft?Math.min(60,Math.ceil(x.lower.length/3)*3):visibleCount(x.lower)},(_,i)=>x.lower[i]||null).forEach((slot,i)=>{const b=node("button",caption(slot),lower);b.hidden=false;
  b.style.gridRow=String(Math.floor(i/3)+1);b.style.gridColumn=String(i%3+1);
  b.dataset.glassEmpty=String(!slot);if(slot&&["preset","local"].includes(slot.kind))b.dataset.r13Kind=slot.kind;drawDecor(b,slot);b.setAttribute("aria-label",caption(slot));b.disabled=!loaded||pending;b.classList.toggle("home-selected",selected?.area==="lower"&&selected.index===i);bind(b,{area:"lower",index:i})});edit.disabled=!loaded||pending;document.getElementById("homeLayoutOpen").disabled=!loaded||pending||!!draft;reload.disabled=pending||!!draft;cancel.disabled=pending;save.disabled=pending||!loaded;assign.disabled=pending||!loaded||!selected;add.disabled=pending||!loaded;reset.disabled=pending||!loaded;place()}
  function load(){if(homeBusy||pending||draft)return;pending=true;setLayoutStatus("読込中…");render();homeSend("layoutLoad")}
@@ -2598,7 +2650,7 @@ function unifiedHomeUI(){
   if(!r.ok){loaded=false;setLayoutStatus((r.message||"保存失敗")+(draft?"・取消後に再読込してください":""));render();return}
   const rec=r.record;try{if(!rec||!(rec.raw===null||typeof rec.raw==="string"))throw Error();base=rec.raw;if(rec.value){saved={schema:2,layout:core.seed(core.validate(rec.value.layout),apps),flick:rec.value.flick}}else{saved={schema:2,layout:core.seed(core.initial(old),apps),flick:{pad:old.pad,flick:old.flick}}}loaded=true;if(draft){if(keepEditing)draft=JSON.parse(JSON.stringify(saved));else finish()}render();setLayoutStatus(r.kind==="layoutSave"?"保存済み":"読込済み",keepEditing);if(!draft&&homeView==="remote"&&activePanel==="tv"){
    if(window.yosWidgetEdit){window.yosWidgetEdit=false;start()}
-   else if(window.yosWidgetLocal){const local=window.yosWidgetLocal;window.yosWidgetLocal=null;if(local==="audio")openTVAudio();else if(local==="guide")openTVExamples();else if(local==="saved")openShortcuts();else if(local==="editor")openPictureEditor();else if(local==="presets"){const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.scrollIntoView({block:"nearest"})}}
+   else if(window.yosWidgetLocal){const local=window.yosWidgetLocal;window.yosWidgetLocal=null;if(local==="audio")openTVAudio();else if(local==="guide")openTVExamples();else if(local==="saved")openShortcuts();else if(local==="editor")openPictureEditor();else if(mediaSlots.includes(local))openPhoneMedia(local);else if(local==="presets"){const q=document.getElementById("r2PictureProfiles");q.open=true;q.classList.add("r13-presets-open");q.scrollIntoView({block:"nearest"})}}
    else scheduleHomeRemoteRead("tv")
   }}catch(_){loaded=false;setLayoutStatus("配置応答不正");render()}
  };
@@ -3711,6 +3763,15 @@ async function execute(mode,prefs,canContinue=()=>true){
 return {MODES,readPrefs,savePrefs,validated,execute};})();
 let homeQueued=false,homeReadQueued=false,homeClosed=false,homeSeen=0;
 function unifiedSlots(allow,presets){
+ function cleanHomeURL(raw){
+ if(typeof raw!=="string")return "";const s=raw.trim();
+ if(!s||s.length>2048||/[\s\\\x00-\x1f\x7f]/.test(s))return "";
+ const m=/^https?:\/\/([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?(?=[/?#]|$)/i.exec(s);
+ if(!m||m[1].length>253||m[2]&&(Number(m[2])<1||Number(m[2])>65535))return "";
+ const host=m[1].replace(/\.$/,"");
+ if(!host||!host.split(".").every(p=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)))return "";
+ return s;
+}
  const defaults=["back","home","quick","input","volumeDown","mute","volumeUp","stop"];
  const newKeys=[...["day","night","movie"].map(id=>({kind:"preset",id})),{kind:"local",id:"audio"}];
  const scenes=["departure","arrival","sleep","wake","night","movie","relax","clean","focus"];
@@ -3723,10 +3784,11 @@ function unifiedSlots(allow,presets){
   if(x.kind==="remote"){if(!own(allow,x.device)||!allow[x.device].includes(x.action))throw Error("invalid command");o.device=x.device;o.action=x.action}
   else if(x.kind==="app"){if(!safeText(x.title,60))throw Error("invalid app");o.title=x.title}
   else if(x.kind==="shortcut"){if(!safeText(x.name,100))throw Error("invalid shortcut");o.name=x.name}
+  else if(x.kind==="url"){const url=cleanHomeURL(x.url);if(!url||!safeText(x.title,64))throw Error("invalid link");o.title=x.title;o.url=url}
   else if(x.kind==="scene"){if(!scenes.includes(x.mode))throw Error("invalid scene");o.mode=x.mode}
   else if(x.kind==="preset"){if(!presets.includes(x.id))throw Error("invalid preset");o.id=x.id}
   else if(x.kind==="feature"){if(!["hdmi1","hdmi2","hdmi3","hdmi4","broadcast"].includes(x.id))throw Error("invalid feature");o.id=x.id}
-  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
+  else if(x.kind==="local"){if(!["audio","presets","guide","saved","editor","homeControl","mediaBookmarks","mediaVideos"].includes(x.id))throw Error("invalid local screen");o.id=x.id}
   else throw Error("invalid kind");
   if(x.color!==undefined){if(!["sand","sky","mint","lilac","rose","cyan","orange","coral","indigo","slate"].includes(x.color))throw Error("invalid color");o.color=x.color}
   if(x.label!==undefined){if(!safeText(x.label,24))throw Error("invalid label");o.label=x.label}
@@ -4030,6 +4092,7 @@ if(widgetSlotRequest){
  const ref=sharedSlotResolve(widgetSlotRequest);
  if(!ref){const alert=new Alert();alert.title="配置が変更されています";alert.message="ウィジェットを更新してください。家電への指示は送信していません。";alert.addAction("閉じる");await alert.presentAlert();Script.complete();return}
  if(ref.slot.kind==="local"){widgetLocalScreen=ref.slot.id}
+ else if(ref.slot.kind==="url"){const url=cleanHomeURL(ref.slot.url);if(url)Safari.open(url);Script.complete();return}
  else if(ref.slot.kind==="shortcut"){Safari.open("shortcuts://run-shortcut?name="+encodeURIComponent(ref.slot.name));Script.complete();return}
  else{try{recordWidgetResult("tv",await executeSharedWidgetSlot(ref))}catch(_){const alert=new Alert();alert.title="操作結果未確認";alert.message="自動再送はしていません。";alert.addAction("閉じる");await alert.presentAlert()}Script.complete();return}
 }
@@ -4045,6 +4108,108 @@ if(widgetAction){
  }
  Script.complete();return;
 }
+// Private on-device media: reuse standalone bookmarks, no appliance or transport adapters.
+function cleanHomeURL(raw){
+ if(typeof raw!=="string")return "";const s=raw.trim();
+ if(!s||s.length>2048||/[\s\\\x00-\x1f\x7f]/.test(s))return "";
+ const m=/^https?:\/\/([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?(?=[/?#]|$)/i.exec(s);
+ if(!m||m[1].length>253||m[2]&&(Number(m[2])<1||Number(m[2])>65535))return "";
+ const host=m[1].replace(/\.$/,"");
+ if(!host||!host.split(".").every(p=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)))return "";
+ return s;
+}
+const homePhoneMedia=(()=>{
+const KEY = "yos.media.local.bookmarks.v1";
+const LIMIT = 24;
+const MOVIES = ["public.movie", "public.mpeg-4", "com.apple.quicktime-movie"];
+function validLink(raw) {
+  const s = String(raw ?? "").trim();
+  if (s.length > 2048 || /[\s\\\x00-\x1f\x7f]/.test(s)) return "";
+  const m = /^https?:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(s);
+  if (!m || m[1].includes("@") || m[1].includes("%")) return "";
+  return s;
+}
+function readLinks() {
+  if (!Keychain.contains(KEY)) return [];
+  const rows = JSON.parse(Keychain.get(KEY));
+  if (!Array.isArray(rows) || rows.length > LIMIT ||
+      rows.some(x => !x || typeof x.title !== "string" || x.title.length > 64 || validLink(x.url) !== x.url))
+    throw Error("保存済みリストを読めません。元の設定は変更していません。");
+  return rows;
+}
+async function note(title, message) {
+  const a = new Alert(); a.title = title; a.message = message; a.addAction("閉じる"); await a.presentAlert();
+}
+async function add(rows) {
+  const before=Keychain.contains(KEY)?Keychain.get(KEY):null;
+  const a = new Alert(); a.title = "ブックマークを追加";
+  a.addTextField("表示名（省略できます）", "");
+  a.addTextField("SafariなどからコピーしたURL", "");
+  a.addAction("保存"); a.addCancelAction("戻る");
+  if (await a.presentAlert() !== 0) return false;
+  const url = cleanHomeURL(a.textFieldValue(1));
+  if (!url) { await note("保存できません", "http:// または https:// から始まるURLを貼ってください。"); return false; }
+  if (rows.some(x => x.url === url)) { await note("登録済み", "同じURLは追加していません。"); return false; }
+  if (rows.length >= LIMIT) { await note("登録上限", "24件登録済みです。"); return false; }
+  const title = a.textFieldValue(0).trim().slice(0, 64) || url.split("/")[2].slice(0, 64);
+  const updated = JSON.stringify([{ title, url }, ...rows]);
+  const latest=Keychain.contains(KEY)?Keychain.get(KEY):null;
+  if(latest!==before){await note("一覧が更新されました","もう一度開いて追加してください。");return false;}
+  Keychain.set(KEY, updated);
+  if (Keychain.get(KEY) !== updated) throw Error("保存結果を確認できません。");
+  return true;
+}
+async function bookmarks() {
+  for (;;) {
+    const rows = readLinks();
+    const menu = new Alert(); menu.title = "ブックマーク";
+    menu.message = rows.length ? "開きたいページを選ぶ" : "一度追加するとここから開けます。Safariの一覧は自動取得しません。";
+    menu.addAction("＋ URLを追加");
+    rows.forEach(x => menu.addAction(x.title));
+    menu.addCancelAction("閉じる");
+    const n = await menu.presentSheet();
+    if (n < 0) return;
+    if (n === 0) { await add(rows); continue; }
+    const selected = rows[n - 1];
+    if (selected) Safari.open(selected.url);
+    return;
+  }
+}
+async function videos() {
+  const selected = await DocumentPicker.open(MOVIES);
+  const paths=Array.isArray(selected)?selected.filter(p=>typeof p==="string"&&(/^(?:\/|file:\/\/\/)/.test(p))):[];
+  if(!paths.length)return;
+  if (paths.length === 1) { await QuickLook.present(paths[0], true); return; }
+  const menu = new Alert(); menu.title = "再生する動画";
+  paths.forEach(p => menu.addAction(p.split("/").pop() || "動画"));
+  menu.addCancelAction("閉じる");
+  const choice = await menu.presentSheet();
+  if (choice >= 0 && paths[choice]) await QuickLook.present(paths[choice], true);
+}
+
+ return async function(mode){
+  try {
+   if(mode==="mediaBookmarks")await bookmarks();
+   else if(mode==="mediaVideos")await videos();
+  }catch(_){await note("開けませんでした","URLやファイルを確認して、もう一度選んでください。");}
+ };
+})();
+let homePhoneMediaBusy=false,homePhoneMediaSeen=0;
+function homePhoneMediaRequest(n,action,slot,label){
+ if(!["mediaBookmarks","mediaVideos","openLink"].includes(action)||label!==""||n<=homePhoneMediaSeen||homePhoneMediaBusy||homeClosed)return false;
+ const at=action==="openLink"?/^(upper|lower):([0-9]|[1-5][0-9])$/.exec(slot):null;
+ if(action==="openLink"?!at:slot!=="")return false;
+ if(tvHold||pendingCursorHold||homeQueued||running)return false;
+ homePhoneMediaSeen=n;homePhoneMediaBusy=true;
+ Promise.resolve().then(()=>{
+  if(homeClosed)return;
+  if(!at)return homePhoneMedia(action);
+  const saved=homeLayoutNative.read().value?.layout?.[at[1]]?.[Number(at[2])];
+  const url=saved?.kind==="url"?cleanHomeURL(saved.url):"";
+  if(url)Safari.open(url);
+ }).catch(()=>{}).finally(()=>{homePhoneMediaBusy=false;});
+ return true;
+}
 let homeXLSeen=0;
 web=new WebView();
 let deliveringMode=false;
@@ -4057,6 +4222,7 @@ web.shouldAllowRequest=request=>{
  if(!Number.isSafeInteger(n)||n<1)return false;
  if(widgetPage==="devices"){if(!homeXLPanelRequestAllowed(query)||n<=homeXLSeen)return false;homeXLSeen=n}
  const {device,action,label,slot}=query;
+ if(device==="localMedia"){homePhoneMediaRequest(n,action,slot,label);return false;}
  if(device==="homeStopHolds"||device==="tvHoldStop"){
   tvHoldBarrier=Math.max(tvHoldBarrier,device==="tvHoldStop"&&Number.isSafeInteger(Number(slot))?Number(slot):n);
   if(device==="homeStopHolds"||pendingCursorHold?.id===slot)pendingCursorHold=null;
