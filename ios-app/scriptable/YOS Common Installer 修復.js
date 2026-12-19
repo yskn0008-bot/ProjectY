@@ -265,7 +265,53 @@ async function recoverRemoteTest(){
  if(await next.presentAlert()===0)Safari.open('https://open.scriptable.app/run/YOS%20Common%20Installer?script=remote-hub-quick-test');
 }
 
-try{if(typeof args!=='undefined'&&args.queryParameters?.repair===REMOTE_TEST_ID)await recoverRemoteTest();else await main();}
+const TAPO_NAME="YOS Tapo H110 Core";
+const TAPO_ID="tapo-h110-core";
+const TAPO_PATH="ios-app/scriptable/remote-widgets/YOS Tapo H110 Core.js";
+const TAPO_HISTORY=Object.freeze({"2ebb071057aeb2014ead27cb36a0479711cd8516":"fcb0ae8627fcb36be009a9d0f6d3c059256c9a3c2b836059276ffcbdb147f19e"});
+async function recoverTapoCore(){
+ const locations=stores();
+ if(locations.length!==2)throw Error('iCloudと本体の両方を確認できません。変更しません');
+ const paths=locations.map(({fm,kind})=>{
+  const base=fm.joinPath(fm.documentsDirectory(),DATA_DIR);
+  return {fm,kind,target:fm.joinPath(fm.documentsDirectory(),TAPO_NAME+'.js'),
+    receipt:fm.joinPath(base,encodeURIComponent(TAPO_NAME)+'.receipt.json'),
+    pending:fm.joinPath(base,encodeURIComponent(TAPO_NAME)+'.pending.json')};
+ });
+ const assertAbsent=()=>{
+  if(paths.some(x=>x.fm.fileExists(x.target)||x.fm.fileExists(x.pending)))throw Error('本体または中断記録が存在します。変更せず停止');
+ };
+ assertAbsent();
+ const found=paths.filter(x=>x.fm.fileExists(x.receipt));
+ if(found.length!==1)throw Error('管理記録が1件に確定できません。変更しません');
+ const item=found[0],fm=item.fm;
+ const raw=await readFile(fm,item.receipt);
+ let r;try{r=JSON.parse(raw)}catch(_){throw Error('管理記録が読めません。変更しません')}
+ if(!r||r.schema!==1||r.name!==TAPO_NAME||r.id!==TAPO_ID||r.path!==TAPO_PATH||r.storage!==item.kind||
+    !Object.prototype.hasOwnProperty.call(TAPO_HISTORY,r.commit)||TAPO_HISTORY[r.commit]!==r.sha256)
+   throw Error('旧正式版と管理記録の一致を確認できません。変更しません');
+ const req=new Request('https://raw.githubusercontent.com/yskn0008-bot/ProjectY/'+r.commit+'/'+TAPO_PATH.split('/').map(encodeURIComponent).join('/'));
+ req.timeoutInterval=30;
+ const source=await req.loadString();
+ if(req.response?.statusCode!==200||typeof source!=='string'||source.length>1200000||digest(source)!==r.sha256)
+    throw Error('旧版の固定コードを検証できません。変更しません');
+ const confirm=new Alert();confirm.title='Tapo通信モジュールの安全復元';confirm.message='対象：'+TAPO_NAME+'\n保存先：'+item.kind+'\n管理記録に一致した正式版の本体だけを復元します。管理記録・家電設定は変更しません。その後通常のインストーラーで最新版へ更新します。';
+ confirm.addAction('本体だけ復元');confirm.addCancelAction('中止');
+ if(await confirm.presentAlert()!==0)return;
+ assertAbsent();
+ if(paths.filter(x=>x.fm.fileExists(x.receipt)).length!==1||!fm.fileExists(item.receipt)||await readFile(fm,item.receipt)!==raw)
+   throw Error('管理記録が変わりました。変更しません');
+ assertAbsent();
+ if(paths.filter(x=>x.fm.fileExists(x.receipt)).length!==1||!fm.fileExists(item.receipt))throw Error('管理記録が変わりました。変更しません');
+ fm.writeString(item.target,source);
+ if(await readFile(fm,item.target)!==source||await readFile(fm,item.receipt)!==raw)
+   throw Error('復元の読戻しが一致しません。管理記録は変更していません。既存ファイルを保護してください');
+ const next=new Alert();next.title='Tapo通信モジュールの復元完了';next.message='正式版の本体と元の管理記録が一致しました。続けて共通インストーラーで最新版へ更新してください。';
+ next.addAction('最新版に更新');next.addCancelAction('閉じる');
+ if(await next.presentAlert()===0)Safari.open('https://open.scriptable.app/run/YOS%20Common%20Installer?script=tapo-h110-core');
+}
+
+try{if(typeof args!=='undefined'&&args.queryParameters?.repair===REMOTE_TEST_ID)await recoverRemoteTest();else if(typeof args!=='undefined'&&args.queryParameters?.repair===TAPO_ID)await recoverTapoCore();else await main();}
 catch(error){await alert('共通インストーラー修復は未完了',
  String(error?.message||error).slice(0,350)+'\n既存コードやバックアップを削除しないでください。',false);}
 finally{Script.complete();}
